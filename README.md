@@ -3,7 +3,7 @@
 A multi-tenant library management system for private libraries in Brazil, built to comply with the
 **LGPD** and Brazilian data standards.
 
-> 🚧 **Status:** planning. No application code yet.
+> 🚧 **Status:** Phase 1 in progress. Project scaffold only, no features yet.
 
 ## Features (planned)
 
@@ -18,6 +18,42 @@ See [docs/requirements.md](docs/requirements.md) for the full requirements and r
 ## Tech stack
 
 Django + Django REST Framework · React + TypeScript (Vite) · Mantine · PostgreSQL · Docker Compose
+
+## Running locally
+
+Requirements: Docker with the Compose plugin.
+
+```bash
+cp .env.example .env        # first time only; adjust values if you like
+docker compose up --build
+```
+
+| Service | URL |
+|---|---|
+| Frontend (React) | http://localhost:5173 |
+| API (Django) | http://localhost:8000/api/ |
+| Health check | http://localhost:8000/api/health/ |
+
+Useful commands:
+
+```bash
+docker compose exec backend pytest                         # backend tests
+docker compose exec backend ruff check .                   # backend lint
+docker compose exec backend python manage.py makemigrations
+docker compose exec frontend npm test                      # frontend tests
+docker compose exec frontend npm run lint
+docker compose down                                        # stop (add -v to also wipe the database)
+```
+
+## Project structure
+
+```
+backend/    Django + Django REST Framework API
+  config/   settings and root URLs
+  apps/     Django apps (core, accounts, ...)
+frontend/   React + TypeScript (Vite) app with Mantine and i18n (pt-BR / en)
+docs/       requirements and design documents
+```
 
 ## Contributing
 
