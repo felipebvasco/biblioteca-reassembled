@@ -1,0 +1,15 @@
+{
+  "app": {
+    "title": "Biblioteca Reassembled",
+    "subtitle": "Sistema de gestão de bibliotecas"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "health": {
+    "title": "Status do sistema",
+    "checking": "Verificando conexão com o servidor…",
+    "ok": "Servidor e banco de dados funcionando",
+    "error": "Não foi possível conectar ao servidor"
+  }
+}
