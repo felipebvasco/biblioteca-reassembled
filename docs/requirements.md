@@ -1,0 +1,203 @@
+# Biblioteca Reassembled — Requirements
+
+> Living document. Last updated: 2026-12-08.
+> Every requirement change must be committed as `docs: ...` so the history of decisions is preserved.
+
+## 1. Overview
+
+Biblioteca Reassembled is a multi-tenant library management system for **private libraries in Brazil**.
+Several **independent libraries** share one platform; each has its own staff, collection, settings and
+members, and no library can see another library's private data.
+
+The system must comply with Brazilian law — especially the **LGPD (Lei nº 13.709/2018)** — and use
+Brazilian data standards throughout.
+
+## 2. Compliance and Brazilian standards
+
+### 2.1 LGPD
+
+- **Data minimization:** collect only the personal data listed in §4.2, each with a documented purpose.
+- **Legal basis and consent:** consent recorded at registration (with timestamp and policy version); billing data processed under contract execution.
+- **Data-subject rights:** members can view, correct, export (portability) and request deletion of their data.
+  - Deletion requests are honored except where retention is legally required (e.g. outstanding fines); in that case data is retained only for that purpose.
+- **Adolescents (15–17):** registration requires worker approval and guardian data (§4.3), processed in the adolescent's best interest (LGPD Art. 14).
+- **Accountability:** an audit log records who did what and when (§3.3).
+- **Soft delete only:** records are deactivated (hidden), never physically deleted, so accidental deletions can be undone.
+- **Tenant isolation:** a library's staff only access that library's members and data.
+- **Platform admin** cannot access library members' personal data.
+- **Privacy policy** and **data protection officer (encarregado) contact** are published per library.
+- **Security:** passwords hashed with a strong algorithm, HTTPS in production, secure session cookies, CSRF protection, no secrets in the repository.
+
+### 2.2 Brazilian data standards
+
+- **CPF:** validated using its check digits; displayed as `000.000.000-00`; used as the login identifier.
+- **Dates:** `DD/MM/AAAA` in pt-BR; timezone `America/Sao_Paulo`.
+- **Currency:** BRL, displayed as `R$ 1.234,56`.
+- **Addresses:** CEP (`00000-000`), with automatic address lookup from the CEP; Brazilian states (UF).
+- **Phone:** Brazilian format `(00) 00000-0000`.
+- **Age ratings:** Brazilian *classificação indicativa* (L, 10, 12, 14, 16, 18).
+
+### 2.3 Internationalization
+
+- The interface can be switched between **Português (pt-BR)** and **English**; pt-BR is the default.
+- Code, commit messages and technical documentation are in English.
+
+## 3. Platform-wide concepts
+
+### 3.1 Roles
+
+| Role | Scope | Summary |
+|---|---|---|
+| Platform admin | Whole platform | Creates and suspends libraries; creates each library's first owner. **No access to members' personal data.** |
+| Library owner | One library | Full control of the library, including staff accounts. |
+| Manager | One library | Runs the library: settings, reports, LGPD panel, plus all worker features. |
+| Worker | One library | Daily operations: members, catalog, loans, returns, reservations, fines. |
+| Visitor (member) | Platform account; member of one or more libraries | Browses catalogs, borrows, reserves, manages their own data. |
+
+Staff (worker and above) can browse other libraries' catalogs **as customers**, but cannot see those libraries' internal data.
+
+### 3.2 Accounts and libraries
+
+- A visitor has **one platform account** and can join **several libraries**.
+- Registration happens on the general site; afterwards the visitor picks a library to join from a list.
+- Each library only sees the data of its own members.
+
+### 3.3 Audit log
+
+Every create, update, deactivate and reactivate action, plus sensitive reads, records who, what, when and in which library.
+
+### 3.4 Soft delete
+
+Records carry an active/inactive flag. Deactivated records are hidden from normal views and can be reactivated.
+
+## 4. Visitor (member)
+
+### 4.1 Registration
+
+- Self-registration on the site, or in-person registration by a worker.
+- Adults need no approval.
+- **Ages 15–17:** allowed, but a worker must approve before the account is active.
+- **Under 15:** not allowed.
+
+### 4.2 Personal data collected
+
+| Field | Required | Purpose |
+|---|---|---|
+| Full name | Yes | Identification |
+| CPF | Yes | Login, billing |
+| Birth date | Yes | Minor detection; age-rating restrictions |
+| Address (with CEP) | Yes | Billing |
+| Phone | Yes | Due-date warnings |
+| Email | Yes | Due-date warnings and notifications |
+| Profile photo | No | Profile picture only |
+
+Members edit their **own** personal data; staff cannot edit it.
+
+### 4.3 Minors (15–17)
+
+- Guardian data recorded: name, CPF, contact.
+- Fines for minors are billed to the guardian.
+- Minors cannot borrow books whose age rating is above their age.
+
+### 4.4 Features
+
+- Search the catalog (title, author, ISBN, subject) and see availability.
+- **Book page:** full details plus the number of copies available.
+- **Current loans** with a due-date countdown that goes **green → yellow → red** as the deadline approaches.
+- **Renew online, only before the due date.** After the due date the book must be returned and borrowed again.
+- **Reserve** a book that is checked out, or join its waiting list.
+- Loan history.
+- View fines and **pay online** (simulated at first — see §6.5).
+- Notifications by **email** (due-date warnings, reservation available).
+- Profile: edit data; export data; request deletion (LGPD).
+- **Digital library card**, generated automatically after registration.
+
+## 5. Worker
+
+- Register members in person; approve 15–17 registrations.
+- Block and unblock members. **Cannot edit members' personal data.**
+- Register books and magazines and their individual copies (*exemplares*).
+- **ISBN lookup:** on entering an ISBN, fetch title, author, publisher, year, pages, synopsis and cover, trying in order **BrasilAPI → Google Books → Open Library**; fill in manually if none find it. The worker reviews before saving.
+- Set the age rating (*classificação indicativa*) of books.
+- Check out loans and register returns (through on-screen buttons; no barcode scanner).
+- **Cannot renew loans on behalf of members.**
+- Manage reservations; confirm when a member **picks up** a reserved book (checkbox).
+- Register fine payments at the counter; confirm simulated online payments; waive fines.
+- Mark copies as damaged, lost or under repair.
+- Regenerate a member's digital card if automatic generation failed.
+- Only sees their own library's data.
+- Cannot physically delete records (deactivate only).
+
+## 6. Library rules (configurable)
+
+### 6.1 Loan rules
+
+- Configured per library in its **settings page**, and overridable **per book** on the book page.
+- If a book has no override, the library's default applies.
+- Configurable at least: loan duration (days) and number of renewals allowed.
+
+### 6.2 Reservations
+
+- When a reserved copy returns, the member has **1 day** to pick it up, then it passes to the next person on the waiting list.
+- A worker confirms the pickup.
+
+### 6.3 Fines
+
+- Applied **only to late returns**, plus a **replacement fee** for damaged or lost books.
+- Fine amounts are set in the library settings.
+
+### 6.4 Blocking
+
+- Workers can block members (e.g. for overdue loans or unpaid fines).
+
+### 6.5 Payments
+
+- **First version:** the member clicks "Pay online", the fine becomes *pending confirmation*, and a worker confirms it as paid. Counter payments are registered by the worker.
+- **Later:** a real payment provider integration with **one payment account per library**; the provider replaces the worker confirmation step.
+
+## 7. Manager and owner
+
+| Feature | Owner | Manager |
+|---|---|---|
+| Create, edit and deactivate staff accounts; reset their passwords | ✓ | |
+| Library settings (loan rules, fines, pickup window, opening hours, holidays) | ✓ | ✓ |
+| All worker features | ✓ | ✓ |
+| Dashboard and reports (active and overdue loans, most borrowed, fine revenue, new members), PDF/Excel export | ✓ | ✓ |
+| Audit log viewer | ✓ | ✓ |
+| LGPD panel (data requests, privacy policy, DPO contact) | ✓ | ✓ |
+| Branding (logo, name, colors) | ✓ | ✓ |
+
+Workers **cannot** see the dashboard or reports.
+
+## 8. Architecture
+
+| Area | Decision |
+|---|---|
+| Backend | Python, **Django** + **Django REST Framework** (API) |
+| Frontend | Separate SPA: **React + TypeScript** (Vite), **Mantine** component library |
+| Database | **PostgreSQL**; tenant isolation by `library_id` (row-level security considered) |
+| Authentication | CPF + password; secure session cookies with CSRF protection; **2FA planned for later** |
+| i18n | Django translations (backend, emails) + frontend i18n (pt-BR / en) |
+| Email | Free SMTP for development and testing |
+| Runtime | **Docker Compose**, running locally; hosting target to be decided |
+| Tests | pytest (backend) and frontend tests, run by **GitHub Actions** on every pull request |
+| Repository | Public on GitHub, protected `main` |
+
+## 9. Development workflow
+
+- `main` is protected: changes arrive only through pull requests.
+- One branch per task, named by type: `feat/...`, `fix/...`, `docs/...`, `chore/...`, `refactor/...`, `test/...`.
+- Commit messages follow **[Conventional Commits](https://www.conventionalcommits.org/)**, e.g.:
+  - `feat: add ISBN lookup with BrasilAPI fallback`
+  - `fix: prevent renewal after due date`
+  - `docs: update loan rules`
+- Never commit secrets; configuration comes from environment variables (`.env`, not committed).
+
+## 10. Roadmap
+
+| Phase | Scope |
+|---|---|
+| **1 — Foundation (MVP)** | Logins and the 5 roles; pt-BR/English; LGPD basics (consent, privacy policy, audit log, soft delete); platform admin creates libraries; visitor registration and joining libraries; minors 15–17 with approval and guardian data; catalog and copies with ISBN lookup; loans, returns, renewals and countdown |
+| **2 — Library operations** | Reservations and waiting list (1-day pickup); fines for late returns and damage (simulated online payment and counter payment); blocking members; email notifications; digital library card; per-library and per-book loan rules |
+| **3 — Management** | Dashboard and reports with PDF/Excel export; LGPD panel; branding; audit log viewer |
+| **Later** | Real online payments per library; browsing without an account; SMS/WhatsApp; 2FA; production hosting |
