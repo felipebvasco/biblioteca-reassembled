@@ -3,13 +3,13 @@ from rest_framework import serializers
 
 from apps.catalog.models import CopyCondition
 
-from .models import Loan, LoanSettings, LoanStatus
+from .models import Loan, LoanSettings, LoanStatus, Reservation
 
 
 class LoanSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = LoanSettings
-        fields = ["loan_days", "renewals_allowed", "max_active", "pickup_days"]
+        fields = ["loan_days", "renewals_allowed", "max_active", "pickup_days", "max_reservations"]
 
 
 def renewals_allowed(loan: Loan) -> int:
@@ -23,8 +23,11 @@ def renewals_allowed(loan: Loan) -> int:
 
 def item_of(loan: Loan) -> dict:
     copy = loan.copy
-    if copy.book_id:
-        book = copy.book
+    return item_dict(copy.book if copy.book_id else None, copy.issue if copy.issue_id else None)
+
+
+def item_dict(book, issue) -> dict:
+    if book is not None:
         return {
             "kind": "book",
             "id": book.id,
@@ -32,7 +35,6 @@ def item_of(loan: Loan) -> dict:
             "detail": book.authors.replace(";", ","),
             "cover_url": book.cover.url if book.cover else "",
         }
-    issue = copy.issue
     return {
         "kind": "issue",
         "id": issue.magazine_id,
@@ -51,6 +53,8 @@ class LoanSerializer(serializers.ModelSerializer):
     registration_number = serializers.IntegerField(source="copy.registration_number")
     renewals_left = serializers.SerializerMethodField()
     can_renew = serializers.SerializerMethodField()
+    from_reservation = serializers.SerializerMethodField()
+    someone_waiting = serializers.SerializerMethodField()
 
     class Meta:
         model = Loan
@@ -68,6 +72,8 @@ class LoanSerializer(serializers.ModelSerializer):
             "renewals",
             "renewals_left",
             "can_renew",
+            "from_reservation",
+            "someone_waiting",
             "returned_at",
             "closed_at",
         ]
@@ -93,12 +99,23 @@ class LoanSerializer(serializers.ModelSerializer):
     def get_renewals_left(self, loan: Loan) -> int:
         return max(0, renewals_allowed(loan) - loan.renewals)
 
+    def get_from_reservation(self, loan: Loan) -> bool:
+        return hasattr(loan, "reservation")
+
+    def get_someone_waiting(self, loan: Loan) -> bool:
+        if loan.status != LoanStatus.ACTIVE:
+            return False
+        from .services import item_of_copy, waiting_line
+
+        return waiting_line(item_of_copy(loan.copy)).exists()
+
     def get_can_renew(self, loan: Loan) -> bool:
         return (
             loan.status == LoanStatus.ACTIVE
             and loan.due_date is not None
             and loan.due_date >= timezone.localdate()
             and loan.renewals < renewals_allowed(loan)
+            and not self.get_someone_waiting(loan)
         )
 
 
@@ -120,7 +137,55 @@ class CheckSerializer(serializers.Serializer):
     notes = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
 
 
+class ReservationSerializer(serializers.ModelSerializer):
+    library = serializers.SerializerMethodField()
+    item = serializers.SerializerMethodField()
+    position = serializers.SerializerMethodField()
+    blocked = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Reservation
+        fields = ["id", "status", "library", "item", "created_at", "position", "blocked"]
+
+    def get_library(self, reservation: Reservation) -> dict:
+        return {"id": reservation.library_id, "name": reservation.library.name}
+
+    def get_item(self, reservation: Reservation) -> dict:
+        return item_dict(reservation.book, reservation.issue)
+
+    def get_position(self, reservation: Reservation) -> int:
+        from .services import position_in_line
+
+        return position_in_line(reservation)
+
+    def get_blocked(self, reservation: Reservation) -> dict | None:
+        """Why the person would be skipped if a copy came back now (keeps their place)."""
+        from .services import borrow_block
+
+        block = borrow_block(reservation.member, reservation.item)
+        return {"code": block.code, "message": str(block.message)} if block else None
+
+
+class StaffReservationSerializer(ReservationSerializer):
+    member = serializers.SerializerMethodField()
+
+    class Meta(ReservationSerializer.Meta):
+        fields = [*ReservationSerializer.Meta.fields, "member"]
+
+    def get_member(self, reservation: Reservation) -> dict:
+        member = reservation.member
+        return {"id": member.id, "full_name": member.full_name, "cpf": member.cpf}
+
+
+RESERVATION_RELATED = [
+    "library__loan_settings",
+    "member",
+    "book__library",
+    "issue__magazine__library",
+]
+
 LOAN_RELATED = [
+    "reservation",
     "library__loan_settings",
     "member",
     "copy__book",

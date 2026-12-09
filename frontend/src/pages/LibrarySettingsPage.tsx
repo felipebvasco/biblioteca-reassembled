@@ -23,6 +23,7 @@ const FIELDS: { name: keyof LoanSettings; min: number; max: number }[] = [
   { name: 'renewals_allowed', min: 0, max: 10 },
   { name: 'max_active', min: 1, max: 50 },
   { name: 'pickup_days', min: 1, max: 7 },
+  { name: 'max_reservations', min: 0, max: 10 },
 ]
 
 function SettingsForm({ libraryId, initial }: { libraryId: number; initial: LoanSettings }) {

@@ -1,5 +1,5 @@
 import { api, apiUpload } from './client'
-import type { MyLoan } from './loans'
+import type { MyLoan, MyReservation } from './loans'
 
 export type AgeRating = 'L' | '10' | '12' | '14' | '16' | '18'
 export const AGE_RATINGS: AgeRating[] = ['L', '10', '12', '14', '16', '18']
@@ -44,6 +44,9 @@ export interface Book extends BookSummary {
   classification: string
   /** The logged-in person's open request or loan of this book. */
   my_loan?: MyLoan | null
+  my_reservation?: MyReservation | null
+  /** Staff only: how many people are in line. */
+  queue_length?: number
 }
 
 export interface Page<T> {
@@ -210,6 +213,9 @@ export interface Issue {
   copies_available: number
   is_active: boolean
   my_loan?: MyLoan | null
+  my_reservation?: MyReservation | null
+  /** Staff only: how many people are in line. */
+  queue_length?: number
 }
 
 export interface Magazine extends MagazineSummary {

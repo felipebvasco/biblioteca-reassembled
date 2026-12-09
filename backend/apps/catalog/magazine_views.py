@@ -32,6 +32,9 @@ from .views import (
     held_copy_ids,
     loan_summary,
     my_open_loans,
+    my_reservations,
+    queue_length,
+    serve_line,
 )
 
 GOOD = CopyCondition.GOOD
@@ -155,8 +158,12 @@ class MagazineDetail(LibraryScopedMixin, APIView):
             loan["copy__issue_id"]: loan
             for loan in my_open_loans(request.user, copy__issue__magazine=magazine)
         }
+        lines = my_reservations(request.user, issue__magazine=magazine)
         for issue in data["issues"]:
             issue["my_loan"] = loan_summary(mine.get(issue["id"]))
+            issue["my_reservation"] = lines.get(issue["id"])
+            if is_staff:
+                issue["queue_length"] = queue_length({"issue_id": issue["id"]})
         return data
 
     def get(self, request: Request, library_id: int, magazine_id: int) -> Response:
@@ -309,4 +316,5 @@ class IssueCopyListCreate(MagazineStaffMixin, APIView):
             target=issue,
             numbers=[c.registration_number for c in copies],
         )
+        serve_line(issue)
         return Response(CopySerializer(copies, many=True).data, status=status.HTTP_201_CREATED)

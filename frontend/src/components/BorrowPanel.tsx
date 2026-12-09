@@ -1,15 +1,16 @@
-import { Anchor, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { Alert, Anchor, Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { ApiError } from '../api/client'
-import { loansApi, type Loan, type MyLoan } from '../api/loans'
+import { loansApi, type Loan, type MyLoan, type MyReservation, type Reservation } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { useApiData } from '../hooks/useApiData'
 import { shortDate } from '../utils/dates'
 import { DueCountdown } from './DueCountdown'
+import { ClockIcon } from './icons'
 import { JoinLibrary } from './JoinLibrary'
 
 interface Props {
@@ -17,6 +18,9 @@ interface Props {
   /** What a request asks for: the book or the magazine issue. */
   request: () => Promise<Loan>
   myLoan: MyLoan | null | undefined
+  /** Join the waiting line for this book or issue. */
+  reserve: () => Promise<Reservation>
+  myReservation: MyReservation | null | undefined
   available: number
   restricted: boolean
   active: boolean
@@ -27,12 +31,15 @@ interface Props {
 /**
  * The member's way to borrow: "Pedir empréstimo" holds a copy until the end of the
  * pickup window; staff hand it over at the counter. Shows the open request or loan
- * instead when there is one, and why borrowing is not possible otherwise.
+ * instead when there is one, and why borrowing is not possible otherwise. With no copy
+ * free, the member joins the waiting line instead and sees their place in it.
  */
 export function BorrowPanel({
   libraryId,
   request,
   myLoan,
+  reserve,
+  myReservation,
   available,
   restricted,
   active,
@@ -42,6 +49,7 @@ export function BorrowPanel({
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const [confirming, setConfirming] = useState(false)
+  const [leaving, setLeaving] = useState(false)
   const [busy, setBusy] = useState(false)
   const isMember = user?.memberships.some((m) => m.library_id === libraryId) ?? false
   const { data: rules } = useApiData(
@@ -77,26 +85,96 @@ export function BorrowPanel({
 
   if (restricted || !active) return null
 
+  function failed(err: unknown) {
+    notifications.show({
+      color: 'red',
+      autoClose: 8000,
+      message: err instanceof ApiError ? err.message : t('errors.unexpected'),
+    })
+  }
+
+  if (myReservation) {
+    async function leaveLine() {
+      setBusy(true)
+      try {
+        await loansApi.leaveLine(myReservation!.id)
+        notifications.show({ color: 'green', message: t('line.left') })
+        onChange()
+      } catch (err) {
+        failed(err)
+      } finally {
+        setBusy(false)
+        setLeaving(false)
+      }
+    }
+    return (
+      <Stack gap={6}>
+        <Group gap={6} wrap="nowrap">
+          <ClockIcon size={compact ? 14 : 16} />
+          <Text size="sm" fw={700}>
+            {t('line.position', { count: myReservation.position, ordinal: true })}
+          </Text>
+        </Group>
+        <Text size="xs" c="dimmed">
+          {t('line.howItWorks')}
+        </Text>
+        {myReservation.blocked && (
+          <Alert color="yellow" p="xs">
+            <Text size="sm">{t('line.blocked', { reason: myReservation.blocked.message })}</Text>
+          </Alert>
+        )}
+        <Group gap="xs">
+          <Button size="xs" variant="subtle" color="red" onClick={() => setLeaving(true)}>
+            {t('line.leave')}
+          </Button>
+          <Anchor component={Link} to="/loans" size="sm">
+            {t('borrow.seeMyLoans')}
+          </Anchor>
+        </Group>
+        <Modal opened={leaving} onClose={() => setLeaving(false)} title={t('line.leave')}>
+          <Stack>
+            <Text>{t('line.leaveConfirm')}</Text>
+            <Group justify="flex-end">
+              <Button variant="default" onClick={() => setLeaving(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button color="red" loading={busy} onClick={() => void leaveLine()}>
+                {t('line.leave')}
+              </Button>
+            </Group>
+          </Stack>
+        </Modal>
+      </Stack>
+    )
+  }
+
   if (!isMember) {
     return <JoinLibrary libraryId={libraryId} variant={compact ? 'card' : 'page'} />
   }
 
+  const joining = available === 0
+
   async function confirm() {
     setBusy(true)
     try {
-      const loan = await request()
-      notifications.show({
-        color: 'green',
-        autoClose: 8000,
-        message: t('borrow.done', { date: shortDate(loan.hold_until, language) }),
-      })
+      if (joining) {
+        const reservation = await reserve()
+        notifications.show({
+          color: 'green',
+          autoClose: 8000,
+          message: t('line.joined', { count: reservation.position, ordinal: true }),
+        })
+      } else {
+        const loan = await request()
+        notifications.show({
+          color: 'green',
+          autoClose: 8000,
+          message: t('borrow.done', { date: shortDate(loan.hold_until, language) }),
+        })
+      }
       onChange()
     } catch (err) {
-      notifications.show({
-        color: 'red',
-        autoClose: 8000,
-        message: err instanceof ApiError ? err.message : t('errors.unexpected'),
-      })
+      failed(err)
     } finally {
       setBusy(false)
       setConfirming(false)
@@ -107,15 +185,25 @@ export function BorrowPanel({
     <>
       <Button
         size={compact ? 'xs' : 'md'}
-        disabled={available === 0}
+        variant={joining ? 'light' : 'filled'}
         onClick={() => setConfirming(true)}
         style={{ alignSelf: 'flex-start' }}
       >
-        {available === 0 ? t('borrow.noneAvailable') : t('borrow.request')}
+        {joining ? t('line.join') : t('borrow.request')}
       </Button>
-      <Modal opened={confirming} onClose={() => setConfirming(false)} title={t('borrow.request')}>
+      <Modal
+        opened={confirming}
+        onClose={() => setConfirming(false)}
+        title={joining ? t('line.join') : t('borrow.request')}
+      >
         <Stack>
-          {rules ? (
+          {!rules ? (
+            <Text c="dimmed">…</Text>
+          ) : joining ? (
+            <Text>
+              {t('line.explain', { count: rules.pickup_days, days: rules.loan_days })}
+            </Text>
+          ) : (
             <Text>
               {t('borrow.explain', {
                 count: rules.pickup_days,
@@ -123,15 +211,13 @@ export function BorrowPanel({
                 renewals: rules.renewals_allowed,
               })}
             </Text>
-          ) : (
-            <Text c="dimmed">…</Text>
           )}
           <Group justify="flex-end">
             <Button variant="default" onClick={() => setConfirming(false)}>
               {t('common.cancel')}
             </Button>
             <Button loading={busy} onClick={() => void confirm()}>
-              {t('borrow.confirm')}
+              {joining ? t('line.confirmJoin') : t('borrow.confirm')}
             </Button>
           </Group>
         </Stack>

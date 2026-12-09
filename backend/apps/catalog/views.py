@@ -63,6 +63,37 @@ def my_open_loans(user, **copy_filter) -> list:
     )
 
 
+def my_reservations(user, **item_filter) -> dict:
+    """The person's places in line among the given items, keyed by book or issue id."""
+    from apps.loans.models import Reservation, ReservationStatus
+    from apps.loans.services import borrow_block, position_in_line
+
+    found = {}
+    for reservation in Reservation.objects.filter(
+        member=user, status=ReservationStatus.WAITING, **item_filter
+    ).select_related("book__library", "issue__magazine__library"):
+        block = borrow_block(user, reservation.item)
+        found[reservation.book_id or reservation.issue_id] = {
+            "id": reservation.id,
+            "position": position_in_line(reservation),
+            "blocked": {"code": block.code, "message": str(block.message)} if block else None,
+        }
+    return found
+
+
+def queue_length(item_filter: dict) -> int:
+    from apps.loans.models import Reservation, ReservationStatus
+
+    return Reservation.objects.filter(status=ReservationStatus.WAITING, **item_filter).count()
+
+
+def serve_line(item) -> None:
+    """A copy may have become free: hold it for the first person in line who can take it."""
+    from apps.loans.services import offer_free_copies
+
+    offer_free_copies(item)
+
+
 def loan_summary(loan: dict | None) -> dict | None:
     if loan is None:
         return None
@@ -235,6 +266,9 @@ class BookDetail(LibraryScopedMixin, APIView):
         data = BookDetailSerializer(book, context={"request": request}).data
         mine = my_open_loans(request.user, copy__book=book)
         data["my_loan"] = loan_summary(mine[0] if mine else None)
+        data["my_reservation"] = my_reservations(request.user, book=book).get(book.id)
+        if staff_role_in(request.user, book.library) is not None:
+            data["queue_length"] = queue_length({"book": book})
         return Response(data)
 
     def patch(self, request: Request, library_id: int, book_id: int) -> Response:
@@ -328,6 +362,7 @@ class CopyListCreate(StaffMixin, APIView):
             target=book,
             numbers=[c.registration_number for c in copies],
         )
+        serve_line(book)
         return Response(CopySerializer(copies, many=True).data, status=status.HTTP_201_CREATED)
 
 
@@ -367,6 +402,8 @@ class CopyDetail(StaffMixin, APIView):
             target=copy,
             changes=changes,
         )
+        if changes:
+            serve_line(copy.book if copy.book_id else copy.issue)
         return Response(CopySerializer(copy).data)
 
 

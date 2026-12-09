@@ -25,6 +25,9 @@ class LoanSettings(models.Model):
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(7)],
     )
+    max_reservations = models.PositiveSmallIntegerField(
+        _("reservations per member"), default=3, validators=[MaxValueValidator(10)]
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -96,3 +99,90 @@ class Loan(models.Model):
             and self.due_date is not None
             and self.due_date < timezone.localdate()
         )
+
+
+class ReservationStatus(models.TextChoices):
+    WAITING = "waiting", _("In line")
+    FULFILLED = "fulfilled", _("Copy set aside")
+    CANCELLED = "cancelled", _("Cancelled")
+
+
+class ReservationEnd(models.TextChoices):
+    """Why a reservation left the line without a copy."""
+
+    MEMBER = "member", _("Left the line")
+    STAFF = "staff", _("Removed by staff")
+    LEFT_LIBRARY = "left_library", _("Left the library")
+    UNAVAILABLE = "unavailable", _("Item removed from the catalog")
+
+
+class Reservation(models.Model):
+    """A member's place in line for a title (a book or a magazine issue), not a copy.
+
+    When a copy becomes free it is held for the first person in line who can borrow it,
+    as a normal pickup request (`loan`). Whoever cannot borrow right now (limit, overdue,
+    age) is skipped but keeps their place.
+    """
+
+    library = models.ForeignKey(
+        "libraries.Library", on_delete=models.PROTECT, related_name="reservations"
+    )
+    member = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="reservations"
+    )
+    book = models.ForeignKey(
+        "catalog.Book", null=True, blank=True, on_delete=models.PROTECT, related_name="reservations"
+    )
+    issue = models.ForeignKey(
+        "catalog.Issue",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="reservations",
+    )
+    status = models.CharField(
+        _("status"),
+        max_length=10,
+        choices=ReservationStatus.choices,
+        default=ReservationStatus.WAITING,
+    )
+    created_at = models.DateTimeField(_("joined the line at"), auto_now_add=True)
+    loan = models.OneToOneField(
+        Loan, null=True, blank=True, on_delete=models.SET_NULL, related_name="reservation"
+    )
+    closed_at = models.DateTimeField(_("closed at"), null=True, blank=True)
+    end_reason = models.CharField(
+        _("reason"), max_length=20, choices=ReservationEnd.choices, blank=True
+    )
+
+    class Meta:
+        verbose_name = _("reservation")
+        verbose_name_plural = _("reservations")
+        ordering = ["created_at", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(book__isnull=False, issue__isnull=True)
+                    | models.Q(book__isnull=True, issue__isnull=False)
+                ),
+                name="reservation_book_xor_issue",
+            ),
+            models.UniqueConstraint(
+                fields=["member", "book"],
+                condition=models.Q(status="waiting", book__isnull=False),
+                name="one_waiting_reservation_per_book",
+            ),
+            models.UniqueConstraint(
+                fields=["member", "issue"],
+                condition=models.Q(status="waiting", issue__isnull=False),
+                name="one_waiting_reservation_per_issue",
+            ),
+        ]
+        indexes = [models.Index(fields=["library", "status"])]
+
+    def __str__(self) -> str:
+        return f"{self.item} - {self.member}"
+
+    @property
+    def item(self):
+        return self.book if self.book_id else self.issue

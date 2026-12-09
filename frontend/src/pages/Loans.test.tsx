@@ -17,7 +17,13 @@ const WORKER = {
   ...MARIA,
   staff_roles: [{ library_id: 2, library_name: 'Central', role: 'worker', pending_requests: 0 }],
 }
-const RULES = { loan_days: 7, renewals_allowed: 1, max_active: 5, pickup_days: 1 }
+const RULES = {
+  loan_days: 7,
+  renewals_allowed: 1,
+  max_active: 5,
+  pickup_days: 1,
+  max_reservations: 3,
+}
 
 const BOOK = {
   id: 7,
@@ -147,6 +153,7 @@ describe('loans', () => {
     const user = userEvent.setup()
     const fetchMock = mockApi({
       'GET /api/auth/me/': { body: MEMBER },
+      'GET /api/reservations/': { body: [] },
       'GET /api/loans/': { body: [loan()] },
       'POST /api/loans/30/renew/': { body: loan({ due_date: isoIn(8), renewals_left: 0 }) },
     })
@@ -165,6 +172,7 @@ describe('loans', () => {
   it('overdue loans are urgent and cannot be renewed', async () => {
     mockApi({
       'GET /api/auth/me/': { body: MEMBER },
+      'GET /api/reservations/': { body: [] },
       'GET /api/loans/': { body: [loan({ due_date: isoIn(-2), can_renew: false })] },
     })
     renderWithProviders(<App />, { route: '/loans' })
