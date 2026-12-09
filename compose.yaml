@@ -2,6 +2,7 @@
 #   cp .env.example .env
 #   docker compose up --build
 # Frontend: http://localhost:5173   API: http://localhost:8000/api/
+# Mailpit (local inbox for emails sent by the app): http://localhost:8025
 
 services:
   db:
@@ -20,6 +21,7 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      EMAIL_URL: smtp://mailpit:1025
     volumes:
       # ":z" relabels the folder for SELinux (Fedora); harmless elsewhere.
       - ./backend:/app:z
@@ -28,6 +30,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
   frontend:
     build: ./frontend
@@ -41,6 +45,12 @@ services:
       - "127.0.0.1:5173:5173"
     depends_on:
       - backend
+
+  mailpit:
+    # Catches every email the app sends; nothing leaves your machine.
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
 
 volumes:
   pgdata:

@@ -1,0 +1,66 @@
+import { api } from './client'
+
+export interface User {
+  id: number
+  cpf: string
+  full_name: string
+  email: string
+  email_verified: boolean
+  birth_date: string
+  phone: string
+  cep: string
+  street: string
+  number: string
+  complement: string
+  neighborhood: string
+  city: string
+  state: string
+}
+
+export interface RegisterData {
+  cpf: string
+  full_name: string
+  email: string
+  birth_date: string
+  phone: string
+  cep: string
+  street: string
+  number: string
+  complement: string
+  neighborhood: string
+  city: string
+  state: string
+  password: string
+}
+
+export interface Address {
+  cep: string
+  street: string
+  neighborhood: string
+  city: string
+  state: string
+}
+
+interface Detail {
+  detail: string
+}
+
+export const authApi = {
+  me: () => api<User>('/auth/me/'),
+  login: (cpf: string, password: string, rememberMe: boolean) =>
+    api<User>('/auth/login/', 'POST', { cpf, password, remember_me: rememberMe }),
+  logout: () => api<void>('/auth/logout/', 'POST'),
+  register: (data: RegisterData) => api<Detail>('/auth/register/', 'POST', data),
+  verifyEmail: (uid: string, token: string) =>
+    api<Detail>('/auth/verify-email/', 'POST', { uid, token }),
+  resendVerification: (email: string) =>
+    api<Detail>('/auth/resend-verification/', 'POST', { email }),
+  requestPasswordReset: (email: string) => api<Detail>('/auth/password-reset/', 'POST', { email }),
+  confirmPasswordReset: (uid: string, token: string, newPassword: string) =>
+    api<Detail>('/auth/password-reset/confirm/', 'POST', {
+      uid,
+      token,
+      new_password: newPassword,
+    }),
+  lookupCep: (cep: string) => api<Address>(`/cep/${cep}/`),
+}

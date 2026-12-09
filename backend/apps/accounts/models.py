@@ -1,10 +1,111 @@
-from django.contrib.auth.models import AbstractUser
+from datetime import date
+
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.contrib.auth.models import PermissionsMixin
+from django.db import models
+from django.db.models.functions import Lower
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from apps.core.br import UF_CHOICES, only_digits, validate_cep, validate_cpf, validate_phone
 
 
-class User(AbstractUser):
-    """Project user model.
+def age_on(birth_date: date, today: date) -> int:
+    """Full years completed on `today`."""
+    had_birthday = (today.month, today.day) >= (birth_date.month, birth_date.day)
+    return today.year - birth_date.year - (0 if had_birthday else 1)
 
-    Defined from the start because Django cannot easily switch user models after the
-    first migration. Login by CPF, roles and library membership are added in the
-    authentication feature.
+
+class UserManager(BaseUserManager["User"]):
+    use_in_migrations = True
+
+    def _create_user(self, cpf: str, email: str, password: str | None, **extra) -> "User":
+        if not cpf:
+            raise ValueError("The CPF must be set")
+        user = self.model(cpf=only_digits(cpf), email=self.normalize_email(email).lower(), **extra)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_user(self, cpf: str, email: str, password: str | None = None, **extra) -> "User":
+        extra.setdefault("is_staff", False)
+        extra.setdefault("is_superuser", False)
+        return self._create_user(cpf, email, password, **extra)
+
+    def create_superuser(
+        self, cpf: str, email: str, password: str | None = None, **extra
+    ) -> "User":
+        """Platform admin. Created from the command line, so the email counts as verified."""
+        extra.setdefault("is_staff", True)
+        extra.setdefault("is_superuser", True)
+        extra.setdefault("email_verified_at", timezone.now())
+        if not extra["is_staff"] or not extra["is_superuser"]:
+            raise ValueError("Superuser must have is_staff=True and is_superuser=True.")
+        return self._create_user(cpf, email, password, **extra)
+
+
+class User(AbstractBaseUser, PermissionsMixin):
+    """A person on the platform, identified by CPF.
+
+    One account per person; roles are granted per library (see the libraries app).
+    Personal data is limited to what the requirements list (LGPD data minimization).
     """
+
+    cpf = models.CharField(
+        _("CPF"),
+        max_length=11,
+        unique=True,
+        validators=[validate_cpf],
+        help_text=_("Digits only."),
+    )
+    full_name = models.CharField(_("full name"), max_length=150)
+    email = models.EmailField(_("email"))
+    birth_date = models.DateField(_("birth date"))
+    phone = models.CharField(_("phone"), max_length=11, blank=True, validators=[validate_phone])
+
+    # Address (required at sign-up; blank allowed for command-line platform admins).
+    cep = models.CharField(_("CEP"), max_length=8, blank=True, validators=[validate_cep])
+    street = models.CharField(_("street"), max_length=200, blank=True)
+    number = models.CharField(_("number"), max_length=20, blank=True)
+    complement = models.CharField(_("complement"), max_length=100, blank=True)
+    neighborhood = models.CharField(_("neighborhood"), max_length=100, blank=True)
+    city = models.CharField(_("city"), max_length=100, blank=True)
+    state = models.CharField(_("state"), max_length=2, blank=True, choices=UF_CHOICES)
+
+    email_verified_at = models.DateTimeField(_("email verified at"), null=True, blank=True)
+    is_active = models.BooleanField(_("active"), default=True)
+    is_staff = models.BooleanField(
+        _("platform admin site access"),
+        default=False,
+        help_text=_("Can log into the Django admin site. Not a library role."),
+    )
+    date_joined = models.DateTimeField(_("date joined"), default=timezone.now)
+
+    objects = UserManager()
+
+    USERNAME_FIELD = "cpf"
+    EMAIL_FIELD = "email"
+    REQUIRED_FIELDS = ["email", "full_name", "birth_date"]
+
+    class Meta:
+        verbose_name = _("user")
+        verbose_name_plural = _("users")
+        constraints = [
+            models.UniqueConstraint(Lower("email"), name="accounts_user_email_ci_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return self.full_name or self.cpf
+
+    def get_full_name(self) -> str:
+        return self.full_name
+
+    def get_short_name(self) -> str:
+        return self.full_name.split(" ")[0] if self.full_name else ""
+
+    @property
+    def email_verified(self) -> bool:
+        return self.email_verified_at is not None
+
+    def age(self, today: date | None = None) -> int:
+        return age_on(self.birth_date, today or timezone.localdate())

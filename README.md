@@ -33,6 +33,20 @@ docker compose up --build
 | Frontend (React) | http://localhost:5173 |
 | API (Django) | http://localhost:8000/api/ |
 | Health check | http://localhost:8000/api/health/ |
+| Mailpit (emails sent by the app) | http://localhost:8025 |
+| Django admin | http://localhost:8000/admin/ |
+
+During development no email really leaves your machine: confirmation and password-reset emails
+appear in Mailpit, so any made-up address works.
+
+Create a platform admin (Django admin access):
+
+```bash
+docker compose exec backend python manage.py createsuperuser
+```
+
+CPFs are validated with their check digits. For testing, use generated numbers such as
+`529.982.247-25` or `111.444.777-35`, or any online CPF generator.
 
 Useful commands:
 
@@ -42,8 +56,21 @@ docker compose exec backend ruff check .                   # backend lint
 docker compose exec backend python manage.py makemigrations
 docker compose exec frontend npm test                      # frontend tests
 docker compose exec frontend npm run lint
+docker compose exec backend python manage.py axes_reset   # clear login lockouts
 docker compose down                                        # stop (add -v to also wipe the database)
 ```
+
+After frontend dependencies change (`package.json`), rebuild with fresh `node_modules`:
+
+```bash
+docker compose up -d --build --renew-anon-volumes frontend
+```
+
+Translations: backend texts are in English in the code and translated in
+`backend/locale/pt_BR/LC_MESSAGES/django.po`; after adding texts run
+`docker compose exec backend python manage.py makemessages -l pt_BR --no-obsolete --ignore=conftest.py`,
+translate the new entries, and restart the backend (it compiles them on start).
+Frontend texts live in `frontend/src/locales/*.json`.
 
 ## Project structure
 

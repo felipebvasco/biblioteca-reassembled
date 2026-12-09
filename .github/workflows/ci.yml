@@ -46,6 +46,10 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
+      - name: Install gettext
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gettext
+      - name: Compile translations
+        run: python manage.py compilemessages
       - name: Lint
         run: ruff check . && ruff format --check .
       - name: Check for missing migrations

@@ -58,9 +58,31 @@ Staff (worker and above) can browse other libraries' catalogs **as customers**, 
 
 ### 3.2 Accounts and libraries
 
-- A visitor has **one platform account** and can join **several libraries**.
+- **One person = one account**, identified by CPF (unique). Roles are attached **per library**.
+  - Example: the same person can be a worker at Library A and a member of Library B.
+  - A person can hold **staff roles in several libraries**.
+  - After login, a switcher in the header selects the active library and role.
+- A visitor can join **several libraries**.
 - Registration happens on the general site; afterwards the visitor picks a library to join from a list.
 - Each library only sees the data of its own members.
+- **Adding staff:** the owner enters the person's CPF. If an account exists, the role is granted; otherwise an account is created and the person receives an email link to set their own password.
+- **Platform admin** accounts are created from the command line (`createsuperuser`).
+
+### 3.2.1 Libraries
+
+When the platform admin creates a library it records: name, address (with CEP), **CNPJ**, phone and contact email.
+CNPJ format (14 digits) is always checked; **check-digit validation can be turned off** by a setting
+(off by default during development, so test CNPJs can be used). The logo belongs to branding (Phase 3).
+
+### 3.2.2 Authentication and sessions
+
+- Login with **CPF + password**.
+- **Email confirmation** is required before a visitor's first login.
+- **Password reset** by email link.
+- **Brute-force protection:** 5 wrong passwords lock that CPF for 15 minutes.
+- **Staff sessions** end after **30 minutes of inactivity**.
+- **Visitors** can tick **"Remember me"** to stay logged in for 2 weeks; otherwise the session ends when the browser closes.
+- During development, emails are caught by **Mailpit** (a local inbox); nothing is really sent.
 
 ### 3.3 Audit log
 
@@ -75,6 +97,7 @@ Records carry an active/inactive flag. Deactivated records are hidden from norma
 ### 4.1 Registration
 
 - Self-registration on the site, or in-person registration by a worker.
+- **All personal data fields (§4.2, except the photo) are required at sign-up.** The address is filled in automatically from the CEP.
 - Adults need no approval.
 - **Ages 15–17:** allowed, but a worker must approve before the account is active.
 - **Under 15:** not allowed.
@@ -194,6 +217,11 @@ Workers **cannot** see the dashboard or reports.
 - Never commit secrets; configuration comes from environment variables (`.env`, not committed).
 
 ## 10. Roadmap
+
+Phase 1 authentication work is split into pull requests: `feat/auth-core` (CPF login, registration, email
+confirmation, password reset, lockout), `feat/libraries-roles` (libraries, roles, staff, membership, per-role
+menus, staff session timeout), `feat/lgpd-consent` (consent records, audit log start) and
+`feat/minor-registration` (ages 15–17 with guardian data and worker approval).
 
 | Phase | Scope |
 |---|---|

@@ -1,4 +1,6 @@
+django-axes==9.1.0
+django-environ==0.14.0
 Django==6.1.4
 djangorestframework==3.18.3
-django-environ==0.14.0
 psycopg[binary]==3.3.10
+requests==2.34.2
