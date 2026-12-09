@@ -35,4 +35,20 @@ urlpatterns = [
         views.StaffSendPasswordLink.as_view(),
         name="library-staff-password-link",
     ),
+    # Membership requests of members aged 15-17 (any staff role)
+    path(
+        "libraries/<int:library_id>/membership-requests/",
+        views.MembershipRequestList.as_view(),
+        name="library-requests",
+    ),
+    path(
+        "libraries/<int:library_id>/membership-requests/<int:request_id>/approve/",
+        views.ApproveMembershipRequest.as_view(),
+        name="library-request-approve",
+    ),
+    path(
+        "libraries/<int:library_id>/membership-requests/<int:request_id>/reject/",
+        views.RejectMembershipRequest.as_view(),
+        name="library-request-reject",
+    ),
 ]

@@ -9,6 +9,9 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.br import UF_CHOICES, only_digits, validate_cep, validate_cpf, validate_phone
 
+MINIMUM_AGE = 15
+ADULT_AGE = 18
+
 
 def age_on(birth_date: date, today: date) -> int:
     """Full years completed on `today`."""
@@ -113,3 +116,40 @@ class User(AbstractBaseUser, PermissionsMixin):
         if self.birth_date is None:
             return None
         return age_on(self.birth_date, today or timezone.localdate())
+
+    def is_minor(self, today: date | None = None) -> bool:
+        """15-17 years old: needs a guardian and library approval to become a member."""
+        age = self.age(today)
+        return age is not None and age < ADULT_AGE
+
+
+class GuardianRelationship(models.TextChoices):
+    FATHER = "father", _("Father")
+    MOTHER = "mother", _("Mother")
+    LEGAL_GUARDIAN = "legal_guardian", _("Legal guardian")
+    OTHER = "other", _("Other")
+
+
+class Guardian(models.Model):
+    """Legal guardian of a member aged 15-17 (LGPD Art. 14).
+
+    Billed for the minor's fines and notified about approvals, due dates and fines.
+    Deleted when the member turns 18 (data minimization), unless still needed.
+    """
+
+    minor = models.OneToOneField(User, on_delete=models.CASCADE, related_name="guardian")
+    full_name = models.CharField(_("full name"), max_length=150)
+    cpf = models.CharField(_("CPF"), max_length=11)
+    phone = models.CharField(_("phone"), max_length=11)
+    email = models.EmailField(_("email"))
+    relationship = models.CharField(
+        _("relationship"), max_length=20, choices=GuardianRelationship.choices
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("guardian")
+        verbose_name_plural = _("guardians")
+
+    def __str__(self) -> str:
+        return f"{self.full_name} ({self.get_relationship_display()})"

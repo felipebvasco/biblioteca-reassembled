@@ -1,6 +1,7 @@
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, OuterRef, Q, Subquery
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from rest_framework import generics, status
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
@@ -14,11 +15,21 @@ from apps.audit.models import Action
 
 from . import services
 from .access import HasLibraryRole, IsPlatformAdmin, active_memberships, staff_role_in
-from .models import Library, LibraryMember, LibraryStaff, StaffRole
+from .models import (
+    Library,
+    LibraryMember,
+    LibraryStaff,
+    MembershipRequest,
+    RequestStatus,
+    StaffRole,
+)
 from .serializers import (
+    ApproveRequestSerializer,
     LibraryDetailSerializer,
     LibraryListSerializer,
+    MembershipRequestSerializer,
     PlatformLibrarySerializer,
+    RejectRequestSerializer,
     StaffCreateSerializer,
     StaffSerializer,
     StaffUpdateSerializer,
@@ -108,7 +119,14 @@ class LibraryList(generics.ListAPIView):
                 library=OuterRef("pk"), user=self.request.user, is_active=True
             )
         )
-        queryset = Library.objects.filter(is_active=True).annotate(is_member=is_member)
+        latest_request = MembershipRequest.objects.filter(
+            library=OuterRef("pk"), user=self.request.user
+        ).order_by("-created_at")
+        queryset = Library.objects.filter(is_active=True).annotate(
+            is_member=is_member,
+            request_status=Subquery(latest_request.values("status")[:1]),
+            rejection_reason=Subquery(latest_request.values("rejection_reason")[:1]),
+        )
         if self.request.query_params.get("mine") == "1":
             queryset = queryset.filter(is_member=True)
         return _search(queryset, self.request)
@@ -139,9 +157,27 @@ class JoinLibrary(LibraryScopedMixin, APIView):
 
     def post(self, request: Request, library_id: int) -> Response:
         try:
-            membership = services.join_library(request.user, self.get_library())
+            result = services.join_library(request.user, self.get_library())
         except services.RuleViolation as exc:
             return rule_error(exc)
+        if isinstance(result, MembershipRequest):
+            record(
+                Action.MEMBERSHIP_REQUESTED,
+                request=request._request,
+                library=result.library,
+                target=result,
+            )
+            return Response(
+                {
+                    "status": RequestStatus.PENDING,
+                    "detail": _(
+                        "Request sent. Go to the library with your legal guardian so the staff "
+                        "can approve it."
+                    ),
+                },
+                status=status.HTTP_202_ACCEPTED,
+            )
+        membership = result
         record(
             Action.MEMBER_JOINED,
             request=request._request,
@@ -253,5 +289,85 @@ class StaffSendPasswordLink(OwnerOnlyMixin, APIView):
             request=request._request,
             library=staff.library,
             target=staff,
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# --- Membership requests of members aged 15-17 (any staff role) ----------------------
+
+
+class StaffOnlyMixin(LibraryScopedMixin):
+    permission_classes = [IsAuthenticated, HasLibraryRole]
+    allowed_roles = {StaffRole.OWNER, StaffRole.MANAGER, StaffRole.WORKER}
+
+    def get_membership_request(self) -> MembershipRequest:
+        return get_object_or_404(
+            MembershipRequest.objects.select_related("user", "library"),
+            pk=self.kwargs["request_id"],
+            library=self.get_library(),
+        )
+
+
+class MembershipRequestList(StaffOnlyMixin, APIView):
+    def get(self, request: Request, library_id: int) -> Response:
+        pending = (
+            MembershipRequest.objects.filter(
+                library=self.get_library(), status=RequestStatus.PENDING
+            )
+            .select_related("user")
+            .order_by("created_at")
+        )
+        data = MembershipRequestSerializer(pending, many=True).data
+        if pending:
+            # Staff saw minors' and guardians' personal data (LGPD accountability).
+            record(
+                Action.PERSONAL_DATA_VIEWED,
+                request=request._request,
+                library=self.get_library(),
+                screen="membership_requests",
+                user_ids=[r.user_id for r in pending],
+            )
+        return Response(data)
+
+
+class ApproveMembershipRequest(StaffOnlyMixin, APIView):
+    def post(self, request: Request, library_id: int, request_id: int) -> Response:
+        serializer = ApproveRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        membership_request = self.get_membership_request()
+        try:
+            services.approve_request(
+                membership_request,
+                request.user,
+                guardian_authorized=serializer.validated_data["guardian_authorized"],
+            )
+        except services.RuleViolation as exc:
+            return rule_error(exc)
+        record(
+            Action.MEMBERSHIP_APPROVED,
+            request=request._request,
+            library=membership_request.library,
+            target=membership_request,
+            guardian_authorized_in_person=True,
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class RejectMembershipRequest(StaffOnlyMixin, APIView):
+    def post(self, request: Request, library_id: int, request_id: int) -> Response:
+        serializer = RejectRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        membership_request = self.get_membership_request()
+        try:
+            services.reject_request(
+                membership_request, request.user, reason=serializer.validated_data["reason"]
+            )
+        except services.RuleViolation as exc:
+            return rule_error(exc)
+        record(
+            Action.MEMBERSHIP_REJECTED,
+            request=request._request,
+            library=membership_request.library,
+            target=membership_request,
         )
         return Response(status=status.HTTP_204_NO_CONTENT)

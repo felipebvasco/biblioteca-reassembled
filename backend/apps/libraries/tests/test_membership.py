@@ -1,8 +1,5 @@
-from datetime import date, timedelta
-
 import pytest
 from django.urls import reverse
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.libraries.models import LibraryMember
@@ -61,14 +58,6 @@ def test_staff_only_account_must_complete_profile_to_join() -> None:
     )
     assert response.status_code == 400
     assert response.json()["code"] == "profile_incomplete"
-
-
-def test_minors_cannot_join_yet() -> None:
-    library = make_library()
-    today = timezone.localdate()
-    minor = make_person(1, birth_date=date(today.year - 16, 1, 1) - timedelta(days=1))
-    response = client_for(minor).post(reverse("library-join", args=[library.pk]))
-    assert response.json()["code"] == "minor_not_supported"
 
 
 def test_leave_and_rejoin() -> None:

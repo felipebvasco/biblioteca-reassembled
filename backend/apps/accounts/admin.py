@@ -3,11 +3,18 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.translation import gettext_lazy as _
 
 from .forms import UserChangeAdminForm, UserCreationAdminForm
-from .models import User
+from .models import Guardian, User
+
+
+class GuardianInline(admin.StackedInline):
+    model = Guardian
+    extra = 0
+    can_delete = False
 
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
+    inlines = [GuardianInline]
     form = UserChangeAdminForm
     add_form = UserCreationAdminForm
     ordering = ["full_name"]

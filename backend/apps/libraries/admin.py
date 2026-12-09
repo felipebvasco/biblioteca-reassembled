@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Library, LibraryMember, LibraryStaff
+from .models import Library, LibraryMember, LibraryStaff, MembershipRequest
 
 
 @admin.register(Library)
@@ -24,3 +24,11 @@ class LibraryMemberAdmin(admin.ModelAdmin):
     list_filter = ["is_active"]
     search_fields = ["user__full_name", "user__cpf", "library__name"]
     raw_id_fields = ["user", "library"]
+
+
+@admin.register(MembershipRequest)
+class MembershipRequestAdmin(admin.ModelAdmin):
+    list_display = ["user", "library", "status", "created_at", "decided_by", "decided_at"]
+    list_filter = ["status"]
+    search_fields = ["user__full_name", "user__cpf", "library__name"]
+    raw_id_fields = ["user", "library", "decided_by"]
