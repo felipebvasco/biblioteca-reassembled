@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from axes.utils import reset as axes_reset
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
@@ -17,6 +18,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from apps.libraries.access import has_any_staff_access
 
 from .emails import send_password_reset_email, send_verification_email
 from .models import User
@@ -142,8 +145,12 @@ class LoginView(PublicAuthView):
             )
 
         login(request._request, user)
-        # Without "remember me" the session ends when the browser closes.
-        request.session.set_expiry(REMEMBER_ME_SECONDS if data["remember_me"] else 0)
+        if has_any_staff_access(user):
+            # Staff: 30 idle minutes, regardless of "remember me".
+            request.session.set_expiry(settings.STAFF_SESSION_IDLE_SECONDS)
+        else:
+            # Without "remember me" the session ends when the browser closes.
+            request.session.set_expiry(REMEMBER_ME_SECONDS if data["remember_me"] else 0)
         return Response(UserSerializer(user).data)
 
 

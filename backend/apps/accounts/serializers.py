@@ -20,7 +20,33 @@ def _run_django_validator(validator, value: str) -> None:
 
 
 class UserSerializer(serializers.ModelSerializer):
+    """The logged-in user, with every library role they can switch to."""
+
     email_verified = serializers.BooleanField(read_only=True)
+    is_platform_admin = serializers.BooleanField(source="is_superuser", read_only=True)
+    staff_roles = serializers.SerializerMethodField()
+    memberships = serializers.SerializerMethodField()
+    profile_complete = serializers.SerializerMethodField()
+
+    def get_staff_roles(self, user: User) -> list[dict]:
+        from apps.libraries.access import active_staff_roles
+
+        roles = active_staff_roles(user).select_related("library").order_by("library__name")
+        return [
+            {"library_id": s.library_id, "library_name": s.library.name, "role": s.role}
+            for s in roles
+        ]
+
+    def get_memberships(self, user: User) -> list[dict]:
+        from apps.libraries.access import active_memberships
+
+        memberships = active_memberships(user).select_related("library").order_by("library__name")
+        return [{"library_id": m.library_id, "library_name": m.library.name} for m in memberships]
+
+    def get_profile_complete(self, user: User) -> bool:
+        from apps.libraries.services import missing_profile_fields
+
+        return not missing_profile_fields(user)
 
     class Meta:
         model = User
@@ -39,6 +65,10 @@ class UserSerializer(serializers.ModelSerializer):
             "neighborhood",
             "city",
             "state",
+            "is_platform_admin",
+            "staff_roles",
+            "memberships",
+            "profile_complete",
         ]
         read_only_fields = fields
 
