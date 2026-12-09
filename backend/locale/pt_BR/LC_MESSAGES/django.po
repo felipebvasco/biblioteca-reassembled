@@ -499,12 +499,12 @@ msgid "The documents were updated. Reload the page and review them."
 msgstr "Os documentos foram atualizados. Recarregue a página e revise-os."
 
 #: apps/libraries/emails.py:22
-#, fuzzy, python-format
+#, python-format
 msgid "Membership approved at %(library)s - Biblioteca Reassembled"
 msgstr "Entrada aprovada em %(library)s - Biblioteca Reassembled"
 
 #: apps/libraries/emails.py:49
-#, fuzzy, python-format
+#, python-format
 msgid "Membership request at %(library)s - Biblioteca Reassembled"
 msgstr "Pedido de entrada em %(library)s - Biblioteca Reassembled"
 
@@ -748,7 +748,7 @@ msgid ""
 msgstr "Seu pedido para entrar em %(library)s foi aprovado. Agora você é membro e pode usar a biblioteca no Biblioteca Reassembled:"
 
 #: templates/libraries/emails/membership_approved_guardian.txt:3
-#, fuzzy, python-format
+#, python-format
 msgid ""
 "With your authorization, %(member_name)s is now a member of %(library)s on "
 "Biblioteca Reassembled."

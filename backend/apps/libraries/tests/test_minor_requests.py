@@ -121,6 +121,9 @@ def test_approval_needs_in_person_guardian_confirmation(
     assert req.guardian_authorized_in_person
     assert LibraryMember.objects.filter(user=minor, library=library, is_active=True).exists()
     assert sorted(m.to[0] for m in mail.outbox) == ["joana@example.com", minor.email]
+    guardian_email = next(m for m in mail.outbox if m.to == ["joana@example.com"])
+    assert guardian_email.subject.startswith("Entrada aprovada em Biblioteca Central")
+    assert "Com a sua autorização" in guardian_email.body
     assert AuditEvent.objects.filter(action=Action.MEMBERSHIP_APPROVED, actor=worker).exists()
 
     # Already decided.
