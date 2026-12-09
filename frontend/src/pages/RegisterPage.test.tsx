@@ -162,7 +162,8 @@ describe('RegisterPage', () => {
         relationship: 'mother',
       },
     })
-  })
+    // Types a whole form plus the guardian fields: slow on CI machines.
+  }, 20000)
 
   it('refuses people under 15', async () => {
     const year = new Date().getFullYear() - 14

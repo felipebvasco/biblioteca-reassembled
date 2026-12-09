@@ -53,8 +53,7 @@ def send_staff_invitation_email(user: User, library_name: str, role: str) -> Non
         {"user": user, "link": link, "library": library_name, "role": role},
     )
     send_mail(
-        _("You have been invited to %(library)s - Hub dos Livros")
-        % {"library": library_name},
+        _("You have been invited to %(library)s - Hub dos Livros") % {"library": library_name},
         body,
         settings.DEFAULT_FROM_EMAIL,
         [user.email],
