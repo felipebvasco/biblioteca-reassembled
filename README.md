@@ -4,7 +4,8 @@ A multi-tenant library management system for private libraries in Brazil, built 
 **LGPD** and Brazilian data standards.
 
 > 🚧 **Status:** Phase 1 in progress. Done so far: accounts and login, libraries and staff roles,
-> joining libraries, Terms of Use / Privacy Policy consent and the audit log.
+> joining libraries (with guardian and staff approval for ages 15–17), Terms of Use / Privacy
+> Policy consent and the audit log.
 
 ## Features (planned)
 
@@ -60,6 +61,7 @@ docker compose exec frontend npm test                      # frontend tests
 docker compose exec frontend npm run lint
 docker compose exec backend python manage.py axes_reset   # clear login lockouts
 docker compose exec backend python manage.py prune_audit_log  # delete audit events older than 1 year (run daily in production)
+docker compose exec backend python manage.py end_guardianships  # delete guardian data of members who turned 18 (run daily in production)
 docker compose down                                        # stop (add -v to also wipe the database)
 ```
 
