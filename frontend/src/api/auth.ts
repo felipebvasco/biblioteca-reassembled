@@ -1,5 +1,18 @@
 import { api } from './client'
 
+export type StaffRole = 'owner' | 'manager' | 'worker'
+
+export interface StaffRoleEntry {
+  library_id: number
+  library_name: string
+  role: StaffRole
+}
+
+export interface MembershipEntry {
+  library_id: number
+  library_name: string
+}
+
 export interface User {
   id: number
   cpf: string
@@ -15,6 +28,10 @@ export interface User {
   neighborhood: string
   city: string
   state: string
+  is_platform_admin: boolean
+  staff_roles: StaffRoleEntry[]
+  memberships: MembershipEntry[]
+  profile_complete: boolean
 }
 
 export interface RegisterData {

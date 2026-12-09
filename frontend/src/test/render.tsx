@@ -1,4 +1,5 @@
 import { MantineProvider } from '@mantine/core'
+import { Notifications } from '@mantine/notifications'
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -10,6 +11,7 @@ import { theme } from '../theme'
 export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
   return render(
     <MantineProvider theme={theme}>
+      <Notifications />
       <MemoryRouter initialEntries={[route]}>
         <AuthProvider>{ui}</AuthProvider>
       </MemoryRouter>
@@ -72,4 +74,8 @@ export const MARIA = {
   neighborhood: 'Bela Vista',
   city: 'São Paulo',
   state: 'SP',
+  is_platform_admin: false,
+  staff_roles: [],
+  memberships: [],
+  profile_complete: true,
 }

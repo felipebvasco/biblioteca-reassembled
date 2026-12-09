@@ -1,16 +1,4 @@
-import {
-  Alert,
-  Anchor,
-  Button,
-  Divider,
-  Grid,
-  Loader,
-  PasswordInput,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-} from '@mantine/core'
+import { Alert, Anchor, Button, Divider, Grid, PasswordInput, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,10 +6,9 @@ import { Link } from 'react-router'
 
 import { authApi } from '../api/auth'
 import { ApiError } from '../api/client'
+import { AddressFields } from '../components/AddressFields'
 import { AuthCard } from '../components/AuthCard'
 import {
-  UF_LIST,
-  formatCep,
   formatCpf,
   formatDate,
   formatPhone,
@@ -53,7 +40,6 @@ export function RegisterPage() {
   const { t } = useTranslation()
   const [done, setDone] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
-  const [cepLoading, setCepLoading] = useState(false)
 
   const required = (value: string) => (value.trim() ? null : t('validation.required'))
 
@@ -95,37 +81,6 @@ export function RegisterPage() {
         value === values.password ? null : t('validation.passwordMatch'),
     },
   })
-
-  async function fillAddressFromCep(cep: string) {
-    setCepLoading(true)
-    try {
-      const address = await authApi.lookupCep(cep)
-      form.setValues({
-        street: address.street,
-        neighborhood: address.neighborhood,
-        city: address.city,
-        state: address.state,
-      })
-      form.clearFieldError('cep')
-    } catch (err) {
-      // Lookup failures are not fatal: the address can still be typed by hand.
-      form.setFieldError(
-        'cep',
-        err instanceof ApiError && err.code === 'cep_not_found'
-          ? t('auth.register.cepNotFound')
-          : t('auth.register.cepUnavailable'),
-      )
-    } finally {
-      setCepLoading(false)
-    }
-  }
-
-  function handleCepChange(value: string) {
-    const formatted = formatCep(value)
-    form.setFieldValue('cep', formatted)
-    const digits = onlyDigits(formatted)
-    if (digits.length === 8) void fillAddressFromCep(digits)
-  }
 
   async function handleSubmit(values: RegisterValues) {
     setFormError(null)
@@ -229,56 +184,7 @@ export function RegisterPage() {
           </Grid>
 
           <Divider label={t('auth.register.address')} labelPosition="left" />
-          <Grid>
-            <Grid.Col span={{ base: 12, sm: 4 }}>
-              <TextInput
-                label={t('fields.cep')}
-                placeholder="00000-000"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                withAsterisk
-                rightSection={cepLoading ? <Loader size="xs" /> : null}
-                {...form.getInputProps('cep')}
-                onChange={(e) => handleCepChange(e.currentTarget.value)}
-              />
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, sm: 8 }}>
-              <TextInput
-                label={t('fields.street')}
-                withAsterisk
-                {...form.getInputProps('street')}
-              />
-            </Grid.Col>
-            <Grid.Col span={{ base: 6, sm: 4 }}>
-              <TextInput
-                label={t('fields.number')}
-                withAsterisk
-                {...form.getInputProps('number')}
-              />
-            </Grid.Col>
-            <Grid.Col span={{ base: 6, sm: 8 }}>
-              <TextInput label={t('fields.complement')} {...form.getInputProps('complement')} />
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, sm: 5 }}>
-              <TextInput
-                label={t('fields.neighborhood')}
-                withAsterisk
-                {...form.getInputProps('neighborhood')}
-              />
-            </Grid.Col>
-            <Grid.Col span={{ base: 8, sm: 5 }}>
-              <TextInput label={t('fields.city')} withAsterisk {...form.getInputProps('city')} />
-            </Grid.Col>
-            <Grid.Col span={{ base: 4, sm: 2 }}>
-              <Select
-                label={t('fields.state')}
-                data={[...UF_LIST]}
-                searchable
-                withAsterisk
-                {...form.getInputProps('state')}
-              />
-            </Grid.Col>
-          </Grid>
+          <AddressFields form={form} />
 
           <Divider label={t('auth.register.passwordSection')} labelPosition="left" />
           <Grid>

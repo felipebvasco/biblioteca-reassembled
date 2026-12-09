@@ -1,11 +1,16 @@
-import { Anchor, AppShell, Button, Container, Group, Text, Title } from '@mantine/core'
+import { Anchor, AppShell, Burger, Button, Container, Group, NavLink, Text, Title } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Outlet, useNavigate } from 'react-router'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 
+import { useActiveContext } from '../auth/useActiveContext'
 import { useAuth } from '../auth/useAuth'
+import { ContextSwitcher } from '../components/ContextSwitcher'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { navItemsFor } from './navigation'
 
-export function AppLayout() {
+function Header({ burger, withContext = false }: { burger?: ReactNode; withContext?: boolean }) {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -16,28 +21,87 @@ export function AppLayout() {
   }
 
   return (
+    <Group h="100%" px="md" justify="space-between" wrap="nowrap">
+      <Group gap="sm" wrap="nowrap">
+        {burger}
+        <Anchor component={Link} to="/" underline="never" c="inherit">
+          <Title order={3}>{t('app.title')}</Title>
+        </Anchor>
+      </Group>
+      <Group gap="sm" wrap="nowrap">
+        {user && (
+          <>
+            {withContext && <ContextSwitcher />}
+            <Text size="sm" visibleFrom="md">
+              {user.full_name}
+            </Text>
+            <Button variant="subtle" size="xs" onClick={() => void handleLogout()}>
+              {t('auth.logout')}
+            </Button>
+          </>
+        )}
+        <LanguageSwitcher />
+      </Group>
+    </Group>
+  )
+}
+
+/** Layout for logged-in users: header, role-based side menu and page content. */
+export function AppLayout() {
+  const { t } = useTranslation()
+  const { active } = useActiveContext()
+  const location = useLocation()
+  const [opened, { toggle, close }] = useDisclosure()
+  const items = navItemsFor(active)
+
+  return (
+    <AppShell
+      header={{ height: 60 }}
+      navbar={{ width: 220, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      padding="md"
+    >
+      <AppShell.Header>
+        <Header
+          withContext
+          burger={
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              aria-label={t('nav.menu')}
+            />
+          }
+        />
+      </AppShell.Header>
+      <AppShell.Navbar p="xs" aria-label={t('nav.menu')}>
+        {items.map((item) => (
+          <NavLink
+            key={item.to}
+            component={Link}
+            to={item.to}
+            label={t(item.labelKey)}
+            active={location.pathname === item.to}
+            onClick={close}
+          />
+        ))}
+      </AppShell.Navbar>
+      <AppShell.Main>
+        <Container size="lg">
+          <Outlet />
+        </Container>
+      </AppShell.Main>
+    </AppShell>
+  )
+}
+
+/** Layout for public pages (login, sign-up, email links). */
+export function PublicLayout() {
+  return (
     <AppShell header={{ height: 60 }} padding="md">
       <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-          <Anchor component={Link} to="/" underline="never" c="inherit">
-            <Title order={3}>{t('app.title')}</Title>
-          </Anchor>
-          <Group gap="sm" wrap="nowrap">
-            {user && (
-              <>
-                <Text size="sm" visibleFrom="sm">
-                  {user.full_name}
-                </Text>
-                <Button variant="subtle" size="xs" onClick={() => void handleLogout()}>
-                  {t('auth.logout')}
-                </Button>
-              </>
-            )}
-            <LanguageSwitcher />
-          </Group>
-        </Group>
+        <Header />
       </AppShell.Header>
-
       <AppShell.Main>
         <Container size="md">
           <Outlet />

@@ -16,6 +16,7 @@
     "@mantine/core": "^9.9.0",
     "@mantine/form": "^9.9.0",
     "@mantine/hooks": "^9.9.0",
+    "@mantine/notifications": "^9.9.0",
     "i18next": "^27.2.11",
     "i18next-browser-languagedetector": "^8.3.1",
     "react": "^19.3.1",
