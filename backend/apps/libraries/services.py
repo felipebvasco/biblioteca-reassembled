@@ -137,7 +137,7 @@ def join_library(user: User, library: Library) -> LibraryMember:
 
 
 @transaction.atomic
-def leave_library(user: User, library: Library) -> None:
+def leave_library(user: User, library: Library) -> LibraryMember:
     membership = LibraryMember.objects.filter(library=library, user=user, is_active=True).first()
     if membership is None:
         raise RuleViolation("not_member", str(_("You are not a member of this library.")))
@@ -145,3 +145,4 @@ def leave_library(user: User, library: Library) -> None:
     membership.is_active = False
     membership.left_at = timezone.now()
     membership.save(update_fields=["is_active", "left_at"])
+    return membership

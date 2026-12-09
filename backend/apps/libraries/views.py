@@ -9,6 +9,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.emails import send_password_reset_email, send_staff_invitation_email
+from apps.audit.log import record
+from apps.audit.models import Action
 
 from . import services
 from .access import HasLibraryRole, IsPlatformAdmin, active_memberships, staff_role_in
@@ -54,11 +56,19 @@ class PlatformLibraryListCreate(generics.ListCreateAPIView):
         try:
             with transaction.atomic():
                 library = serializer.save()
-                services.add_staff(library, role=StaffRole.OWNER, **owner)
+                staff = services.add_staff(library, role=StaffRole.OWNER, **owner)
         except services.RuleViolation as exc:
             if exc.field:
                 exc.field = f"owner.{exc.field}"
             return rule_error(exc)
+        record(Action.LIBRARY_CREATED, request=request._request, library=library, target=library)
+        record(
+            Action.STAFF_ADDED,
+            request=request._request,
+            library=library,
+            target=staff,
+            role=staff.role,
+        )
         return Response(self.get_serializer(library).data, status=status.HTTP_201_CREATED)
 
 
@@ -69,6 +79,18 @@ class PlatformLibraryDetail(generics.RetrieveUpdateAPIView):
     serializer_class = PlatformLibrarySerializer
     queryset = Library.objects.all()
     http_method_names = ["get", "patch", "options"]
+
+    def perform_update(self, serializer) -> None:
+        was_active = serializer.instance.is_active
+        changed = sorted(serializer.validated_data)
+        library = serializer.save()
+        if was_active != library.is_active:
+            action = Action.LIBRARY_REACTIVATED if library.is_active else Action.LIBRARY_SUSPENDED
+        else:
+            action = Action.LIBRARY_UPDATED
+        record(
+            action, request=self.request._request, library=library, target=library, fields=changed
+        )
 
 
 # --- Visitors ------------------------------------------------------------------------
@@ -117,9 +139,15 @@ class JoinLibrary(LibraryScopedMixin, APIView):
 
     def post(self, request: Request, library_id: int) -> Response:
         try:
-            services.join_library(request.user, self.get_library())
+            membership = services.join_library(request.user, self.get_library())
         except services.RuleViolation as exc:
             return rule_error(exc)
+        record(
+            Action.MEMBER_JOINED,
+            request=request._request,
+            library=membership.library,
+            target=membership,
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -128,9 +156,15 @@ class LeaveLibrary(LibraryScopedMixin, APIView):
 
     def post(self, request: Request, library_id: int) -> Response:
         try:
-            services.leave_library(request.user, self.get_library())
+            membership = services.leave_library(request.user, self.get_library())
         except services.RuleViolation as exc:
             return rule_error(exc)
+        record(
+            Action.MEMBER_LEFT,
+            request=request._request,
+            library=membership.library,
+            target=membership,
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -158,6 +192,13 @@ class StaffListCreate(OwnerOnlyMixin, APIView):
             staff = services.add_staff(self.get_library(), **serializer.validated_data)
         except services.RuleViolation as exc:
             return rule_error(exc)
+        record(
+            Action.STAFF_ADDED,
+            request=request._request,
+            library=staff.library,
+            target=staff,
+            role=staff.role,
+        )
         return Response(StaffSerializer(staff).data, status=status.HTTP_201_CREATED)
 
 
@@ -172,10 +213,22 @@ class StaffDetail(OwnerOnlyMixin, APIView):
     def patch(self, request: Request, library_id: int, staff_id: int) -> Response:
         serializer = StaffUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        staff = self.get_staff()
+        before = {"role": staff.role, "is_active": staff.is_active}
         try:
-            staff = services.update_staff(self.get_staff(), **serializer.validated_data)
+            staff = services.update_staff(staff, **serializer.validated_data)
         except services.RuleViolation as exc:
             return rule_error(exc)
+        after = {"role": staff.role, "is_active": staff.is_active}
+        changes = {key: [before[key], after[key]] for key in before if before[key] != after[key]}
+        if changes:
+            record(
+                Action.STAFF_UPDATED,
+                request=request._request,
+                library=staff.library,
+                target=staff,
+                changes=changes,
+            )
         return Response(StaffSerializer(staff).data)
 
 
@@ -195,4 +248,10 @@ class StaffSendPasswordLink(OwnerOnlyMixin, APIView):
             send_password_reset_email(staff.user)
         else:
             send_staff_invitation_email(staff.user, staff.library.name, staff.get_role_display())
+        record(
+            Action.STAFF_PASSWORD_LINK_SENT,
+            request=request._request,
+            library=staff.library,
+            target=staff,
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)

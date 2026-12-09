@@ -13,7 +13,10 @@ CPF_3 = "39053344705"
 
 
 def registration_payload(**overrides) -> dict:
+    from apps.legal.services import current_documents
+
     payload = {
+        "accepted_document_ids": [doc.pk for doc in current_documents()],
         "cpf": "529.982.247-25",
         "full_name": "Maria da Silva",
         "email": "Maria@Example.com",

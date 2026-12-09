@@ -1,0 +1,78 @@
+from django.conf import settings
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+
+class Action(models.TextChoices):
+    # Authentication
+    LOGIN = "auth.login", _("Login")
+    LOGIN_FAILED = "auth.login_failed", _("Failed login")
+    LOCKED_OUT = "auth.locked_out", _("Account locked out")
+    LOGOUT = "auth.logout", _("Logout")
+    REGISTERED = "auth.registered", _("Account registered")
+    EMAIL_VERIFIED = "auth.email_verified", _("Email verified")
+    PASSWORD_RESET_REQUESTED = "auth.password_reset_requested", _("Password reset requested")
+    PASSWORD_CHANGED = "auth.password_changed", _("Password changed")
+    # Consent
+    CONSENT_ACCEPTED = "legal.consent_accepted", _("Terms accepted")
+    LEGAL_DOCUMENT_PUBLISHED = "legal.document_published", _("Legal document published")
+    # Libraries
+    LIBRARY_CREATED = "library.created", _("Library created")
+    LIBRARY_UPDATED = "library.updated", _("Library updated")
+    LIBRARY_SUSPENDED = "library.suspended", _("Library suspended")
+    LIBRARY_REACTIVATED = "library.reactivated", _("Library reactivated")
+    STAFF_ADDED = "library.staff_added", _("Staff member added")
+    STAFF_UPDATED = "library.staff_updated", _("Staff member updated")
+    STAFF_PASSWORD_LINK_SENT = "library.staff_password_link", _("Staff password link sent")
+    MEMBER_JOINED = "library.member_joined", _("Member joined")
+    MEMBER_LEFT = "library.member_left", _("Member left")
+
+
+class AuditEvent(models.Model):
+    """Append-only record of who did what, when, and in which library (LGPD accountability).
+
+    Records are never edited or deleted by the application; only the retention command
+    removes records older than AUDIT_RETENTION_DAYS. Never store passwords or tokens.
+    """
+
+    created_at = models.DateTimeField(_("date and time"), auto_now_add=True, db_index=True)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("actor"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    action = models.CharField(_("action"), max_length=50, choices=Action.choices, db_index=True)
+    library = models.ForeignKey(
+        "libraries.Library",
+        verbose_name=_("library"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    target_type = models.CharField(_("target type"), max_length=50, blank=True)
+    target_id = models.CharField(_("target id"), max_length=50, blank=True)
+    # Access records (Marco Civil da Internet, Art. 15).
+    ip_address = models.GenericIPAddressField(_("IP address"), null=True, blank=True)
+    user_agent = models.CharField(_("user agent"), max_length=255, blank=True)
+    metadata = models.JSONField(_("details"), default=dict, blank=True)
+
+    class Meta:
+        verbose_name = _("audit event")
+        verbose_name_plural = _("audit events")
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["library", "-created_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.created_at:%Y-%m-%d %H:%M} {self.action}"
+
+    def save(self, *args, **kwargs) -> None:
+        if self.pk is not None:
+            raise RuntimeError("Audit events cannot be changed.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise RuntimeError("Audit events cannot be deleted.")
