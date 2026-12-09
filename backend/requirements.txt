@@ -4,3 +4,4 @@ Django==6.1.4
 djangorestframework==3.18.3
 psycopg[binary]==3.3.10
 requests==2.34.2
+pillow==13.0.0

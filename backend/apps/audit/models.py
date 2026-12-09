@@ -29,6 +29,14 @@ class Action(models.TextChoices):
     MEMBERSHIP_REQUESTED = "library.membership_requested", _("Membership requested")
     MEMBERSHIP_APPROVED = "library.membership_approved", _("Membership approved")
     MEMBERSHIP_REJECTED = "library.membership_rejected", _("Membership refused")
+    # Catalog
+    BOOK_CREATED = "catalog.book_created", _("Book registered")
+    BOOK_UPDATED = "catalog.book_updated", _("Book updated")
+    BOOK_DEACTIVATED = "catalog.book_deactivated", _("Book deactivated")
+    BOOK_REACTIVATED = "catalog.book_reactivated", _("Book reactivated")
+    COPIES_ADDED = "catalog.copies_added", _("Copies added")
+    COPY_UPDATED = "catalog.copy_updated", _("Copy updated")
+    GENRE_CREATED = "catalog.genre_created", _("Genre created")
     # Privacy
     PERSONAL_DATA_VIEWED = "privacy.personal_data_viewed", _("Personal data viewed")
     GUARDIAN_REMOVED = "privacy.guardian_removed", _("Guardian data deleted (turned 18)")
