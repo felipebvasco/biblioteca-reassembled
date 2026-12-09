@@ -32,7 +32,10 @@ describe('role-based navigation', () => {
       staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 2 }],
     })
     expect(await menuLinks()).toEqual(['Início', 'Aprovações2'])
-    expect(screen.getByLabelText('2 pendentes')).toBeInTheDocument()
+    const nav = screen.getByRole('navigation', { name: 'Menu' })
+    expect(within(nav).getByLabelText('2 pendentes')).toBeInTheDocument()
+    // The home page shortcut shows the same count.
+    expect(screen.getByRole('link', { name: /Aprovações.*Pedidos de menores/ })).toBeInTheDocument()
   })
 
   it('an owner sees the staff page; a worker does not', async () => {

@@ -2,7 +2,7 @@
 
 ## 1. Who we are
 
-The **Biblioteca Reassembled** platform ("Platform") is operated by **[OPERATOR'S LEGAL NAME], CNPJ [OPERATOR'S CNPJ]**, headquartered at [ADDRESS].
+The **Hub dos Livros** platform ("Platform") is operated by **[OPERATOR'S LEGAL NAME], CNPJ [OPERATOR'S CNPJ]**, headquartered at [ADDRESS].
 
 The Platform is used by **independent private libraries**. Each library decides how it uses its members' data and is the **controller** of that data under the Brazilian General Data Protection Law (Law 13,709/2018 — LGPD). The Platform acts as **processor**, handling that data on the libraries' behalf, and as **controller** of your Platform account data (registration and access).
 

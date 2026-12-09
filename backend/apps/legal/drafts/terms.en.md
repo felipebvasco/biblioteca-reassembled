@@ -2,7 +2,7 @@
 
 ## 1. Acceptance
 
-By creating an account or using the **Biblioteca Reassembled** platform ("Platform"), operated by **[OPERATOR'S LEGAL NAME], CNPJ [OPERATOR'S CNPJ]**, you agree to these Terms of Use and to the Privacy Policy.
+By creating an account or using the **Hub dos Livros** platform ("Platform"), operated by **[OPERATOR'S LEGAL NAME], CNPJ [OPERATOR'S CNPJ]**, you agree to these Terms of Use and to the Privacy Policy.
 
 ## 2. What the Platform is
 

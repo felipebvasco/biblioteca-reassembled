@@ -8,7 +8,6 @@ import {
   Group,
   NavLink,
   Text,
-  Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import type { ReactNode } from 'react'
@@ -19,6 +18,8 @@ import { useActiveContext } from '../auth/useActiveContext'
 import { useAuth } from '../auth/useAuth'
 import { ContextSwitcher } from '../components/ContextSwitcher'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { Logo } from '../components/Logo'
+import { ThemeSwitch } from '../components/ThemeSwitch'
 import { navItemsFor } from './navigation'
 
 function Header({ burger, withContext = false }: { burger?: ReactNode; withContext?: boolean }) {
@@ -35,8 +36,8 @@ function Header({ burger, withContext = false }: { burger?: ReactNode; withConte
     <Group h="100%" px="md" justify="space-between" wrap="nowrap">
       <Group gap="sm" wrap="nowrap">
         {burger}
-        <Anchor component={Link} to="/" underline="never" c="inherit">
-          <Title order={3}>{t('app.title')}</Title>
+        <Anchor component={Link} to="/" underline="never" aria-label={t('app.title')}>
+          <Logo />
         </Anchor>
       </Group>
       <Group gap="sm" wrap="nowrap">
@@ -52,6 +53,7 @@ function Header({ burger, withContext = false }: { burger?: ReactNode; withConte
           </>
         )}
         <LanguageSwitcher />
+        <ThemeSwitch />
       </Group>
     </Group>
   )
@@ -67,7 +69,7 @@ export function AppLayout() {
 
   return (
     <AppShell
-      header={{ height: 60 }}
+      header={{ height: 68 }}
       navbar={{ width: 220, breakpoint: 'sm', collapsed: { mobile: !opened } }}
       padding="md"
     >
@@ -106,7 +108,9 @@ export function AppLayout() {
       </AppShell.Navbar>
       <AppShell.Main>
         <Container size="lg">
-          <Outlet />
+          <div key={location.pathname} className="hub-page">
+            <Outlet />
+          </div>
           <LegalLinks />
         </Container>
       </AppShell.Main>
@@ -131,14 +135,17 @@ function LegalLinks() {
 
 /** Layout for public pages (login, sign-up, email links); also wraps the consent screen. */
 export function PublicLayout({ children }: { children?: ReactNode }) {
+  const location = useLocation()
   return (
-    <AppShell header={{ height: 60 }} padding="md">
+    <AppShell header={{ height: 68 }} padding="md">
       <AppShell.Header>
         <Header />
       </AppShell.Header>
       <AppShell.Main>
         <Container size="md">
-          {children ?? <Outlet />}
+          <div key={location.pathname} className="hub-page">
+            {children ?? <Outlet />}
+          </div>
           <LegalLinks />
         </Container>
       </AppShell.Main>

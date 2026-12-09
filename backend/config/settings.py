@@ -1,4 +1,4 @@
-"""Django settings for Biblioteca Reassembled.
+"""Django settings for Hub dos Livros.
 
 All environment-specific values come from environment variables (see .env.example).
 Never hard-code secrets here.
@@ -173,9 +173,7 @@ def _mailer_from_url(url: str) -> dict:
 
 
 MAILERS = {"default": _mailer_from_url(env("EMAIL_URL", default="console://"))}
-DEFAULT_FROM_EMAIL = env(
-    "DEFAULT_FROM_EMAIL", default="Biblioteca Reassembled <no-reply@localhost>"
-)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Hub dos Livros <no-reply@localhost>")
 
 # Base URL of the frontend, used in links sent by email.
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")

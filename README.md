@@ -1,4 +1,6 @@
-# Biblioteca Reassembled
+# Hub dos Livros
+
+_Repository: `biblioteca-reassembled`._
 
 A multi-tenant library management system for private libraries in Brazil, built to comply with the
 **LGPD** and Brazilian data standards.

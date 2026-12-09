@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Biblioteca Reassembled",
+    "title": "Hub dos Livros",
     "subtitle": "Sistema de gestão de bibliotecas"
   },
   "language": {
@@ -103,11 +103,19 @@
   },
   "home": {
     "greeting": "Olá, {{name}}!",
-    "comingSoon": "Em breve: bibliotecas, acervo e empréstimos aparecerão aqui.",
     "actingAs": "Você está acessando como: {{context}}",
     "visitorTitle": "Escolha uma biblioteca",
     "visitorText": "Para pegar livros emprestados, entre em uma biblioteca.",
-    "browseLibraries": "Ver bibliotecas"
+    "browseLibraries": "Ver bibliotecas",
+    "quickTitle": "Atalhos",
+    "cards": {
+      "libraries": "Encontre bibliotecas e peça para entrar.",
+      "myLibrary": "Endereço e contato da sua biblioteca.",
+      "approvals": "Pedidos de menores aguardando aprovação.",
+      "staff": "Funcionários, gerentes e convites.",
+      "platformLibraries": "Cadastre e gerencie as bibliotecas.",
+      "platformLegal": "Publique novas versões dos termos."
+    }
   },
   "notFound": {
     "title": "Página não encontrada",
@@ -277,5 +285,10 @@
     "reasonHint": "A pessoa receberá este motivo por e-mail.",
     "approved": "{{name}} agora é membro",
     "rejected": "Pedido de {{name}} recusado"
+  },
+  "theme": {
+    "dark": "Tema escuro",
+    "toDark": "Mudar para o tema escuro",
+    "toLight": "Mudar para o tema claro"
   }
 }

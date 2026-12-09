@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Biblioteca Reassembled",
+    "title": "Hub dos Livros",
     "subtitle": "Library management system"
   },
   "language": {
@@ -103,11 +103,19 @@
   },
   "home": {
     "greeting": "Hello, {{name}}!",
-    "comingSoon": "Coming soon: libraries, catalog and loans will appear here.",
     "actingAs": "You are acting as: {{context}}",
     "visitorTitle": "Choose a library",
     "visitorText": "To borrow books, join a library.",
-    "browseLibraries": "Browse libraries"
+    "browseLibraries": "Browse libraries",
+    "quickTitle": "Shortcuts",
+    "cards": {
+      "libraries": "Find libraries and ask to join.",
+      "myLibrary": "Your library's address and contacts.",
+      "approvals": "Requests from minors waiting for approval.",
+      "staff": "Workers, managers and invitations.",
+      "platformLibraries": "Register and manage libraries.",
+      "platformLegal": "Publish new versions of the terms."
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -277,5 +285,10 @@
     "reasonHint": "The person will receive this reason by email.",
     "approved": "{{name}} is now a member",
     "rejected": "{{name}}'s request refused"
+  },
+  "theme": {
+    "dark": "Dark theme",
+    "toDark": "Switch to the dark theme",
+    "toLight": "Switch to the light theme"
   }
 }
