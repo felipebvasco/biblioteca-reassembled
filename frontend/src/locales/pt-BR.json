@@ -677,6 +677,7 @@
     "since": "Na fila desde",
     "skipped": "Seria pulado",
     "remove": "Remover",
-    "removed": "{{name}} foi removido da fila."
+    "removed": "{{name}} foi removido da fila.",
+    "myEmpty": "Você não está em nenhuma fila. Quando um item estiver sem exemplares livres, entre na fila pela página dele."
   }
 }

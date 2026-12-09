@@ -29,60 +29,77 @@ import { useApiData } from '../hooks/useApiData'
 import { daysUntil, shortDate } from '../utils/dates'
 import { itemLink, itemTitle } from '../utils/loans'
 
-/** The member's requests and loans in every library, and their history. */
+type Scope = 'current' | 'line' | 'history'
+
+/** The member's requests and loans in every library, their places in line, and history. */
 export function MyLoansPage() {
   const { t } = useTranslation()
-  const [scope, setScope] = useState<'current' | 'history'>('current')
-  const { data: loans, reload } = useApiData(() => loansApi.mine(scope), scope)
+  const [scope, setScope] = useState<Scope>('current')
+  const { data: loans, reload } = useApiData(
+    () => (scope === 'line' ? Promise.resolve([]) : loansApi.mine(scope)),
+    scope,
+  )
   const { data: lines, reload: reloadLines } = useApiData(() => loansApi.myReservations(), 'lines')
   const refresh = () => {
     reload()
     reloadLines()
   }
-  const waiting = scope === 'current' ? (lines ?? []) : []
+  const lineCount = lines?.length ?? 0
+
+  let content
+  if (scope === 'line') {
+    content =
+      lines === null ? (
+        <Loader />
+      ) : lines.length === 0 ? (
+        <Text c="dimmed" py="lg">
+          {t('line.myEmpty')}
+        </Text>
+      ) : (
+        <Stack>
+          {lines.map((reservation) => (
+            <ReservationCard key={reservation.id} reservation={reservation} onChange={refresh} />
+          ))}
+        </Stack>
+      )
+  } else if (loans === null) {
+    content = <Loader />
+  } else if (loans.length === 0) {
+    content = (
+      <Text c="dimmed" py="lg">
+        {t(scope === 'current' ? 'myLoans.empty' : 'myLoans.emptyHistory')}
+      </Text>
+    )
+  } else if (scope === 'current') {
+    content = (
+      <Stack>
+        {loans.map((loan) => (
+          <LoanCard key={loan.id} loan={loan} onChange={refresh} />
+        ))}
+      </Stack>
+    )
+  } else {
+    content = <HistoryTable loans={loans} />
+  }
 
   return (
     <Stack py="md">
       <Title order={2}>{t('myLoans.title')}</Title>
       <SegmentedControl
         value={scope}
-        onChange={(value) => setScope(value as 'current' | 'history')}
+        onChange={(value) => setScope(value as Scope)}
         data={[
           { value: 'current', label: t('myLoans.current') },
+          {
+            value: 'line',
+            label: lineCount > 0 ? `${t('line.myTitle')} (${lineCount})` : t('line.myTitle'),
+          },
           { value: 'history', label: t('myLoans.history') },
         ]}
         aria-label={t('myLoans.title')}
         style={{ alignSelf: 'flex-start' }}
       />
-      {loans === null ? (
-        <Loader />
-      ) : loans.length === 0 && waiting.length === 0 ? (
-        <Text c="dimmed" py="lg">
-          {t(scope === 'current' ? 'myLoans.empty' : 'myLoans.emptyHistory')}
-        </Text>
-      ) : scope === 'current' ? (
-        <Stack>
-          {loans.map((loan) => (
-            <LoanCard key={loan.id} loan={loan} onChange={refresh} />
-          ))}
-          {waiting.length > 0 && (
-            <>
-              <Title order={3} size="h4" mt="sm">
-                {t('line.myTitle')}
-              </Title>
-              {waiting.map((reservation) => (
-                <ReservationCard
-                  key={reservation.id}
-                  reservation={reservation}
-                  onChange={refresh}
-                />
-              ))}
-            </>
-          )}
-        </Stack>
-      ) : (
-        <HistoryTable loans={loans} />
-      )}
+      {content}
     </Stack>
   )
 }

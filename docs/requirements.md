@@ -182,7 +182,7 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Book page:** full details plus the number of copies available.
 - Books rated above a minor's age stay visible with the label **"Não disponível para a sua idade"** and no borrow or reserve button.
 - **Borrowing starts in the app:** "Pedir empréstimo" on a book or magazine issue holds the first available copy until the end of the pickup window (default: the next day). Staff confirm the pickup at the counter; a request not picked up in time expires and the copy is free again. Members see why they cannot borrow (not a member, no copy free, age rating).
-- **Meus empréstimos:** current requests and loans with a due-date countdown (sage 3+ days, honey 1–2 days, brick due today or late, with a pulsing icon), and a history tab. A summary on the home page shows the counts and the most urgent item.
+- **Meus empréstimos:** tabs **Atuais | Na fila | Histórico**; current requests and loans with a due-date countdown (sage 3+ days, honey 1–2 days, brick due today or late, with a pulsing icon), and a history tab. A summary on the home page shows the counts and the most urgent item.
 - **Renew online, up to and including the due date.** After the due date the book must be returned and borrowed again. Members with an overdue item cannot request or renew anything until they return it.
 - **Join the waiting line** for a book or magazine issue with no copy free, see their **own place in line** ("Você é o 2º da fila") and why they would be skipped right now, and leave the line at any time (see §6.2).
 - Loan history.

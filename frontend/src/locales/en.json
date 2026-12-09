@@ -681,6 +681,7 @@
     "since": "In line since",
     "skipped": "Would be skipped",
     "remove": "Remove",
-    "removed": "{{name}} was removed from the line."
+    "removed": "{{name}} was removed from the line.",
+    "myEmpty": "You are not in any waiting line. When an item has no free copy, join its line from its page."
   }
 }

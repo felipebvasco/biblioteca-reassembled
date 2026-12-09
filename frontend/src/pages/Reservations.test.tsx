@@ -144,13 +144,15 @@ describe('waiting lines', () => {
 
     await user.click(screen.getByRole('link', { name: 'Ver todos' }))
     expect(await screen.findByText('Chegou da sua fila!')).toBeInTheDocument()
-    expect(screen.getByText('Você é o 2º da fila')).toBeInTheDocument()
+    expect(screen.queryByText('Você é o 2º da fila')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: 'Na fila (1)' }))
+    expect(await screen.findByText('Você é o 2º da fila')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Sair da fila' }))
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Sair da fila' }),
     )
     expect(await screen.findByText('Você saiu da fila.')).toBeInTheDocument()
-    expect(screen.queryByText('Você é o 2º da fila')).not.toBeInTheDocument()
+    expect(await screen.findByText(/Você não está em nenhuma fila/)).toBeInTheDocument()
   })
 
   it('staff see the whole line on the book page', async () => {
