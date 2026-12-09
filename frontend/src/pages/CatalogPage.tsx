@@ -20,6 +20,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 
+import { JoinLibrary } from '../components/JoinLibrary'
+
 import {
   AGE_RATINGS,
   catalogApi,
@@ -96,6 +98,8 @@ export function CatalogPage() {
           </Button>
         )}
       </Group>
+
+      <JoinLibrary libraryId={libraryId} />
 
       <SegmentedControl
         fullWidth

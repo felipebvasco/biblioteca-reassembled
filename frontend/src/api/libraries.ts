@@ -83,6 +83,8 @@ const query = (params: Record<string, string>) => {
 export const librariesApi = {
   list: (q = '') => api<LibrarySummary[]>(`/libraries/${query({ q })}`),
   detail: (id: number) => api<LibraryDetail>(`/libraries/${id}/`),
+  /** The person's standing with one library: member, request pending or rejected. */
+  membership: (id: number) => api<LibrarySummary>(`/libraries/${id}/membership/`),
   join: (id: number) => api<JoinResult | undefined>(`/libraries/${id}/join/`, 'POST'),
   leave: (id: number) => api<void>(`/libraries/${id}/leave/`, 'POST'),
 

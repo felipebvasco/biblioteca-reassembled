@@ -107,14 +107,40 @@ describe('loans', () => {
     expect(screen.getByText('Retire até amanhã')).toBeInTheDocument()
   })
 
-  it('non-members are told to join first', async () => {
-    mockApi({
-      'GET /api/auth/me/': { body: MARIA },
+  it('non-members can become members from the book page', async () => {
+    const user = userEvent.setup()
+    let joined = false
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': () => ({ body: joined ? MEMBER : MARIA }),
       'GET /api/libraries/2/books/7/': { body: BOOK },
+      'GET /api/libraries/2/membership/': {
+        body: {
+          id: 2,
+          name: 'Central',
+          city: 'São Paulo',
+          state: 'SP',
+          is_member: false,
+          request_status: null,
+          rejection_reason: null,
+        },
+      },
+      'POST /api/libraries/2/join/': () => {
+        joined = true
+        return { status: 204 }
+      },
     })
     renderWithProviders(<App />, { route: '/libraries/2/catalog/7' })
     expect(await screen.findByText(/Entre nesta biblioteca/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pedir empréstimo' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Tornar-se membro' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Entrar em Central?')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Tornar-se membro' }))
+    expect(await screen.findByText('Você agora é membro de Central.')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Pedir empréstimo' })).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/libraries/2/join/')).toBe(
+      true,
+    )
   })
 
   it('my loans shows the countdown and renews', async () => {
@@ -129,7 +155,9 @@ describe('loans', () => {
     expect(strip.closest('[data-level]')).toHaveAttribute('data-level', 'soon')
     expect(screen.getByText('Você ainda pode renovar 1 vez pelo app.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Renovar' }))
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Renovar' }))
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Renovar' }),
+    )
     expect(await screen.findByText(/Renovado! Devolva até/)).toBeInTheDocument()
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/loans/30/renew/')).toBe(true)
   })
@@ -187,7 +215,9 @@ describe('loans', () => {
       'GET /api/auth/me/': {
         body: {
           ...MARIA,
-          staff_roles: [{ library_id: 2, library_name: 'Central', role: 'manager', pending_requests: 0 }],
+          staff_roles: [
+            { library_id: 2, library_name: 'Central', role: 'manager', pending_requests: 0 },
+          ],
         },
       },
       'GET /api/libraries/2/loan-settings/': { body: RULES },

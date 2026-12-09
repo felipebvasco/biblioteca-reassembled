@@ -18,6 +18,11 @@ urlpatterns = [
     path("libraries/", views.LibraryList.as_view(), name="libraries"),
     path("libraries/<int:library_id>/", views.LibraryDetail.as_view(), name="library-detail"),
     path("libraries/<int:library_id>/join/", views.JoinLibrary.as_view(), name="library-join"),
+    path(
+        "libraries/<int:library_id>/membership/",
+        views.MyMembership.as_view(),
+        name="library-membership",
+    ),
     path("libraries/<int:library_id>/leave/", views.LeaveLibrary.as_view(), name="library-leave"),
     # Staff management (owner)
     path(

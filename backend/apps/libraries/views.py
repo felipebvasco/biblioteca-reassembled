@@ -132,6 +132,15 @@ class LibraryList(generics.ListAPIView):
         return _search(queryset, self.request)
 
 
+class MyMembership(LibraryList):
+    """The person's standing with one library (member, request pending or rejected), for the
+    "Tornar-se membro" button on its catalog pages."""
+
+    def get(self, request: Request, library_id: int) -> Response:
+        library = get_object_or_404(self.get_queryset(), pk=library_id)
+        return Response(self.get_serializer(library).data)
+
+
 class LibraryScopedMixin:
     def get_library(self) -> Library:
         if not hasattr(self, "_library"):

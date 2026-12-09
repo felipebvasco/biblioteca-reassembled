@@ -78,6 +78,52 @@ describe('catalog', () => {
     expect(screen.queryByRole('link', { name: 'Cadastrar livro' })).not.toBeInTheDocument()
   })
 
+  it('visitors see a banner to become members; minors send a request', async () => {
+    const user = userEvent.setup()
+    let requested = false
+    const status = {
+      id: 2,
+      name: 'Biblioteca Central',
+      city: 'São Paulo',
+      state: 'SP',
+      is_member: false,
+      request_status: null as string | null,
+      rejection_reason: null,
+    }
+    mockApi({
+      'GET /api/auth/me/': { body: { ...MINOR, memberships: [] } },
+      'GET /api/libraries/2/books/': page([BOOK]),
+      'GET /api/libraries/2/genres/': { body: GENRES },
+      'GET /api/libraries/2/membership/': () => ({
+        body: { ...status, request_status: requested ? 'pending' : null },
+      }),
+      'POST /api/libraries/2/join/': () => {
+        requested = true
+        return { status: 202, body: { status: 'pending', detail: 'Pedido enviado.' } }
+      },
+    })
+    renderWithProviders(<App />, { route: '/libraries/2/catalog' })
+    expect(await screen.findByText('Você não é membro de Biblioteca Central')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Pedir para entrar' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/vá até lá com seu responsável legal/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Pedir para entrar' }))
+    expect(await screen.findByText('Pedido enviado.')).toBeInTheDocument()
+    expect(await screen.findByText('Aguardando aprovação')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pedir para entrar' })).not.toBeInTheDocument()
+  })
+
+  it('members and staff see no banner', async () => {
+    mockApi({
+      'GET /api/auth/me/': { body: WORKER },
+      'GET /api/libraries/2/books/': page([BOOK], true),
+      'GET /api/libraries/2/genres/': { body: GENRES },
+    })
+    renderWithProviders(<App />, { route: '/libraries/2/catalog' })
+    await screen.findByRole('link', { name: /O Cemitério/ })
+    expect(screen.queryByText(/Você não é membro/)).not.toBeInTheDocument()
+  })
+
   it('fills the form from the ISBN lookup and requires the age rating', async () => {
     const user = userEvent.setup()
     const fetchMock = mockApi({
@@ -92,14 +138,32 @@ describe('catalog', () => {
           authors: 'Stephen King',
           publisher: 'Suma',
           year: 2013,
-          sources: { title: 'BrasilAPI', authors: 'BrasilAPI', publisher: 'BrasilAPI', year: 'BrasilAPI' },
+          sources: {
+            title: 'BrasilAPI',
+            authors: 'BrasilAPI',
+            publisher: 'BrasilAPI',
+            year: 'BrasilAPI',
+          },
           cover_token: 'tok',
           suggested_genre_ids: [5],
           age_rating_hint: '18',
         },
       },
       'POST /api/libraries/2/books/': { status: 201, body: { ...BOOK, id: 9 } },
-      'GET /api/libraries/2/books/9/': { body: { ...BOOK, id: 9, isbn: '9788581050393', publisher: 'Suma', edition: '', pages: null, language: '', synopsis: '', shelf_location: '', classification: '' } },
+      'GET /api/libraries/2/books/9/': {
+        body: {
+          ...BOOK,
+          id: 9,
+          isbn: '9788581050393',
+          publisher: 'Suma',
+          edition: '',
+          pages: null,
+          language: '',
+          synopsis: '',
+          shelf_location: '',
+          classification: '',
+        },
+      },
       'GET /api/libraries/2/books/9/copies/': { body: [] },
     })
     renderWithProviders(<App />, { route: '/library/2/catalog/new' })

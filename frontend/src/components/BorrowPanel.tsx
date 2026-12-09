@@ -10,6 +10,7 @@ import { useAuth } from '../auth/useAuth'
 import { useApiData } from '../hooks/useApiData'
 import { shortDate } from '../utils/dates'
 import { DueCountdown } from './DueCountdown'
+import { JoinLibrary } from './JoinLibrary'
 
 interface Props {
   libraryId: number
@@ -77,14 +78,7 @@ export function BorrowPanel({
   if (restricted || !active) return null
 
   if (!isMember) {
-    return (
-      <Text size="sm" c="dimmed">
-        {t('borrow.joinFirst')}{' '}
-        <Anchor component={Link} to="/libraries" size="sm">
-          {t('borrow.seeLibraries')}
-        </Anchor>
-      </Text>
-    )
+    return <JoinLibrary libraryId={libraryId} variant="inline" />
   }
 
   async function confirm() {
