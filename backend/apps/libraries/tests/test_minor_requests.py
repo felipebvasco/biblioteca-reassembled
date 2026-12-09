@@ -202,3 +202,16 @@ def test_end_guardianships_deletes_guardian_data_at_18() -> None:
     event = AuditEvent.objects.get(action=Action.GUARDIAN_REMOVED)
     assert event.target_id == str(adult_today.pk)
     assert "1 members" in out.getvalue()
+
+
+def test_membership_status_for_the_catalog_button(library) -> None:
+    minor = make_minor(5)
+    client = client_for(minor)
+    url = reverse("library-membership", args=[library.pk])
+    status = client.get(url).json()
+    assert status["is_member"] is False and status["request_status"] is None
+    client.post(reverse("library-join", args=[library.pk]))
+    assert client.get(url).json()["request_status"] == "pending"
+    library.is_active = False
+    library.save()
+    assert client.get(url).status_code == 404

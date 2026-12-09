@@ -522,7 +522,6 @@
     "onLoan": "This item is on loan to you.",
     "seeMyLoans": "See my loans",
     "joinFirst": "Join this library to borrow from it.",
-    "seeLibraries": "See libraries",
     "done": "Requested! Pick it up at the counter by {{date}}.",
     "explain_one": "We set a copy aside for you to pick up at the counter by the end of the next business day. The loan lasts {{days}} days. Online renewals: {{renewals}}.",
     "explain_other": "We set a copy aside for you to pick up at the counter within {{count}} business days. The loan lasts {{days}} days. Online renewals: {{renewals}}."
@@ -683,5 +682,13 @@
     "remove": "Remove",
     "removed": "{{name}} was removed from the line.",
     "myEmpty": "You are not in any waiting line. When an item has no free copy, join its line from its page."
+  },
+  "join": {
+    "button": "Become a member",
+    "bannerTitle": "You are not a member of {{name}}",
+    "bannerText": "To borrow books and magazines from here, become a member. You can still browse the catalog.",
+    "confirm": "Join {{name}}?",
+    "confirmAdult": "You can request loans right away. You can leave the library whenever you want.",
+    "confirmMinor": "As you are under 18, the library has to approve the request: go there with your legal guardian."
   }
 }

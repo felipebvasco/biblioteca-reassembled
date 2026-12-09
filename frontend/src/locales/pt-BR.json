@@ -522,7 +522,6 @@
     "onLoan": "Este item está emprestado para você.",
     "seeMyLoans": "Ver meus empréstimos",
     "joinFirst": "Entre nesta biblioteca para pegar itens emprestados.",
-    "seeLibraries": "Ver bibliotecas",
     "done": "Pedido feito! Retire no balcão até {{date}}.",
     "explain_one": "Separamos um exemplar para você retirar no balcão até o fim do próximo dia útil. O empréstimo dura {{days}} dias. Renovações pelo app: {{renewals}}.",
     "explain_other": "Separamos um exemplar para você retirar no balcão em até {{count}} dias úteis. O empréstimo dura {{days}} dias. Renovações pelo app: {{renewals}}."
@@ -679,5 +678,13 @@
     "remove": "Remover",
     "removed": "{{name}} foi removido da fila.",
     "myEmpty": "Você não está em nenhuma fila. Quando um item estiver sem exemplares livres, entre na fila pela página dele."
+  },
+  "join": {
+    "button": "Tornar-se membro",
+    "bannerTitle": "Você não é membro de {{name}}",
+    "bannerText": "Para pegar livros e revistas emprestados daqui, torne-se membro. Você continua podendo ver o acervo.",
+    "confirm": "Entrar em {{name}}?",
+    "confirmAdult": "Você poderá pedir empréstimos logo em seguida. Pode sair da biblioteca quando quiser.",
+    "confirmMinor": "Como você tem menos de 18 anos, a biblioteca precisa aprovar o pedido: vá até lá com seu responsável legal."
   }
 }

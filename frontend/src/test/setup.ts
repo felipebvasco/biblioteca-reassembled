@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 
+import { notifications } from '@mantine/notifications'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 
@@ -13,6 +14,9 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup()
+  // Notifications live in a global store: clear them so tests don't fill up its queue.
+  notifications.clean()
+  notifications.cleanQueue()
   localStorage.clear()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
