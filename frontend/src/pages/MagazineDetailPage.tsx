@@ -33,9 +33,11 @@ import {
   type Issue,
   type Magazine,
 } from '../api/catalog'
+import { loansApi } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { AgeRatingBadge } from '../components/AgeRatingBadge'
 import { BookCover } from '../components/BookCover'
+import { BorrowPanel } from '../components/BorrowPanel'
 import { CopiesSection } from '../components/CopiesSection'
 import { CoverActions } from '../components/CoverActions'
 import { ArrowLeftIcon, LockIcon, PlusIcon } from '../components/icons'
@@ -154,6 +156,7 @@ export function MagazineDetailPage() {
               libraryId={libraryId}
               isStaff={isStaff}
               restricted={magazine.age_restricted}
+              magazineActive={magazine.is_active}
               language={i18n.resolvedLanguage ?? 'pt-BR'}
               onEdit={() => setIssueModal(issue)}
               onChange={reload}
@@ -248,6 +251,7 @@ function IssueCard({
   libraryId,
   isStaff,
   restricted,
+  magazineActive,
   language,
   onEdit,
   onChange,
@@ -256,6 +260,7 @@ function IssueCard({
   libraryId: number
   isStaff: boolean
   restricted: boolean
+  magazineActive: boolean
   language: string
   onEdit: () => void
   onChange: () => void
@@ -305,6 +310,16 @@ function IssueCard({
                 : t('catalog.unavailable')}
             </Text>
           )}
+          <BorrowPanel
+            libraryId={libraryId}
+            request={() => loansApi.requestIssue(libraryId, issue.id)}
+            myLoan={issue.my_loan}
+            available={issue.copies_available}
+            restricted={restricted}
+            active={issue.is_active && magazineActive}
+            onChange={onChange}
+            compact
+          />
           {isStaff && issue.notes && (
             <Text size="sm" c="dimmed">
               {issue.notes}

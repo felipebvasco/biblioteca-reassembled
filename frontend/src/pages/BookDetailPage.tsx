@@ -23,9 +23,11 @@ import {
   catalogApi,
   type Book,
 } from '../api/catalog'
+import { loansApi } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { AgeRatingBadge } from '../components/AgeRatingBadge'
 import { BookCover } from '../components/BookCover'
+import { BorrowPanel } from '../components/BorrowPanel'
 import { CopiesSection } from '../components/CopiesSection'
 import { CoverActions } from '../components/CoverActions'
 import { ArrowLeftIcon, LockIcon } from '../components/icons'
@@ -115,6 +117,15 @@ export function BookDetailPage() {
                   : t('catalog.unavailable')}
               </Text>
             )}
+            <BorrowPanel
+              libraryId={libraryId}
+              request={() => loansApi.requestBook(libraryId, book.id)}
+              myLoan={book.my_loan}
+              available={book.copies_available}
+              restricted={book.age_restricted}
+              active={book.is_active}
+              onChange={reload}
+            />
 
             <Card>
               <Table variant="vertical" withRowBorders={false} layout="fixed">

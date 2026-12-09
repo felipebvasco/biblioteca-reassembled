@@ -57,6 +57,23 @@ body {
 }
 
 /* Some people get dizzy from motion: respect their system setting. */
+/* Urgent due-date icon: a gentle pulse that draws the eye (off with reduced motion). */
+.hub-pulse {
+  animation: hub-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes hub-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.75;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

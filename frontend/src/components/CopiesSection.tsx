@@ -14,7 +14,8 @@ import {
   type CopyCondition,
 } from '../api/catalog'
 import { useApiData } from '../hooks/useApiData'
-import { PlusIcon } from './icons'
+import { HistoryIcon, PlusIcon } from './icons'
+import { CopyHistoryModal } from './CopyHistoryModal'
 
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback
@@ -33,6 +34,7 @@ interface CopiesSectionProps {
 export function CopiesSection({ cacheKey, load, add: addCopies, libraryId, onChange }: CopiesSectionProps) {
   const { t } = useTranslation()
   const { data: copies, reload } = useApiData(load, cacheKey)
+  const [historyOf, setHistoryOf] = useState<Copy | null>(null)
   const [count, setCount] = useState<number | string>(1)
   const [acquisition, setAcquisition] = useState<Acquisition>('purchase')
   const [acquiredOn, setAcquiredOn] = useState('')
@@ -92,6 +94,7 @@ export function CopiesSection({ cacheKey, load, add: addCopies, libraryId, onCha
                   <Table.Th>{t('catalog.fields.condition')}</Table.Th>
                   <Table.Th>{t('catalog.fields.acquisition')}</Table.Th>
                   <Table.Th>{t('catalog.fields.active')}</Table.Th>
+                  <Table.Th />
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -134,6 +137,16 @@ export function CopiesSection({ cacheKey, load, add: addCopies, libraryId, onCha
                         onChange={(e) => void update(copy, { is_active: e.currentTarget.checked })}
                       />
                     </Table.Td>
+                    <Table.Td>
+                      <Button
+                        size="compact-xs"
+                        variant="subtle"
+                        leftSection={<HistoryIcon size={14} />}
+                        onClick={() => setHistoryOf(copy)}
+                      >
+                        {t('copyHistory.button')}
+                      </Button>
+                    </Table.Td>
                   </Table.Tr>
                 ))}
               </Table.Tbody>
@@ -172,6 +185,9 @@ export function CopiesSection({ cacheKey, load, add: addCopies, libraryId, onCha
         <Text size="xs" c="dimmed">
           {t('catalog.registrationHint')}
         </Text>
+        {historyOf && (
+          <CopyHistoryModal libraryId={libraryId} copy={historyOf} onClose={() => setHistoryOf(null)} />
+        )}
       </Stack>
   )
 }

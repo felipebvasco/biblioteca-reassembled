@@ -10,7 +10,11 @@ import { activeItemFor, navItemsFor } from './navigation'
 const HEALTH = { body: { status: 'ok', database: 'ok' } }
 
 function renderAs(user: Partial<User>, route = '/') {
-  mockApi({ 'GET /api/auth/me/': { body: { ...MARIA, ...user } }, 'GET /api/health/': HEALTH })
+  mockApi({
+    'GET /api/auth/me/': { body: { ...MARIA, ...user } },
+    'GET /api/health/': HEALTH,
+    'GET /api/loans/': { body: [] },
+  })
   renderWithProviders(<App />, { route })
 }
 
@@ -32,7 +36,7 @@ describe('role-based navigation', () => {
     renderAs({
       staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 2 }],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Aprovações2'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Aprovações2'])
     const nav = screen.getByRole('navigation', { name: 'Menu' })
     expect(within(nav).getByLabelText('2 pendentes')).toBeInTheDocument()
     // The home page shortcut shows the same count.
@@ -46,12 +50,12 @@ describe('role-based navigation', () => {
         { library_id: 2, library_name: 'Bairro', role: 'worker', pending_requests: 0 },
       ],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Aprovações', 'Equipe'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Aprovações', 'Equipe', 'Configurações'])
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Acessar como' }))
     await userEvent.click(await screen.findByText('Bairro · Funcionário'))
 
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Aprovações'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Aprovações'])
     expect(localStorage.getItem('activeContext')).toBe('staff:2')
   })
 
@@ -66,7 +70,7 @@ describe('role-based navigation', () => {
       staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 0 }],
       memberships: [{ library_id: 3, library_name: 'Leitura' }],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Minha biblioteca', 'Bibliotecas'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Meus empréstimos', 'Minha biblioteca', 'Bibliotecas'])
   })
 
   it('blocks the staff page for someone who is not owner there', async () => {
