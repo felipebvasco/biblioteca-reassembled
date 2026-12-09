@@ -1,0 +1,15 @@
+{
+  "app": {
+    "title": "Biblioteca Reassembled",
+    "subtitle": "Library management system"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "health": {
+    "title": "System status",
+    "checking": "Checking connection to the server…",
+    "ok": "Server and database are up",
+    "error": "Could not connect to the server"
+  }
+}
