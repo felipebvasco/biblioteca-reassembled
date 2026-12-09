@@ -19,13 +19,16 @@ from apps.libraries.services import RuleViolation
 from apps.libraries.views import LibraryScopedMixin, rule_error
 
 from . import services
-from .models import Loan, LoanStatus, open_loan_q
+from .models import Loan, LoanStatus, Reservation, ReservationEnd, ReservationStatus, open_loan_q
 from .serializers import (
     LOAN_RELATED,
+    RESERVATION_RELATED,
     CheckSerializer,
     LoanSerializer,
     LoanSettingsSerializer,
+    ReservationSerializer,
     StaffLoanSerializer,
+    StaffReservationSerializer,
 )
 
 
@@ -109,6 +112,79 @@ class CancelMyRequest(APIView):
         except RuleViolation as exc:
             return rule_error(exc)
         record(Action.LOAN_CANCELLED, request=request._request, library=loan.library, target=loan)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def reservations_qs():
+    return Reservation.objects.select_related(*RESERVATION_RELATED)
+
+
+def _book(view, book_id: int) -> Book:
+    return get_object_or_404(Book, pk=book_id, library=view.get_library())
+
+
+def _issue(view, issue_id: int) -> Issue:
+    return get_object_or_404(
+        Issue.objects.select_related("magazine__library"),
+        pk=issue_id,
+        magazine__library=view.get_library(),
+    )
+
+
+class ReserveBook(LibraryScopedMixin, APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, library_id: int, book_id: int) -> Response:
+        return _reserve(request, _book(self, book_id))
+
+
+class ReserveIssue(LibraryScopedMixin, APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, library_id: int, issue_id: int) -> Response:
+        return _reserve(request, _issue(self, issue_id))
+
+
+def _reserve(request: Request, item) -> Response:
+    try:
+        reservation = services.reserve(request.user, item)
+    except RuleViolation as exc:
+        return rule_error(exc)
+    record(
+        Action.RESERVATION_CREATED,
+        request=request._request,
+        library=reservation.library,
+        target=reservation,
+    )
+    data = ReservationSerializer(reservations_qs().get(pk=reservation.pk)).data
+    return Response(data, status=status.HTTP_201_CREATED)
+
+
+class MyReservations(APIView):
+    """The logged-in person's places in line, in every library."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        waiting = reservations_qs().filter(member=request.user, status=ReservationStatus.WAITING)
+        return Response(ReservationSerializer(waiting, many=True).data)
+
+
+class LeaveLine(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, reservation_id: int) -> Response:
+        reservation = get_object_or_404(Reservation, pk=reservation_id, member=request.user)
+        try:
+            services.cancel_reservation(reservation, ReservationEnd.MEMBER)
+        except RuleViolation as exc:
+            return rule_error(exc)
+        record(
+            Action.RESERVATION_CANCELLED,
+            request=request._request,
+            library=reservation.library,
+            target=reservation,
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -299,6 +375,39 @@ class CirculationCopy(StaffMixin, APIView):
                 "loan": StaffLoanSerializer(loan).data if loan else None,
             }
         )
+
+
+class ItemQueue(StaffMixin, APIView):
+    """The full waiting line of a book or an issue, in order (staff)."""
+
+    kind = "book"
+
+    def get(self, request: Request, library_id: int, item_id: int) -> Response:
+        item = _book(self, item_id) if self.kind == "book" else _issue(self, item_id)
+        line = (
+            reservations_qs()
+            .filter(status=ReservationStatus.WAITING, **{self.kind: item})
+            .order_by("created_at", "id")
+        )
+        return Response(StaffReservationSerializer(line, many=True).data)
+
+
+class StaffRemoveFromLine(StaffMixin, APIView):
+    def post(self, request: Request, library_id: int, reservation_id: int) -> Response:
+        library = self.get_library()
+        reservation = get_object_or_404(Reservation, pk=reservation_id, library=library)
+        try:
+            services.cancel_reservation(reservation, ReservationEnd.STAFF)
+        except RuleViolation as exc:
+            return rule_error(exc)
+        record(
+            Action.RESERVATION_CANCELLED,
+            request=request._request,
+            library=library,
+            target=reservation,
+            by_staff=True,
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class StaffLoanAction(StaffMixin, APIView):

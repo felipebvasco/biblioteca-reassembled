@@ -50,6 +50,9 @@ class Action(models.TextChoices):
     LOAN_RETURNED = "loans.returned", _("Loan returned")
     LOAN_CANCELLED = "loans.cancelled", _("Loan request cancelled")
     LOAN_SETTINGS_UPDATED = "loans.settings_updated", _("Loan rules changed")
+    RESERVATION_CREATED = "reservations.created", _("Joined a waiting line")
+    RESERVATION_CANCELLED = "reservations.cancelled", _("Left a waiting line")
+    RESERVATION_FULFILLED = "reservations.fulfilled", _("Copy set aside from a waiting line")
     # Privacy
     PERSONAL_DATA_VIEWED = "privacy.personal_data_viewed", _("Personal data viewed")
     GUARDIAN_REMOVED = "privacy.guardian_removed", _("Guardian data deleted (turned 18)")

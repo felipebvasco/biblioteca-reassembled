@@ -11,6 +11,31 @@ urlpatterns = [
     path(f"{lib}books/<int:book_id>/loan/", views.RequestBookLoan.as_view(), name="book-loan"),
     path(f"{lib}issues/<int:issue_id>/loan/", views.RequestIssueLoan.as_view(), name="issue-loan"),
     path(f"{lib}loan-settings/", views.LoanRules.as_view(), name="loan-settings"),
+    path("reservations/", views.MyReservations.as_view(), name="my-reservations"),
+    path(
+        "reservations/<int:reservation_id>/cancel/",
+        views.LeaveLine.as_view(),
+        name="reservation-cancel",
+    ),
+    path(f"{lib}books/<int:book_id>/reserve/", views.ReserveBook.as_view(), name="book-reserve"),
+    path(
+        f"{lib}issues/<int:issue_id>/reserve/", views.ReserveIssue.as_view(), name="issue-reserve"
+    ),
+    path(
+        f"{lib}books/<int:item_id>/queue/",
+        views.ItemQueue.as_view(kind="book"),
+        name="book-queue",
+    ),
+    path(
+        f"{lib}issues/<int:item_id>/queue/",
+        views.ItemQueue.as_view(kind="issue"),
+        name="issue-queue",
+    ),
+    path(
+        f"{lib}reservations/<int:reservation_id>/remove/",
+        views.StaffRemoveFromLine.as_view(),
+        name="reservation-remove",
+    ),
     path(f"{lib}circulation/", views.CirculationOverview.as_view(), name="circulation"),
     path(f"{lib}loans/", views.LibraryLoans.as_view(), name="library-loans"),
     path(
