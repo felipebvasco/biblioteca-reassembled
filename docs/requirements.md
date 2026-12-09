@@ -129,7 +129,7 @@ Records carry an active/inactive flag. Deactivated records are hidden from norma
 - Self-registration on the site, or in-person registration by a worker.
 - **All personal data fields (§4.2, except the photo) are required at sign-up.** The address is filled in automatically from the CEP.
 - Adults need no approval.
-- **Ages 15–17:** allowed, but a worker must approve before the account is active.
+- **Ages 15–17:** allowed with a legal guardian's details (§4.3). They can sign up and log in right away; **joining each library** needs that library's approval.
 - **Under 15:** not allowed.
 
 ### 4.2 Personal data collected
@@ -148,9 +148,13 @@ Members edit their **own** personal data; staff cannot edit it.
 
 ### 4.3 Minors (15–17)
 
-- Guardian data recorded: name, CPF, contact.
+- **Guardian data** collected at sign-up: full name, CPF, phone, email and relationship (mother, father, legal guardian, other). The guardian must be another person (different CPF and email) and has no account of their own.
+- **Joining a library is a request.** Any staff member of that library (worker, manager or owner) approves it after meeting the guardian, ticking "the guardian authorized this in person and showed an ID document", or refuses it with a reason. The member is emailed the reason and may ask again later. Each library approves separately.
+- Staff see pending requests on an **Approvals** page, with a count badge in the menu. It shows only what approval needs: the minor's name, CPF, birth date, email and phone, and the guardian's details. Viewing it is recorded in the audit log as a personal-data read.
+- **Emails:** approval goes to the member and the guardian; later, due-date and fine notices also go to the guardian.
 - Fines for minors are billed to the guardian.
 - Minors cannot borrow books whose age rating is above their age.
+- **Turning 18:** the account becomes a regular adult account automatically (age is computed from the birth date). Requests still pending are cancelled when they join, since no approval is needed anymore. The daily `end_guardianships` command **deletes the guardian's data** (data minimization), except, once fines exist, while fines from the minority are unpaid. This is a deliberate exception to soft delete.
 
 ### 4.4 Features
 
@@ -167,7 +171,7 @@ Members edit their **own** personal data; staff cannot edit it.
 
 ## 5. Worker
 
-- Register members in person; approve 15–17 registrations.
+- Register members in person; approve or refuse library join requests from members aged 15–17 (§4.3).
 - Block and unblock members. **Cannot edit members' personal data.**
 - Register books and magazines and their individual copies (*exemplares*).
 - **ISBN lookup:** on entering an ISBN, fetch title, author, publisher, year, pages, synopsis and cover, trying in order **BrasilAPI → Google Books → Open Library**; fill in manually if none find it. The worker reviews before saving.

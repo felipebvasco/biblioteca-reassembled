@@ -26,8 +26,13 @@ export function LibrariesPage() {
     setBusyId(library.id)
     setError(null)
     try {
-      await librariesApi[action](library.id)
+      const result = await librariesApi[action](library.id)
       reload()
+      if (result?.status === 'pending') {
+        // Members aged 15-17: the library approves after meeting the guardian.
+        notifications.show({ color: 'blue', message: result.detail, autoClose: 10000 })
+        return
+      }
       await refresh()
       if (action === 'join') setActive(`member:${library.id}`)
       notifications.show({
@@ -74,10 +79,23 @@ export function LibrariesPage() {
                   <Group justify="space-between" wrap="nowrap">
                     <Text fw={600}>{library.name}</Text>
                     {library.is_member && <Badge color="teal">{t('libraries.memberBadge')}</Badge>}
+                    {!library.is_member && library.request_status === 'pending' && (
+                      <Badge color="yellow">{t('libraries.pendingBadge')}</Badge>
+                    )}
                   </Group>
                   <Text size="sm" c="dimmed">
                     {library.city} - {library.state}
                   </Text>
+                  {!library.is_member && library.request_status === 'pending' && (
+                    <Text size="sm" mt="xs">
+                      {t('libraries.pendingHint')}
+                    </Text>
+                  )}
+                  {!library.is_member && library.request_status === 'rejected' && (
+                    <Alert color="red" mt="xs" p="xs">
+                      {t('libraries.rejected', { reason: library.rejection_reason })}
+                    </Alert>
+                  )}
                 </div>
                 {library.is_member ? (
                   <Button
@@ -88,9 +106,15 @@ export function LibrariesPage() {
                   >
                     {t('libraries.leave')}
                   </Button>
-                ) : (
+                ) : library.request_status === 'pending' ? null : (
                   <Button loading={busyId === library.id} onClick={() => void run(library, 'join')}>
-                    {t('libraries.join')}
+                    {t(
+                      !user?.is_minor
+                        ? 'libraries.join'
+                        : library.request_status === 'rejected'
+                          ? 'libraries.requestAgain'
+                          : 'libraries.requestJoin',
+                    )}
                   </Button>
                 )}
               </Stack>

@@ -22,12 +22,12 @@ const CEP_OK = {
   },
 }
 
-async function fillForm() {
+async function fillForm(birthDigits = '20051990') {
   await userEvent.type(await screen.findByLabelText(/Nome completo/), 'Maria da Silva')
-  await userEvent.type(screen.getByLabelText(/^CPF/), '52998224725')
-  await userEvent.type(screen.getByLabelText(/Data de nascimento/), '20051990')
-  await userEvent.type(screen.getByLabelText(/E-mail/), 'maria@example.com')
-  await userEvent.type(screen.getByLabelText(/Telefone/), '11987654321')
+  await userEvent.type(screen.getByLabelText(/^CPF\W*$/), '52998224725')
+  await userEvent.type(screen.getByLabelText(/Data de nascimento/), birthDigits)
+  await userEvent.type(screen.getByLabelText(/^E-mail\W*$/), 'maria@example.com')
+  await userEvent.type(screen.getByLabelText(/^Telefone\W*$/), '11987654321')
   await userEvent.type(screen.getByLabelText(/^CEP/), '01310100')
   await waitFor(() => expect(screen.getByLabelText(/Logradouro/)).toHaveValue('Avenida Paulista'))
   await userEvent.type(screen.getByLabelText(/Número/), '1000')
@@ -118,5 +118,65 @@ describe('RegisterPage', () => {
     expect(
       await screen.findByText('CEP não encontrado. Preencha o endereço manualmente.'),
     ).toBeInTheDocument()
+  })
+  it('asks for a legal guardian when the person is 15 to 17', async () => {
+    const year = new Date().getFullYear() - 16
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': NOT_LOGGED_IN,
+      'GET /api/legal/documents/': CURRENT_DOCUMENTS,
+      'GET /api/cep/01310100/': CEP_OK,
+      'POST /api/auth/register/': { status: 201, body: { detail: 'ok' } },
+    })
+    renderWithProviders(<App />, { route: '/register' })
+
+    expect(screen.queryByText('Responsável legal')).not.toBeInTheDocument()
+    await fillForm(`0101${year}`)
+    expect(screen.getByText('Responsável legal')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+    expect(await screen.findAllByText('Informe um CPF válido')).toHaveLength(1)
+
+    await userEvent.type(screen.getByLabelText(/Nome completo do responsável/), 'Joana da Silva')
+    await userEvent.click(screen.getByRole('combobox', { name: /Parentesco/ }))
+    await userEvent.click(await screen.findByText('Mãe'))
+    await userEvent.type(screen.getByLabelText(/CPF do responsável/), '15350946056')
+    await userEvent.type(screen.getByLabelText(/Telefone do responsável/), '11912345678')
+    await userEvent.type(screen.getByLabelText(/E-mail do responsável/), 'maria@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+    expect(
+      await screen.findByText('Use o e-mail do próprio responsável, não o seu'),
+    ).toBeInTheDocument()
+
+    await userEvent.clear(screen.getByLabelText(/E-mail do responsável/))
+    await userEvent.type(screen.getByLabelText(/E-mail do responsável/), 'joana@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+
+    expect(await screen.findByText('Quase lá!')).toBeInTheDocument()
+    expect(requestBody(fetchMock, 'POST /api/auth/register/')).toMatchObject({
+      birth_date: `${year}-01-01`,
+      guardian: {
+        full_name: 'Joana da Silva',
+        cpf: '15350946056',
+        phone: '11912345678',
+        email: 'joana@example.com',
+        relationship: 'mother',
+      },
+    })
+  })
+
+  it('refuses people under 15', async () => {
+    const year = new Date().getFullYear() - 14
+    mockApi({ 'GET /api/auth/me/': NOT_LOGGED_IN, 'GET /api/legal/documents/': CURRENT_DOCUMENTS })
+    renderWithProviders(<App />, { route: '/register' })
+
+    await userEvent.type(await screen.findByLabelText(/Data de nascimento/), `0101${year}`)
+    const submit = screen.getByRole('button', { name: 'Criar conta' })
+    await waitFor(() => expect(submit).toBeEnabled())
+    await userEvent.click(submit)
+
+    expect(
+      await screen.findByText('É preciso ter pelo menos 15 anos para se cadastrar'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Responsável legal')).not.toBeInTheDocument()
   })
 })

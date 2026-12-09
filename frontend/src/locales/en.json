@@ -44,7 +44,9 @@
     "passwordLength_one": "Password must be at least {{count}} character",
     "passwordLength_other": "Password must be at least {{count}} characters",
     "passwordMatch": "Passwords do not match",
-    "cnpj": "Enter a 14-character CNPJ"
+    "cnpj": "Enter a 14-character CNPJ",
+    "minimumAge_one": "You must be at least {{count}} year old",
+    "minimumAge_other": "You must be at least {{count}} years old to register"
   },
   "errors": {
     "unexpected": "Something went wrong. Please try again shortly."
@@ -140,7 +142,10 @@
     "myLibrary": "My library",
     "staff": "Staff",
     "platformLibraries": "Manage libraries",
-    "platformLegal": "Terms and privacy"
+    "platformLegal": "Terms and privacy",
+    "approvals": "Approvals",
+    "pending_one": "{{count}} pending",
+    "pending_other": "{{count}} pending"
   },
   "libraries": {
     "title": "Libraries",
@@ -155,7 +160,12 @@
     "leaveTitle": "Leave library",
     "leaveConfirm": "Are you sure you want to leave {{name}}? You can join again later.",
     "profileIncomplete": "Complete your personal data (birth date, phone and address) to join a library.",
-    "notAvailable": "Library not found or unavailable."
+    "notAvailable": "Library not found or unavailable.",
+    "requestJoin": "Ask to join",
+    "requestAgain": "Ask again",
+    "pendingBadge": "Waiting for approval",
+    "pendingHint": "Go to the library with your legal guardian so the staff can approve your request.",
+    "rejected": "Request refused: {{reason}}"
   },
   "staff": {
     "title": "Staff",
@@ -230,5 +240,42 @@
     "markdownHint": "Supports Markdown formatting (## headings, lists, tables).",
     "confirmPublish": "Publish",
     "published": "Version {{version}} published"
+  },
+  "guardian": {
+    "section": "Legal guardian",
+    "explanation": "Because you are under 18, enter a legal guardian's details. To join a library, go there with your guardian: the staff will approve your request. Fines are billed to the guardian.",
+    "fullName": "Guardian's full name",
+    "relationship": "Relationship",
+    "cpf": "Guardian's CPF",
+    "phone": "Guardian's phone",
+    "email": "Guardian's email",
+    "notYourself": "The guardian must be another person",
+    "ownEmail": "Use the guardian's own email, not yours",
+    "relationships": {
+      "mother": "Mother",
+      "father": "Father",
+      "legal_guardian": "Legal guardian",
+      "other": "Other"
+    }
+  },
+  "approvals": {
+    "title": "Approvals",
+    "subtitle": "Join requests from members aged 15 to 17. Approve only after talking to the legal guardian and checking their ID.",
+    "empty": "No requests waiting for approval.",
+    "requestedOn": "Requested on {{date}}",
+    "birthAge_one": "{{date}} ({{count}} year)",
+    "birthAge_other": "{{date}} ({{count}} years)",
+    "guardian": "Legal guardian",
+    "noGuardian": "The guardian's details are missing. This request cannot be approved.",
+    "approve": "Approve",
+    "reject": "Refuse",
+    "approveTitle": "Approve membership",
+    "approveText": "{{member}} will become a member of the library. {{guardian}} will receive a confirmation email and be responsible for fines.",
+    "authorizedInPerson": "The guardian authorized this in person and showed an ID document",
+    "rejectTitle": "Refuse request",
+    "reason": "Reason",
+    "reasonHint": "The person will receive this reason by email.",
+    "approved": "{{name}} is now a member",
+    "rejected": "{{name}}'s request refused"
   }
 }

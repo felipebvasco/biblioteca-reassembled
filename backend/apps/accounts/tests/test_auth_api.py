@@ -87,16 +87,64 @@ def test_register_rejects_duplicate_cpf_and_email(client: APIClient) -> None:
     assert {"cpf", "email"} <= response.json().keys()
 
 
-@pytest.mark.parametrize(("years", "accepted"), [(14, False), (16, False), (18, True)])
-def test_register_age_rules(client: APIClient, years: int, accepted: bool) -> None:
+GUARDIAN = {
+    "full_name": "Joana da Silva",
+    "cpf": "153.509.460-56",
+    "phone": "(11) 91234-5678",
+    "email": "joana@example.com",
+    "relationship": "mother",
+}
+
+
+def years_ago(years: int):
     today = timezone.localdate()
-    birth = today.replace(year=today.year - years) - timedelta(days=1)
+    return (today.replace(year=today.year - years) - timedelta(days=1)).isoformat()
+
+
+@pytest.mark.parametrize(
+    ("years", "guardian", "accepted"),
+    [(14, True, False), (16, False, False), (16, True, True), (18, False, True)],
+)
+def test_register_age_rules(client: APIClient, years: int, guardian: bool, accepted: bool) -> None:
+    payload = registration_payload(birth_date=years_ago(years))
+    if guardian:
+        payload["guardian"] = GUARDIAN
+    response = client.post(reverse("auth-register"), payload, format="json")
+    assert (response.status_code == 201) is accepted, response.json()
+
+
+def test_register_minor_stores_guardian(client: APIClient) -> None:
+    payload = registration_payload(birth_date=years_ago(16), guardian=GUARDIAN)
+    client.post(reverse("auth-register"), payload, format="json")
+
+    user = User.objects.get(cpf=CPF_1)
+    assert user.is_minor()
+    assert user.guardian.cpf == "15350946056"
+    assert user.guardian.phone == "11912345678"
+    assert user.guardian.get_relationship_display() == "Mãe"
+
+
+def test_register_minor_requires_guardian_message(client: APIClient) -> None:
     response = client.post(
-        reverse("auth-register"),
-        registration_payload(birth_date=birth.isoformat()),
-        format="json",
+        reverse("auth-register"), registration_payload(birth_date=years_ago(16)), format="json"
     )
-    assert (response.status_code == 201) is accepted
+    assert "guardian" in response.json()
+
+
+def test_guardian_must_be_another_person(client: APIClient) -> None:
+    payload = registration_payload(
+        birth_date=years_ago(16),
+        guardian={**GUARDIAN, "cpf": CPF_1, "email": "maria@example.com"},
+    )
+    response = client.post(reverse("auth-register"), payload, format="json")
+    assert response.status_code == 400
+    assert {"cpf", "email"} <= response.json()["guardian"].keys()
+
+
+def test_adult_guardian_data_is_ignored(client: APIClient) -> None:
+    payload = registration_payload(guardian=GUARDIAN)
+    client.post(reverse("auth-register"), payload, format="json")
+    assert not hasattr(User.objects.get(cpf=CPF_1), "guardian")
 
 
 # --- Email verification -----------------------------------------------------------

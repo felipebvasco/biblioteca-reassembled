@@ -7,7 +7,14 @@ import type { StaffRole, User } from '../api/auth'
  */
 export type AppContext =
   | { kind: 'platform'; id: 'platform' }
-  | { kind: 'staff'; id: string; libraryId: number; libraryName: string; role: StaffRole }
+  | {
+      kind: 'staff'
+      id: string
+      libraryId: number
+      libraryName: string
+      role: StaffRole
+      pendingRequests: number
+    }
   | { kind: 'member'; id: string; libraryId: number; libraryName: string }
   | { kind: 'visitor'; id: 'visitor' }
 
@@ -21,6 +28,7 @@ export function buildContexts(user: User): AppContext[] {
       libraryId: s.library_id,
       libraryName: s.library_name,
       role: s.role,
+      pendingRequests: s.pending_requests,
     })
   }
   for (const m of user.memberships) {

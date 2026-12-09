@@ -63,7 +63,12 @@ def test_me_lists_roles_for_the_switcher() -> None:
 
     me = client.get(reverse("auth-me")).json()
     assert me["staff_roles"] == [
-        {"library_id": library.pk, "library_name": "Biblioteca Central", "role": "manager"}
+        {
+            "library_id": library.pk,
+            "library_name": "Biblioteca Central",
+            "role": "manager",
+            "pending_requests": 0,
+        }
     ]
     assert me["is_platform_admin"] is False
     assert me["profile_complete"] is True

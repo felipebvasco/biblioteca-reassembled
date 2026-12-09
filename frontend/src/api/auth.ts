@@ -7,6 +7,8 @@ export interface StaffRoleEntry {
   library_id: number
   library_name: string
   role: StaffRole
+  /** Membership requests of members aged 15-17 waiting for this library's approval. */
+  pending_requests: number
 }
 
 export interface MembershipEntry {
@@ -34,6 +36,18 @@ export interface User {
   memberships: MembershipEntry[]
   profile_complete: boolean
   pending_documents: PendingDocument[]
+  is_minor: boolean
+  guardian: Guardian | null
+}
+
+export type GuardianRelationship = 'father' | 'mother' | 'legal_guardian' | 'other'
+
+export interface Guardian {
+  full_name: string
+  cpf: string
+  phone: string
+  email: string
+  relationship: GuardianRelationship
 }
 
 export interface RegisterData {
@@ -51,6 +65,8 @@ export interface RegisterData {
   state: string
   password: string
   accepted_document_ids: number[]
+  /** Required for people aged 15-17. */
+  guardian?: Guardian
 }
 
 export interface Address {

@@ -26,6 +26,12 @@ class Action(models.TextChoices):
     STAFF_PASSWORD_LINK_SENT = "library.staff_password_link", _("Staff password link sent")
     MEMBER_JOINED = "library.member_joined", _("Member joined")
     MEMBER_LEFT = "library.member_left", _("Member left")
+    MEMBERSHIP_REQUESTED = "library.membership_requested", _("Membership requested")
+    MEMBERSHIP_APPROVED = "library.membership_approved", _("Membership approved")
+    MEMBERSHIP_REJECTED = "library.membership_rejected", _("Membership refused")
+    # Privacy
+    PERSONAL_DATA_VIEWED = "privacy.personal_data_viewed", _("Personal data viewed")
+    GUARDIAN_REMOVED = "privacy.guardian_removed", _("Guardian data deleted (turned 18)")
 
 
 class AuditEvent(models.Model):

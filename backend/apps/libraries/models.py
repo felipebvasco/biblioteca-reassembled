@@ -84,3 +84,54 @@ class LibraryMember(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} @ {self.library}"
+
+
+class RequestStatus(models.TextChoices):
+    PENDING = "pending", _("Pending")
+    APPROVED = "approved", _("Approved")
+    REJECTED = "rejected", _("Rejected")
+    CANCELLED = "cancelled", _("Cancelled")
+
+
+class MembershipRequest(models.Model):
+    """A member aged 15-17 asking to join a library; staff approve after meeting the guardian."""
+
+    library = models.ForeignKey(
+        Library, on_delete=models.PROTECT, related_name="membership_requests"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="membership_requests"
+    )
+    status = models.CharField(
+        _("status"), max_length=10, choices=RequestStatus.choices, default=RequestStatus.PENDING
+    )
+    created_at = models.DateTimeField(_("requested at"), auto_now_add=True)
+    decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("decided by"),
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+    # Confirmed by the staff member who approved: the guardian authorized it in person.
+    guardian_authorized_in_person = models.BooleanField(
+        _("guardian authorized in person"), default=False
+    )
+    rejection_reason = models.TextField(_("reason for refusal"), blank=True)
+
+    class Meta:
+        verbose_name = _("membership request")
+        verbose_name_plural = _("membership requests")
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["library", "user"],
+                condition=models.Q(status="pending"),
+                name="libraries_one_pending_request",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} -> {self.library} ({self.status})"

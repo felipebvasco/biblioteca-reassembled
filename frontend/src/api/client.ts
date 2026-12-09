@@ -15,7 +15,18 @@ export class ApiError extends Error {
     this.fieldErrors = {}
     for (const [field, value] of Object.entries(data)) {
       if (field === 'detail' || field === 'code') continue
-      if (Array.isArray(value) && value.length > 0) this.fieldErrors[field] = String(value[0])
+      collectFieldErrors(this.fieldErrors, field, value)
+    }
+  }
+}
+
+/** Nested errors ({guardian: {cpf: [...]}}) become dotted paths ("guardian.cpf"), as in forms. */
+function collectFieldErrors(target: Record<string, string>, path: string, value: unknown) {
+  if (Array.isArray(value)) {
+    if (value.length > 0) target[path] = String(value[0])
+  } else if (value && typeof value === 'object') {
+    for (const [key, nested] of Object.entries(value)) {
+      collectFieldErrors(target, `${path}.${key}`, nested)
     }
   }
 }

@@ -11,7 +11,7 @@ from apps.core.br import (
     validate_phone,
 )
 
-from .models import Library, LibraryStaff, StaffRole
+from .models import Library, LibraryStaff, MembershipRequest, StaffRole
 
 
 def _check(validator, value: str) -> None:
@@ -108,10 +108,55 @@ class LibraryListSerializer(serializers.ModelSerializer):
     """What a visitor sees when choosing a library to join."""
 
     is_member = serializers.BooleanField(read_only=True)
+    # The visitor's latest request (members aged 15-17): pending, approved, rejected...
+    request_status = serializers.CharField(read_only=True, allow_null=True)
+    rejection_reason = serializers.CharField(read_only=True, allow_null=True)
 
     class Meta:
         model = Library
-        fields = ["id", "name", "city", "state", "is_member"]
+        fields = ["id", "name", "city", "state", "is_member", "request_status", "rejection_reason"]
+
+
+class MembershipRequestSerializer(serializers.ModelSerializer):
+    """What staff need to approve a member aged 15-17: identity and guardian, nothing more."""
+
+    member = serializers.SerializerMethodField()
+    guardian = serializers.SerializerMethodField()
+
+    class Meta:
+        model = MembershipRequest
+        fields = ["id", "status", "created_at", "member", "guardian"]
+
+    def get_member(self, request: MembershipRequest) -> dict:
+        user = request.user
+        return {
+            "full_name": user.full_name,
+            "cpf": user.cpf,
+            "birth_date": user.birth_date,
+            "age": user.age(),
+            "email": user.email,
+            "phone": user.phone,
+        }
+
+    def get_guardian(self, request: MembershipRequest) -> dict | None:
+        from apps.accounts.models import Guardian
+        from apps.accounts.serializers import GuardianSerializer
+
+        guardian = Guardian.objects.filter(minor=request.user).first()
+        if guardian is None:
+            return None
+        return {
+            **GuardianSerializer(guardian).data,
+            "relationship_display": guardian.get_relationship_display(),
+        }
+
+
+class ApproveRequestSerializer(serializers.Serializer):
+    guardian_authorized = serializers.BooleanField()
+
+
+class RejectRequestSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=500)
 
 
 class LibraryDetailSerializer(serializers.ModelSerializer):

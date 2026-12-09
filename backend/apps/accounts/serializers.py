@@ -6,10 +6,7 @@ from rest_framework import serializers
 
 from apps.core.br import UF_CHOICES, only_digits, validate_cep, validate_cpf, validate_phone
 
-from .models import User, age_on
-
-MINIMUM_AGE = 15
-ADULT_AGE = 18
+from .models import ADULT_AGE, MINIMUM_AGE, Guardian, GuardianRelationship, User, age_on
 
 
 def _run_django_validator(validator, value: str) -> None:
@@ -17,6 +14,37 @@ def _run_django_validator(validator, value: str) -> None:
         validator(value)
     except DjangoValidationError as exc:
         raise serializers.ValidationError(exc.messages) from exc
+
+
+class GuardianSerializer(serializers.ModelSerializer):
+    """Legal guardian of a member aged 15-17."""
+
+    cpf = serializers.CharField()
+    phone = serializers.CharField()
+    relationship = serializers.ChoiceField(choices=GuardianRelationship.choices)
+
+    class Meta:
+        model = Guardian
+        fields = ["full_name", "cpf", "phone", "email", "relationship"]
+
+    def validate_full_name(self, value: str) -> str:
+        name = " ".join(value.split())
+        if len(name.split(" ")) < 2:
+            raise serializers.ValidationError(_("Enter the guardian's full name."))
+        return name
+
+    def validate_cpf(self, value: str) -> str:
+        cpf = only_digits(value)
+        _run_django_validator(validate_cpf, cpf)
+        return cpf
+
+    def validate_phone(self, value: str) -> str:
+        phone = only_digits(value)
+        _run_django_validator(validate_phone, phone)
+        return phone
+
+    def validate_email(self, value: str) -> str:
+        return value.strip().lower()
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -28,6 +56,15 @@ class UserSerializer(serializers.ModelSerializer):
     memberships = serializers.SerializerMethodField()
     profile_complete = serializers.SerializerMethodField()
     pending_documents = serializers.SerializerMethodField()
+    is_minor = serializers.SerializerMethodField()
+    guardian = serializers.SerializerMethodField()
+
+    def get_is_minor(self, user: User) -> bool:
+        return user.is_minor()
+
+    def get_guardian(self, user: User) -> dict | None:
+        guardian = Guardian.objects.filter(minor=user).first()
+        return GuardianSerializer(guardian).data if guardian else None
 
     def get_pending_documents(self, user: User) -> list[dict]:
         from apps.legal.serializers import PendingDocumentSerializer
@@ -39,10 +76,22 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_staff_roles(self, user: User) -> list[dict]:
         from apps.libraries.access import active_staff_roles
+        from apps.libraries.models import MembershipRequest, RequestStatus
 
         roles = active_staff_roles(user).select_related("library").order_by("library__name")
+        pending = {}
+        for library_id in MembershipRequest.objects.filter(
+            library__in=[s.library_id for s in roles], status=RequestStatus.PENDING
+        ).values_list("library_id", flat=True):
+            pending[library_id] = pending.get(library_id, 0) + 1
         return [
-            {"library_id": s.library_id, "library_name": s.library.name, "role": s.role}
+            {
+                "library_id": s.library_id,
+                "library_name": s.library.name,
+                "role": s.role,
+                # Shown as a badge on the staff "Approvals" menu.
+                "pending_requests": pending.get(s.library_id, 0),
+            }
             for s in roles
         ]
 
@@ -79,6 +128,8 @@ class UserSerializer(serializers.ModelSerializer):
             "memberships",
             "profile_complete",
             "pending_documents",
+            "is_minor",
+            "guardian",
         ]
         read_only_fields = fields
 
@@ -99,6 +150,8 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False)
     # Ids of the Terms and Privacy Policy versions shown on the sign-up page.
     accepted_document_ids = serializers.ListField(child=serializers.IntegerField())
+    # Required for people aged 15-17, refused for adults.
+    guardian = GuardianSerializer(required=False)
 
     def validate_accepted_document_ids(self, value: list[int]) -> list[int]:
         from apps.legal.services import current_documents
@@ -138,12 +191,6 @@ class RegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 _("You must be at least %(age)d years old to register.") % {"age": MINIMUM_AGE}
             )
-        if age < ADULT_AGE:
-            # Registration of minors (15-17) needs guardian data and worker approval,
-            # which arrive in a later feature. Until then only adults can sign up.
-            raise serializers.ValidationError(
-                _("Registration for people under 18 is not available yet.")
-            )
         return value
 
     def validate_phone(self, value: str) -> str:
@@ -157,8 +204,13 @@ class RegisterSerializer(serializers.Serializer):
         return cep
 
     def validate(self, attrs: dict) -> dict:
+        self._validate_guardian(attrs)
         candidate = User(
-            **{k: v for k, v in attrs.items() if k not in ("password", "accepted_document_ids")}
+            **{
+                k: v
+                for k, v in attrs.items()
+                if k not in ("password", "accepted_document_ids", "guardian")
+            }
         )
         try:
             validate_password(attrs["password"], user=candidate)
@@ -166,12 +218,34 @@ class RegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError({"password": exc.messages}) from exc
         return attrs
 
+    def _validate_guardian(self, attrs: dict) -> None:
+        is_minor = age_on(attrs["birth_date"], timezone.localdate()) < ADULT_AGE
+        guardian = attrs.get("guardian")
+        if is_minor and guardian is None:
+            raise serializers.ValidationError(
+                {"guardian": _("People under 18 must provide a legal guardian's details.")}
+            )
+        if not is_minor:
+            attrs.pop("guardian", None)  # adults have no guardian
+            return
+        errors = {}
+        if guardian["cpf"] == attrs["cpf"]:
+            errors["cpf"] = [_("The guardian must be another person.")]
+        if guardian["email"] == attrs["email"]:
+            errors["email"] = [_("Use the guardian's own email, not yours.")]
+        if errors:
+            raise serializers.ValidationError({"guardian": errors})
+
     def create(self, validated_data: dict) -> User:
         validated_data.pop("accepted_document_ids")
+        guardian = validated_data.pop("guardian", None)
         password = validated_data.pop("password")
         cpf = validated_data.pop("cpf")
         email = validated_data.pop("email")
-        return User.objects.create_user(cpf=cpf, email=email, password=password, **validated_data)
+        user = User.objects.create_user(cpf=cpf, email=email, password=password, **validated_data)
+        if guardian:
+            Guardian.objects.create(minor=user, **guardian)
+        return user
 
 
 class LoginSerializer(serializers.Serializer):

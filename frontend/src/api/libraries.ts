@@ -1,4 +1,4 @@
-import type { StaffRole } from './auth'
+import type { Guardian, StaffRole } from './auth'
 import { api } from './client'
 
 export interface LibrarySummary {
@@ -7,6 +7,30 @@ export interface LibrarySummary {
   city: string
   state: string
   is_member: boolean
+  /** The visitor's latest membership request (members aged 15-17). */
+  request_status: 'pending' | 'approved' | 'rejected' | 'cancelled' | null
+  rejection_reason: string | null
+}
+
+export interface MembershipRequest {
+  id: number
+  status: 'pending'
+  created_at: string
+  member: {
+    full_name: string
+    cpf: string
+    birth_date: string
+    age: number
+    email: string
+    phone: string
+  }
+  guardian: (Guardian & { relationship_display: string }) | null
+}
+
+/** Joining answers 204 (member now) or 202 with this body (request sent for approval). */
+export interface JoinResult {
+  status: 'pending'
+  detail: string
 }
 
 export interface AddressData {
@@ -59,7 +83,7 @@ const query = (params: Record<string, string>) => {
 export const librariesApi = {
   list: (q = '') => api<LibrarySummary[]>(`/libraries/${query({ q })}`),
   detail: (id: number) => api<LibraryDetail>(`/libraries/${id}/`),
-  join: (id: number) => api<void>(`/libraries/${id}/join/`, 'POST'),
+  join: (id: number) => api<JoinResult | undefined>(`/libraries/${id}/join/`, 'POST'),
   leave: (id: number) => api<void>(`/libraries/${id}/leave/`, 'POST'),
 
   staff: (libraryId: number) => api<StaffEntry[]>(`/libraries/${libraryId}/staff/`),
@@ -69,6 +93,17 @@ export const librariesApi = {
     api<StaffEntry>(`/libraries/${libraryId}/staff/${staffId}/`, 'PATCH', data),
   sendPasswordLink: (libraryId: number, staffId: number) =>
     api<void>(`/libraries/${libraryId}/staff/${staffId}/send-password-link/`, 'POST'),
+
+  requests: (libraryId: number) =>
+    api<MembershipRequest[]>(`/libraries/${libraryId}/membership-requests/`),
+  approveRequest: (libraryId: number, requestId: number) =>
+    api<void>(`/libraries/${libraryId}/membership-requests/${requestId}/approve/`, 'POST', {
+      guardian_authorized: true,
+    }),
+  rejectRequest: (libraryId: number, requestId: number, reason: string) =>
+    api<void>(`/libraries/${libraryId}/membership-requests/${requestId}/reject/`, 'POST', {
+      reason,
+    }),
 }
 
 export const platformApi = {
