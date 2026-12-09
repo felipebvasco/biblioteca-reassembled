@@ -26,7 +26,9 @@ function MoonIcon() {
  */
 export function ThemeSwitch() {
   const { t } = useTranslation()
-  const { setColorScheme } = useMantineColorScheme()
+  // Mantine disables every CSS transition while the scheme changes (to avoid flicker),
+  // which would cancel the knob's slide; keep them so the switch animates.
+  const { setColorScheme } = useMantineColorScheme({ keepTransitions: true })
   const isDark = useComputedColorScheme('light', { getInitialValueInEffect: true }) === 'dark'
 
   return (
