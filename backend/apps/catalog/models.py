@@ -88,6 +88,75 @@ class Book(models.Model):
         return self.title
 
 
+class Magazine(models.Model):
+    """A magazine title in one library's catalog. Its issues hold the copies."""
+
+    library = models.ForeignKey(
+        "libraries.Library", on_delete=models.PROTECT, related_name="magazines"
+    )
+    issn = models.CharField(_("ISSN"), max_length=8, blank=True)
+    title = models.CharField(_("title"), max_length=300)
+    publisher = models.CharField(_("publisher"), max_length=200, blank=True)
+    language = models.CharField(_("language"), max_length=40, blank=True)
+    description = models.TextField(_("description"), blank=True)
+    age_rating = models.CharField(_("age rating"), max_length=2, choices=AgeRating.choices)
+    genres = models.ManyToManyField(Genre, blank=True, related_name="magazines")
+    shelf_location = models.CharField(_("shelf location"), max_length=100, blank=True)
+    classification = models.CharField(_("classification (CDD/CDU)"), max_length=50, blank=True)
+    is_active = models.BooleanField(_("active"), default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = _("magazine")
+        verbose_name_plural = _("magazines")
+        ordering = ["title"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["library", "issn"],
+                condition=~models.Q(issn=""),
+                name="catalog_magazine_issn_per_library",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class Issue(models.Model):
+    """One issue (edição) of a magazine. The age rating is the magazine's."""
+
+    magazine = models.ForeignKey(Magazine, on_delete=models.PROTECT, related_name="issues")
+    number = models.CharField(_("number"), max_length=50)
+    year = models.PositiveSmallIntegerField(_("year"))
+    month = models.PositiveSmallIntegerField(_("month"), null=True, blank=True)
+    headline = models.CharField(_("cover headline"), max_length=300, blank=True)
+    cover = models.ImageField(_("cover"), upload_to="covers/", blank=True)
+    notes = models.CharField(_("notes"), max_length=300, blank=True)
+    is_active = models.BooleanField(_("active"), default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("issue")
+        verbose_name_plural = _("issues")
+        ordering = ["-year", "-month", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["magazine", "number"], name="catalog_issue_number_per_magazine"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(month__isnull=True) | models.Q(month__gte=1, month__lte=12),
+                name="catalog_issue_month_range",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.magazine} - {self.number}"
+
+
 class CopyCondition(models.TextChoices):
     GOOD = "good", _("Good")
     DAMAGED = "damaged", _("Damaged")
@@ -107,7 +176,13 @@ class Copy(models.Model):
     library = models.ForeignKey(
         "libraries.Library", on_delete=models.PROTECT, related_name="copies"
     )
-    book = models.ForeignKey(Book, on_delete=models.PROTECT, related_name="copies")
+    # A copy is of a book or of a magazine issue, never both.
+    book = models.ForeignKey(
+        Book, null=True, blank=True, on_delete=models.PROTECT, related_name="copies"
+    )
+    issue = models.ForeignKey(
+        Issue, null=True, blank=True, on_delete=models.PROTECT, related_name="copies"
+    )
     registration_number = models.PositiveIntegerField(_("registration number"))
     condition = models.CharField(
         _("condition"), max_length=10, choices=CopyCondition.choices, default=CopyCondition.GOOD
@@ -128,7 +203,14 @@ class Copy(models.Model):
             models.UniqueConstraint(
                 fields=["library", "registration_number"], name="catalog_copy_number_per_library"
             ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(book__isnull=False, issue__isnull=True)
+                    | models.Q(book__isnull=True, issue__isnull=False)
+                ),
+                name="catalog_copy_book_or_issue",
+            ),
         ]
 
     def __str__(self) -> str:
-        return f"{self.registration_number:06d} - {self.book}"
+        return f"{self.registration_number:06d} - {self.book or self.issue}"

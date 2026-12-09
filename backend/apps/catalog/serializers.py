@@ -1,15 +1,17 @@
+from django.conf import settings
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from .isbn import InvalidIsbn, normalize_isbn
-from .models import Acquisition, AgeRating, Book, Copy, CopyCondition, Genre
+from .issn import InvalidIssn, format_issn, normalize_issn
+from .models import Acquisition, AgeRating, Book, Copy, CopyCondition, Genre, Issue, Magazine
 
 
-def is_age_restricted(user, book: Book) -> bool:
-    """Members younger than the book's rating can see it but not borrow or reserve it."""
+def is_age_restricted(user, item) -> bool:
+    """Members younger than a book's or magazine's rating see it but cannot borrow it."""
     age = user.age() if user and user.is_authenticated else None
-    return age is not None and age < AgeRating.minimum_age(book.age_rating)
+    return age is not None and age < AgeRating.minimum_age(item.age_rating)
 
 
 class GenreSerializer(serializers.ModelSerializer):
@@ -178,3 +180,171 @@ class CopyUpdateSerializer(serializers.ModelSerializer):
 def genres_for(library) -> Q:
     """Standard genres plus the library's own."""
     return Q(library__isnull=True) | Q(library=library)
+
+
+# --- Magazines ---------------------------------------------------------------------------
+
+
+class MagazineListSerializer(serializers.ModelSerializer):
+    genres = serializers.SerializerMethodField()
+    cover_url = serializers.SerializerMethodField()
+    age_rating_display = serializers.CharField(source="get_age_rating_display", read_only=True)
+    issues_count = serializers.IntegerField(read_only=True, default=0)
+    copies_total = serializers.IntegerField(read_only=True, default=0)
+    copies_available = serializers.IntegerField(read_only=True, default=0)
+    age_restricted = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Magazine
+        fields = [
+            "id",
+            "title",
+            "publisher",
+            "cover_url",
+            "age_rating",
+            "age_rating_display",
+            "genres",
+            "issues_count",
+            "copies_total",
+            "copies_available",
+            "age_restricted",
+            "is_active",
+        ]
+
+    def get_genres(self, magazine: Magazine) -> list[dict]:
+        return [{"id": g.id, "name": g.name} for g in magazine.genres.all()]
+
+    def get_cover_url(self, magazine: Magazine) -> str:
+        """The newest active issue's cover stands for the magazine."""
+        latest = getattr(magazine, "latest_cover", None)
+        if latest is not None:
+            return f"{settings.MEDIA_URL}{latest}" if latest else ""
+        issue = magazine.issues.filter(is_active=True).exclude(cover="").first()
+        return issue.cover.url if issue else ""
+
+    def get_age_restricted(self, magazine: Magazine) -> bool:
+        request = self.context.get("request")
+        return is_age_restricted(request.user if request else None, magazine)
+
+
+class IssueSerializer(serializers.ModelSerializer):
+    cover_url = serializers.SerializerMethodField()
+    copies_total = serializers.IntegerField(read_only=True, default=0)
+    copies_available = serializers.IntegerField(read_only=True, default=0)
+
+    class Meta:
+        model = Issue
+        fields = [
+            "id",
+            "number",
+            "year",
+            "month",
+            "headline",
+            "notes",
+            "cover_url",
+            "copies_total",
+            "copies_available",
+            "is_active",
+        ]
+
+    def get_cover_url(self, issue: Issue) -> str:
+        return issue.cover.url if issue.cover else ""
+
+
+class MagazineDetailSerializer(MagazineListSerializer):
+    issn = serializers.SerializerMethodField()
+
+    class Meta(MagazineListSerializer.Meta):
+        fields = [
+            *MagazineListSerializer.Meta.fields,
+            "issn",
+            "language",
+            "description",
+            "shelf_location",
+            "classification",
+        ]
+
+    def get_issn(self, magazine: Magazine) -> str:
+        return format_issn(magazine.issn)
+
+
+class MagazineWriteSerializer(serializers.ModelSerializer):
+    issn = serializers.CharField(required=False, allow_blank=True)
+    genres = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Genre.objects.filter(is_active=True), required=False
+    )
+    age_rating = serializers.ChoiceField(choices=AgeRating.choices)
+
+    class Meta:
+        model = Magazine
+        fields = [
+            "issn",
+            "title",
+            "publisher",
+            "language",
+            "description",
+            "age_rating",
+            "genres",
+            "shelf_location",
+            "classification",
+            "is_active",
+        ]
+
+    def validate_issn(self, value: str) -> str:
+        if not value.strip():
+            return ""
+        try:
+            issn = normalize_issn(value)
+        except InvalidIssn as exc:
+            raise serializers.ValidationError(_("Enter a valid ISSN (8 digits).")) from exc
+        others = Magazine.objects.filter(library=self.context["library"], issn=issn)
+        if self.instance:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise serializers.ValidationError(
+                _("This library already has a magazine with this ISSN.")
+            )
+        return issn
+
+    def validate_genres(self, genres: list[Genre]) -> list[Genre]:
+        library = self.context["library"]
+        if any(g.library_id not in (None, library.pk) for g in genres):
+            raise serializers.ValidationError(_("Choose genres from this library's list."))
+        return genres
+
+
+class IssueWriteSerializer(serializers.ModelSerializer):
+    year = serializers.IntegerField(min_value=1800, max_value=2100)
+    month = serializers.IntegerField(min_value=1, max_value=12, required=False, allow_null=True)
+    copies = serializers.IntegerField(
+        required=False, min_value=0, max_value=50, default=0, write_only=True
+    )
+    acquisition = serializers.ChoiceField(
+        choices=Acquisition.choices, required=False, default=Acquisition.PURCHASE, write_only=True
+    )
+    acquired_on = serializers.DateField(required=False, allow_null=True, write_only=True)
+
+    class Meta:
+        model = Issue
+        fields = [
+            "number",
+            "year",
+            "month",
+            "headline",
+            "notes",
+            "is_active",
+            "copies",
+            "acquisition",
+            "acquired_on",
+        ]
+
+    def validate_number(self, value: str) -> str:
+        value = value.strip()
+        others = Issue.objects.filter(magazine=self.context["magazine"], number__iexact=value)
+        if self.instance:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise serializers.ValidationError(
+                _("This magazine already has an issue with this number.")
+            )
+        return value

@@ -37,6 +37,12 @@ class Action(models.TextChoices):
     COPIES_ADDED = "catalog.copies_added", _("Copies added")
     COPY_UPDATED = "catalog.copy_updated", _("Copy updated")
     GENRE_CREATED = "catalog.genre_created", _("Genre created")
+    MAGAZINE_CREATED = "catalog.magazine_created", _("Magazine registered")
+    MAGAZINE_UPDATED = "catalog.magazine_updated", _("Magazine updated")
+    MAGAZINE_DEACTIVATED = "catalog.magazine_deactivated", _("Magazine deactivated")
+    MAGAZINE_REACTIVATED = "catalog.magazine_reactivated", _("Magazine reactivated")
+    ISSUE_CREATED = "catalog.issue_created", _("Issue registered")
+    ISSUE_UPDATED = "catalog.issue_updated", _("Issue updated")
     # Privacy
     PERSONAL_DATA_VIEWED = "privacy.personal_data_viewed", _("Personal data viewed")
     GUARDIAN_REMOVED = "privacy.guardian_removed", _("Guardian data deleted (turned 18)")
