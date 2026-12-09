@@ -1,11 +1,11 @@
-# Biblioteca Reassembled — Requirements
+# Hub dos Livros — Requirements
 
 > Living document. Last updated: 2026-12-08.
 > Every requirement change must be committed as `docs: ...` so the history of decisions is preserved.
 
 ## 1. Overview
 
-Biblioteca Reassembled is a multi-tenant library management system for **private libraries in Brazil**.
+Hub dos Livros (repository `biblioteca-reassembled`) is a multi-tenant library management system for **private libraries in Brazil**.
 Several **independent libraries** share one platform; each has its own staff, collection, settings and
 members, and no library can see another library's private data.
 
@@ -117,6 +117,25 @@ Every create, update, deactivate and reactivate action, plus sensitive reads, re
 - **Append-only:** the application never edits or deletes events. They are visible read-only in the Django admin now; the in-app viewer for managers and owners is Phase 3.
 - **Retention: 1 year**, then deleted by the daily `prune_audit_log` command. The Marco Civil da Internet (Law 12,965/2014, Art. 15) requires keeping access records for at least 6 months.
 - Behind a reverse proxy in production, the proxy must pass the real client IP so access records are accurate.
+
+### 3.3.1 Visual identity
+
+- **Name and logo:** "Hub dos Livros", with an open book beside the name; the browser tab icon is the book inside a round badge.
+- **Classic, warm look:** Lora (serif) headings, Nunito body text, rounded shapes, soft shadows. Fonts are bundled with the app, never loaded from Google (no visitor IPs sent to third parties).
+- **Light and dark themes** with an animated sliding switch in the header. It starts from the device's setting and remembers the choice.
+- **Palette** (all text pairs pass WCAG AA 4.5:1; form-field borders 3:1):
+
+  | Role | Light | Dark |
+  |---|---|---|
+  | Background / surfaces | Soft Blush `#FDE8E9` / `#FFF7F7` | Shadow Grey `#1F2232` / `#2A2E42` |
+  | Text / secondary text | Shadow Grey `#1F2232` / Blue Slate `#596475` | Soft Blush `#FDE8E9` / Pastel Petal `#E3BAC6` |
+  | Buttons | Deep Rose `#8E5F5B`, white text | Salmon `#E88873`, dark text |
+  | Links, highlights | Terracotta `#A94E3C` | Salmon `#E88873` |
+  | Notices, badges | Lilac `#BC9EC1`, Powder Blush `#E0AC9D` | same |
+
+- **Due-date countdown colors:** sage (3+ days), honey (1–2 days), brick red / coral (due today or overdue, with a pulsing icon). Each level also has its own icon and label, never color alone.
+- **Motion:** pages fade in, actionable cards lift on hover, buttons react to hover and clicks. All motion is turned off when the device asks for reduced motion.
+- **Per-library branding** (own colors and logo) arrives in Phase 3; the theme is built so the primary palette and logo can be swapped.
 
 ### 3.4 Soft delete
 
