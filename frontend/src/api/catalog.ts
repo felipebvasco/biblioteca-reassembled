@@ -176,3 +176,105 @@ export const catalogApi = {
 export function formatRegistration(n: number): string {
   return String(n).padStart(6, '0')
 }
+
+// --- Magazines ------------------------------------------------------------------------------
+
+export interface MagazineSummary {
+  id: number
+  title: string
+  publisher: string
+  /** The newest issue's cover. */
+  cover_url: string
+  age_rating: AgeRating
+  age_rating_display: string
+  genres: { id: number; name: string }[]
+  issues_count: number
+  copies_total: number
+  copies_available: number
+  age_restricted: boolean
+  is_active: boolean
+}
+
+export interface Issue {
+  id: number
+  number: string
+  year: number
+  month: number | null
+  headline: string
+  notes: string
+  cover_url: string
+  copies_total: number
+  copies_available: number
+  is_active: boolean
+}
+
+export interface Magazine extends MagazineSummary {
+  issn: string
+  language: string
+  description: string
+  shelf_location: string
+  classification: string
+  issues: Issue[]
+}
+
+export interface MagazineCatalogPage extends Page<MagazineSummary> {
+  library: { id: number; name: string; is_staff: boolean }
+}
+
+export interface MagazineInput {
+  issn: string
+  title: string
+  publisher: string
+  language: string
+  description: string
+  age_rating: AgeRating | ''
+  genres: number[]
+  shelf_location: string
+  classification: string
+}
+
+export interface IssueInput {
+  number: string
+  year: number
+  month: number | null
+  headline: string
+  notes: string
+  copies?: number
+  acquisition?: Acquisition
+  acquired_on?: string | null
+}
+
+export const magazinesApi = {
+  list: (libraryId: number, filters: CatalogFilters = {}) =>
+    api<MagazineCatalogPage>(`${base(libraryId)}/magazines/${query(filters)}`),
+  get: (libraryId: number, magazineId: number) =>
+    api<Magazine>(`${base(libraryId)}/magazines/${magazineId}/`),
+  create: (libraryId: number, data: MagazineInput) =>
+    api<Magazine>(`${base(libraryId)}/magazines/`, 'POST', data),
+  update: (
+    libraryId: number,
+    magazineId: number,
+    data: Partial<MagazineInput> & { is_active?: boolean },
+  ) => api<Magazine>(`${base(libraryId)}/magazines/${magazineId}/`, 'PATCH', data),
+  createIssue: (libraryId: number, magazineId: number, data: IssueInput) =>
+    api<Issue>(`${base(libraryId)}/magazines/${magazineId}/issues/`, 'POST', data),
+  updateIssue: (
+    libraryId: number,
+    issueId: number,
+    data: Partial<IssueInput> & { is_active?: boolean },
+  ) => api<Issue>(`${base(libraryId)}/issues/${issueId}/`, 'PATCH', data),
+  uploadIssueCover: (libraryId: number, issueId: number, file: File) => {
+    const form = new FormData()
+    form.append('cover', file)
+    return apiUpload<{ cover_url: string }>(`${base(libraryId)}/issues/${issueId}/cover/`, form)
+  },
+  removeIssueCover: (libraryId: number, issueId: number) =>
+    api<void>(`${base(libraryId)}/issues/${issueId}/cover/`, 'DELETE'),
+  issueCopies: (libraryId: number, issueId: number) =>
+    api<Copy[]>(`${base(libraryId)}/issues/${issueId}/copies/`),
+  addIssueCopies: (
+    libraryId: number,
+    issueId: number,
+    data: { count: number; acquisition: Acquisition; acquired_on: string | null },
+  ) => api<Copy[]>(`${base(libraryId)}/issues/${issueId}/copies/`, 'POST', data),
+}

@@ -6,6 +6,7 @@ import {
   Group,
   Loader,
   Pagination,
+  SegmentedControl,
   Select,
   SimpleGrid,
   Stack,
@@ -17,18 +18,32 @@ import {
 import { useDebouncedValue } from '@mantine/hooks'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 
-import { AGE_RATINGS, catalogApi, type BookSummary } from '../api/catalog'
+import {
+  AGE_RATINGS,
+  catalogApi,
+  magazinesApi,
+  type BookSummary,
+  type MagazineSummary,
+} from '../api/catalog'
 import { AgeRatingBadge } from '../components/AgeRatingBadge'
 import { BookCover } from '../components/BookCover'
 import { LockIcon, PlusIcon, SearchIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
 
-/** A library's catalog: open to anyone logged in, so people can choose a library. */
+type Kind = 'books' | 'magazines'
+
+/**
+ * A library's catalog, open to anyone logged in so people can choose a library.
+ * Books and magazines are listed separately; the choice stays in the URL (?type=magazines)
+ * so coming back from a magazine returns to the magazines.
+ */
 export function CatalogPage() {
   const { t } = useTranslation()
   const libraryId = Number(useParams().libraryId)
+  const [params, setParams] = useSearchParams()
+  const kind: Kind = params.get('type') === 'magazines' ? 'magazines' : 'books'
   const [search, setSearch] = useState('')
   const [q] = useDebouncedValue(search.trim(), 300)
   const [genre, setGenre] = useState<string | null>(null)
@@ -38,9 +53,12 @@ export function CatalogPage() {
   const [page, setPage] = useState(1)
 
   const filters = { q, genre, age_max: ageMax, available, inactive, page }
-  const { data, error } = useApiData(
-    () => catalogApi.books(libraryId, filters),
-    JSON.stringify([libraryId, filters]),
+  const { data, error } = useApiData<CatalogData>(
+    () =>
+      kind === 'books'
+        ? catalogApi.books(libraryId, filters).then((r) => ({ ...r, kind: 'books' as const }))
+        : magazinesApi.list(libraryId, filters).then((r) => ({ ...r, kind: 'magazines' as const })),
+    JSON.stringify([libraryId, kind, filters]),
   )
   const { data: genres } = useApiData(() => catalogApi.genres(libraryId), String(libraryId))
 
@@ -67,20 +85,43 @@ export function CatalogPage() {
         {isStaff && (
           <Button
             component={Link}
-            to={`/library/${libraryId}/catalog/new`}
+            to={
+              kind === 'books'
+                ? `/library/${libraryId}/catalog/new`
+                : `/library/${libraryId}/magazines/new`
+            }
             leftSection={<PlusIcon />}
           >
-            {t('catalog.add')}
+            {t(kind === 'books' ? 'catalog.add' : 'magazines.add')}
           </Button>
         )}
       </Group>
+
+      <SegmentedControl
+        fullWidth
+        size="md"
+        value={kind}
+        onChange={(value) => {
+          setParams(value === 'magazines' ? { type: 'magazines' } : {}, { replace: true })
+          setPage(1)
+        }}
+        data={[
+          { value: 'books', label: t('catalog.books') },
+          { value: 'magazines', label: t('catalog.magazines') },
+        ]}
+        aria-label={t('catalog.kind')}
+      />
 
       <Card>
         <Stack gap="sm">
           <TextInput
             leftSection={<SearchIcon />}
-            placeholder={t('catalog.searchPlaceholder')}
-            aria-label={t('catalog.searchPlaceholder')}
+            placeholder={t(
+              kind === 'books' ? 'catalog.searchPlaceholder' : 'magazines.searchPlaceholder',
+            )}
+            aria-label={t(
+              kind === 'books' ? 'catalog.searchPlaceholder' : 'magazines.searchPlaceholder',
+            )}
             value={search}
             onChange={(e) => {
               setSearch(e.currentTarget.value)
@@ -123,21 +164,27 @@ export function CatalogPage() {
         </Stack>
       </Card>
 
-      {data === null ? (
+      {data === null || data.kind !== kind ? (
         <Loader />
       ) : data.results.length === 0 ? (
         <Text c="dimmed" ta="center" py="xl">
-          {q || genre || ageMax || available ? t('catalog.noResults') : t('catalog.empty')}
+          {q || genre || ageMax || available
+            ? t('catalog.noResults')
+            : t(kind === 'books' ? 'catalog.empty' : 'magazines.empty')}
         </Text>
       ) : (
         <>
           <Text size="sm" c="dimmed">
-            {t('catalog.count', { count: data.count })}
+            {t(kind === 'books' ? 'catalog.count' : 'magazines.count', { count: data.count })}
           </Text>
           <SimpleGrid cols={{ base: 2, xs: 3, sm: 4, lg: 6 }} spacing="lg">
-            {data.results.map((book) => (
-              <BookCard key={book.id} book={book} libraryId={libraryId} />
-            ))}
+            {data.kind === 'books'
+              ? data.results.map((book) => (
+                  <BookCard key={book.id} book={book} libraryId={libraryId} />
+                ))
+              : data.results.map((magazine) => (
+                  <MagazineCard key={magazine.id} magazine={magazine} libraryId={libraryId} />
+                ))}
           </SimpleGrid>
           {pages > 1 && (
             <Group justify="center">
@@ -147,6 +194,64 @@ export function CatalogPage() {
         </>
       )}
     </Stack>
+  )
+}
+
+type CatalogData =
+  | (Awaited<ReturnType<typeof catalogApi.books>> & { kind: 'books' })
+  | (Awaited<ReturnType<typeof magazinesApi.list>> & { kind: 'magazines' })
+
+/** Availability line, or the age label for minors. */
+function Availability({ item }: { item: BookSummary | MagazineSummary }) {
+  const { t } = useTranslation()
+  if (item.age_restricted) {
+    return (
+      <Group gap={4} wrap="nowrap" c="red">
+        <LockIcon size={14} />
+        <Text size="xs" fw={700}>
+          {t('catalog.ageRestricted')}
+        </Text>
+      </Group>
+    )
+  }
+  return (
+    <Text size="xs" fw={700} c={item.copies_available > 0 ? 'green' : 'dimmed'}>
+      {item.copies_available > 0
+        ? t('catalog.available', { available: item.copies_available, total: item.copies_total })
+        : t('catalog.unavailable')}
+    </Text>
+  )
+}
+
+function MagazineCard({ magazine, libraryId }: { magazine: MagazineSummary; libraryId: number }) {
+  const { t } = useTranslation()
+  return (
+    <Card
+      component={Link}
+      to={`/libraries/${libraryId}/magazines/${magazine.id}`}
+      className="hub-lift"
+      p="sm"
+      style={{ opacity: magazine.is_active ? 1 : 0.6 }}
+    >
+      <Stack gap={6}>
+        <BookCover src={magazine.cover_url} title={magazine.title} />
+        <Group gap={6} mt={4}>
+          <AgeRatingBadge rating={magazine.age_rating} />
+          {!magazine.is_active && (
+            <Badge color="gray" size="sm">
+              {t('catalog.inactive')}
+            </Badge>
+          )}
+        </Group>
+        <Text fw={700} lineClamp={2} lh={1.25}>
+          {magazine.title}
+        </Text>
+        <Text size="sm" c="dimmed">
+          {t('magazines.issuesCount', { count: magazine.issues_count })}
+        </Text>
+        <Availability item={magazine} />
+      </Stack>
+    </Card>
   )
 }
 
@@ -178,23 +283,7 @@ function BookCard({ book, libraryId }: { book: BookSummary; libraryId: number })
             {book.authors.replaceAll(';', ',')}
           </Text>
         )}
-        {book.age_restricted ? (
-          <Group gap={4} wrap="nowrap" c="red">
-            <LockIcon size={14} />
-            <Text size="xs" fw={700}>
-              {t('catalog.ageRestricted')}
-            </Text>
-          </Group>
-        ) : (
-          <Text size="xs" fw={700} c={book.copies_available > 0 ? 'green' : 'dimmed'}>
-            {book.copies_available > 0
-              ? t('catalog.available', {
-                  available: book.copies_available,
-                  total: book.copies_total,
-                })
-              : t('catalog.unavailable')}
-          </Text>
-        )}
+        <Availability item={book} />
       </Stack>
     </Card>
   )

@@ -4,18 +4,13 @@ import {
   Badge,
   Button,
   Card,
-  FileButton,
   Grid,
   Group,
   Loader,
   Modal,
-  NumberInput,
-  Select,
   Stack,
-  Switch,
   Table,
   Text,
-  TextInput,
   Title,
 } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
@@ -25,19 +20,15 @@ import { Link, useParams } from 'react-router'
 
 import { ApiError } from '../api/client'
 import {
-  ACQUISITIONS,
-  COPY_CONDITIONS,
   catalogApi,
-  formatRegistration,
-  type Acquisition,
   type Book,
-  type Copy,
-  type CopyCondition,
 } from '../api/catalog'
 import { useAuth } from '../auth/useAuth'
 import { AgeRatingBadge } from '../components/AgeRatingBadge'
 import { BookCover } from '../components/BookCover'
-import { ArrowLeftIcon, LockIcon, PlusIcon, UploadIcon } from '../components/icons'
+import { CopiesSection } from '../components/CopiesSection'
+import { CoverActions } from '../components/CoverActions'
+import { ArrowLeftIcon, LockIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
 
 export function BookDetailPage() {
@@ -79,7 +70,14 @@ export function BookDetailPage() {
         <Grid.Col span={{ base: 12, xs: 4, md: 3 }}>
           <Stack>
             <BookCover src={book.cover_url} title={book.title} />
-            {isStaff && <CoverActions book={book} libraryId={libraryId} onChange={reload} />}
+            {isStaff && (
+              <CoverActions
+                hasCover={Boolean(book.cover_url)}
+                upload={(file) => catalogApi.uploadCover(libraryId, book.id, file)}
+                remove={() => catalogApi.removeCover(libraryId, book.id)}
+                onChange={reload}
+              />
+            )}
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, xs: 8, md: 9 }}>
@@ -147,7 +145,17 @@ export function BookDetailPage() {
         </Grid.Col>
       </Grid>
 
-      {isStaff && <CopiesSection book={book} libraryId={libraryId} onChange={reload} />}
+      {isStaff && (
+        <Card>
+          <CopiesSection
+            cacheKey={`book-${book.id}`}
+            load={() => catalogApi.copies(libraryId, book.id)}
+            add={(data) => catalogApi.addCopies(libraryId, book.id, data)}
+            libraryId={libraryId}
+            onChange={reload}
+          />
+        </Card>
+      )}
     </Stack>
   )
 }
@@ -160,51 +168,6 @@ interface SectionProps {
 
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback
-}
-
-function CoverActions({ book, libraryId, onChange }: SectionProps) {
-  const { t } = useTranslation()
-  const [busy, setBusy] = useState(false)
-
-  async function upload(file: File | null) {
-    if (!file) return
-    setBusy(true)
-    try {
-      await catalogApi.uploadCover(libraryId, book.id, file)
-      onChange()
-    } catch (err) {
-      notifications.show({ color: 'red', message: errorMessage(err, t('errors.unexpected')) })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function remove() {
-    setBusy(true)
-    try {
-      await catalogApi.removeCover(libraryId, book.id)
-      onChange()
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Stack gap="xs">
-      <FileButton onChange={(file) => void upload(file)} accept="image/png,image/jpeg,image/webp">
-        {(props) => (
-          <Button {...props} variant="light" size="xs" loading={busy} leftSection={<UploadIcon size={14} />}>
-            {t(book.cover_url ? 'catalog.changeCover' : 'catalog.uploadCover')}
-          </Button>
-        )}
-      </FileButton>
-      {book.cover_url && (
-        <Button variant="subtle" color="red" size="xs" onClick={() => void remove()} disabled={busy}>
-          {t('catalog.removeCover')}
-        </Button>
-      )}
-    </Stack>
-  )
 }
 
 function StaffBookActions({ book, libraryId, onChange }: SectionProps) {
@@ -257,156 +220,5 @@ function StaffBookActions({ book, libraryId, onChange }: SectionProps) {
         </Stack>
       </Modal>
     </Group>
-  )
-}
-
-function CopiesSection({ book, libraryId, onChange }: SectionProps) {
-  const { t } = useTranslation()
-  const { data: copies, reload } = useApiData(
-    () => catalogApi.copies(libraryId, book.id),
-    `${libraryId}/${book.id}`,
-  )
-  const [count, setCount] = useState<number | string>(1)
-  const [acquisition, setAcquisition] = useState<Acquisition>('purchase')
-  const [acquiredOn, setAcquiredOn] = useState('')
-  const [adding, setAdding] = useState(false)
-
-  function refresh() {
-    reload()
-    onChange()
-  }
-
-  async function add() {
-    setAdding(true)
-    try {
-      const created = await catalogApi.addCopies(libraryId, book.id, {
-        count: Number(count) || 1,
-        acquisition,
-        acquired_on: acquiredOn || null,
-      })
-      notifications.show({
-        color: 'green',
-        message: t('catalog.copiesAdded', {
-          count: created.length,
-          numbers: created.map((c) => formatRegistration(c.registration_number)).join(', '),
-        }),
-      })
-      setCount(1)
-      refresh()
-    } catch (err) {
-      notifications.show({ color: 'red', message: errorMessage(err, t('errors.unexpected')) })
-    } finally {
-      setAdding(false)
-    }
-  }
-
-  async function update(copy: Copy, data: Partial<Pick<Copy, 'condition' | 'is_active'>>) {
-    try {
-      await catalogApi.updateCopy(libraryId, copy.id, data)
-      refresh()
-    } catch (err) {
-      notifications.show({ color: 'red', message: errorMessage(err, t('errors.unexpected')) })
-    }
-  }
-
-  return (
-    <Card>
-      <Stack>
-        <Title order={3}>{t('catalog.copies')}</Title>
-        {copies === null ? (
-          <Loader size="sm" />
-        ) : copies.length === 0 ? (
-          <Text c="dimmed">{t('catalog.noCopies')}</Text>
-        ) : (
-          <Table.ScrollContainer minWidth={560}>
-            <Table verticalSpacing="xs">
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t('catalog.fields.registration')}</Table.Th>
-                  <Table.Th>{t('catalog.fields.condition')}</Table.Th>
-                  <Table.Th>{t('catalog.fields.acquisition')}</Table.Th>
-                  <Table.Th>{t('catalog.fields.active')}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {copies.map((copy) => (
-                  <Table.Tr key={copy.id} style={{ opacity: copy.is_active ? 1 : 0.55 }}>
-                    <Table.Td ff="monospace" fw={700}>
-                      {formatRegistration(copy.registration_number)}
-                    </Table.Td>
-                    <Table.Td>
-                      <Select
-                        size="xs"
-                        w={160}
-                        aria-label={t('catalog.conditionOf', {
-                          number: formatRegistration(copy.registration_number),
-                        })}
-                        data={COPY_CONDITIONS.map((c) => ({
-                          value: c,
-                          label: t(`catalog.condition.${c}`),
-                        }))}
-                        value={copy.condition}
-                        allowDeselect={false}
-                        onChange={(value) =>
-                          value && void update(copy, { condition: value as CopyCondition })
-                        }
-                      />
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm">
-                        {t(`catalog.acquisition.${copy.acquisition}`)}
-                        {copy.acquired_on &&
-                          ` · ${new Date(`${copy.acquired_on}T12:00`).toLocaleDateString()}`}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Switch
-                        aria-label={t('catalog.activeOf', {
-                          number: formatRegistration(copy.registration_number),
-                        })}
-                        checked={copy.is_active}
-                        onChange={(e) => void update(copy, { is_active: e.currentTarget.checked })}
-                      />
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-        )}
-
-        <Group align="flex-end" wrap="wrap">
-          <NumberInput
-            label={t('catalog.fields.copyCount')}
-            min={1}
-            max={50}
-            w={110}
-            value={count}
-            onChange={setCount}
-          />
-          <Select
-            label={t('catalog.fields.acquisition')}
-            w={160}
-            data={ACQUISITIONS.map((a) => ({ value: a, label: t(`catalog.acquisition.${a}`) }))}
-            value={acquisition}
-            allowDeselect={false}
-            onChange={(value) => value && setAcquisition(value as Acquisition)}
-          />
-          <TextInput
-            type="date"
-            label={t('catalog.fields.acquiredOn')}
-            w={170}
-            value={acquiredOn}
-            onChange={(e) => setAcquiredOn(e.currentTarget.value)}
-          />
-          <Button leftSection={<PlusIcon />} loading={adding} onClick={() => void add()}>
-            {t('catalog.addCopies')}
-          </Button>
-        </Group>
-        <Text size="xs" c="dimmed">
-          {t('catalog.registrationHint')}
-        </Text>
-      </Stack>
-    </Card>
   )
 }

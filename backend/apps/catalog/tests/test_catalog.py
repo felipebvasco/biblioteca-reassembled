@@ -280,7 +280,7 @@ def test_managers_add_genres_workers_cannot(library, worker) -> None:
         client.post(url, {"name_pt": "Policial", "name_en": "x"}, format="json").status_code == 400
     )
     names = [g["name"] for g in client.get(url).json()]
-    assert "Cordel" in names and "Policial" in names and len(names) == 19
+    assert "Cordel" in names and "Policial" in names and len(names) == 30
     other = make_library(name="Outra", cnpj="11444777000161")
     assert "Cordel" not in [
         g["name"] for g in client.get(reverse("genres", args=[other.pk])).json()

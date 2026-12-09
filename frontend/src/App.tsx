@@ -12,6 +12,8 @@ import { LibrariesPage } from './pages/LibrariesPage'
 import { LibraryInfoPage } from './pages/LibraryInfoPage'
 import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { LoginPage } from './pages/LoginPage'
+import { MagazineDetailPage } from './pages/MagazineDetailPage'
+import { MagazineFormPage } from './pages/MagazineFormPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlatformLegalPage } from './pages/PlatformLegalPage'
 import { PlatformLibrariesPage } from './pages/PlatformLibrariesPage'
@@ -31,10 +33,19 @@ export default function App() {
           <Route path="libraries/:libraryId" element={<LibraryInfoPage />} />
           <Route path="libraries/:libraryId/catalog" element={<CatalogPage />} />
           <Route path="libraries/:libraryId/catalog/:bookId" element={<BookDetailPage />} />
+          <Route
+            path="libraries/:libraryId/magazines/:magazineId"
+            element={<MagazineDetailPage />}
+          />
           <Route element={<RequireLibraryRole roles={['owner', 'manager', 'worker']} />}>
             <Route path="library/:libraryId/approvals" element={<ApprovalsPage />} />
             <Route path="library/:libraryId/catalog/new" element={<BookFormPage />} />
             <Route path="library/:libraryId/catalog/:bookId/edit" element={<BookFormPage />} />
+            <Route path="library/:libraryId/magazines/new" element={<MagazineFormPage />} />
+            <Route
+              path="library/:libraryId/magazines/:magazineId/edit"
+              element={<MagazineFormPage />}
+            />
           </Route>
           <Route element={<RequireLibraryRole roles={['owner']} />}>
             <Route path="library/:libraryId/staff" element={<StaffPage />} />

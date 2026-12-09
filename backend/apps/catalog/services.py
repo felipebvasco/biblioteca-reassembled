@@ -9,7 +9,7 @@ from django.db.models import Max
 from apps.libraries.models import Library
 
 from . import covers
-from .models import Book, Copy
+from .models import Book, Copy, Issue, Magazine
 
 COVER_TOKEN_SECONDS = 3600
 
@@ -26,18 +26,23 @@ def stashed_cover(token: str) -> bytes | None:
 
 
 @transaction.atomic
-def add_copies(book: Book, count: int, **copy_data) -> list[Copy]:
-    """Create copies numbered after the library's last registration number.
+def add_copies(item: Book | Issue, count: int, **copy_data) -> list[Copy]:
+    """Create copies of a book or issue, numbered after the library's last registration
+    number. Books and magazines share one sequence: the tombo registers everything.
 
     The library row is locked, so two people registering at once never get the same
     number, and numbers have no gaps (copies are never deleted, only deactivated).
     """
-    Library.objects.select_for_update().get(pk=book.library_id)
-    last = Copy.objects.filter(library_id=book.library_id).aggregate(n=Max("registration_number"))
+    if isinstance(item, Issue):
+        library_id, owner = item.magazine.library_id, {"issue": item}
+    else:
+        library_id, owner = item.library_id, {"book": item}
+    Library.objects.select_for_update().get(pk=library_id)
+    last = Copy.objects.filter(library_id=library_id).aggregate(n=Max("registration_number"))
     start = (last["n"] or 0) + 1
     return [
         Copy.objects.create(
-            library_id=book.library_id, book=book, registration_number=start + i, **copy_data
+            library_id=library_id, registration_number=start + i, **owner, **copy_data
         )
         for i in range(count)
     ]
@@ -62,3 +67,20 @@ def create_book(
     if copies:
         add_copies(book, copies, **(copy_data or {}))
     return book
+
+
+@transaction.atomic
+def create_magazine(library: Library, *, created_by, genres=(), **fields) -> Magazine:
+    magazine = Magazine.objects.create(library=library, created_by=created_by, **fields)
+    magazine.genres.set(genres)
+    return magazine
+
+
+@transaction.atomic
+def create_issue(
+    magazine: Magazine, *, copies: int = 0, copy_data: dict | None = None, **fields
+) -> Issue:
+    issue = Issue.objects.create(magazine=magazine, **fields)
+    if copies:
+        add_copies(issue, copies, **(copy_data or {}))
+    return issue

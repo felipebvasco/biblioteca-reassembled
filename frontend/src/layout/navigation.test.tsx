@@ -85,6 +85,8 @@ describe('activeItemFor', () => {
     expect(activeItemFor(items, '/libraries/2/catalog/7')).toBe('/libraries/2/catalog')
     expect(activeItemFor(items, '/libraries/2')).toBe('/libraries/2')
     expect(activeItemFor(items, '/library/2/catalog/new')).toBe('/libraries/2/catalog')
+    expect(activeItemFor(items, '/libraries/2/magazines/3')).toBe('/libraries/2/catalog')
+    expect(activeItemFor(items, '/library/2/magazines/3/edit')).toBe('/libraries/2/catalog')
     expect(activeItemFor(items, '/')).toBe('/')
   })
 })
