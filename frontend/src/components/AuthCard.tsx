@@ -1,5 +1,7 @@
-import { Container, Paper, Stack, Text, Title } from '@mantine/core'
+import { Center, Container, Paper, Stack, Text, Title } from '@mantine/core'
 import type { ReactNode } from 'react'
+
+import { BookMark } from './Logo'
 
 interface AuthCardProps {
   title: string
@@ -12,7 +14,10 @@ interface AuthCardProps {
 export function AuthCard({ title, subtitle, size = 'xs', children }: AuthCardProps) {
   return (
     <Container size={size} py="xl" px={0}>
-      <Paper withBorder shadow="sm" p="xl" radius="md">
+      <Center mb="md">
+        <BookMark size={64} />
+      </Center>
+      <Paper shadow="md" p="xl" radius="xl">
         <Stack>
           <div>
             <Title order={2}>{title}</Title>

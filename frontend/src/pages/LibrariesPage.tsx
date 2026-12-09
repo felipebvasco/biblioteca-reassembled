@@ -78,7 +78,7 @@ export function LibrariesPage() {
                 <div>
                   <Group justify="space-between" wrap="nowrap">
                     <Text fw={600}>{library.name}</Text>
-                    {library.is_member && <Badge color="teal">{t('libraries.memberBadge')}</Badge>}
+                    {library.is_member && <Badge color="lilac">{t('libraries.memberBadge')}</Badge>}
                     {!library.is_member && library.request_status === 'pending' && (
                       <Badge color="yellow">{t('libraries.pendingBadge')}</Badge>
                     )}

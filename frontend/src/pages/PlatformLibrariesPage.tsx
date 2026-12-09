@@ -282,7 +282,7 @@ export function PlatformLibrariesPage() {
                       <Button
                         size="xs"
                         variant="subtle"
-                        color={library.is_active ? 'red' : 'teal'}
+                        color={library.is_active ? 'red' : 'green'}
                         onClick={() => void toggleActive(library)}
                       >
                         {library.is_active ? t('platform.suspend') : t('platform.reactivate')}

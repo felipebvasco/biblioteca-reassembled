@@ -6,11 +6,11 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 
 import { AuthProvider } from '../auth/AuthContext'
-import { theme } from '../theme'
+import { cssVariablesResolver, theme } from '../theme'
 
 export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
   return render(
-    <MantineProvider theme={theme}>
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
       <Notifications />
       <MemoryRouter initialEntries={[route]}>
         <AuthProvider>{ui}</AuthProvider>
