@@ -6,8 +6,10 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LibrariesPage } from './pages/LibrariesPage'
 import { LibraryInfoPage } from './pages/LibraryInfoPage'
+import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PlatformLegalPage } from './pages/PlatformLegalPage'
 import { PlatformLibrariesPage } from './pages/PlatformLibrariesPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResendVerificationPage } from './pages/ResendVerificationPage'
@@ -28,6 +30,7 @@ export default function App() {
           </Route>
           <Route element={<RequirePlatformAdmin />}>
             <Route path="platform/libraries" element={<PlatformLibrariesPage />} />
+            <Route path="platform/legal" element={<PlatformLegalPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
@@ -43,6 +46,9 @@ export default function App() {
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="resend-verification" element={<ResendVerificationPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
+        {/* Readable by anyone, including from the consent screen. */}
+        <Route path="terms" element={<LegalDocumentPage kind="terms" />} />
+        <Route path="privacy" element={<LegalDocumentPage kind="privacy" />} />
       </Route>
     </Routes>
   )

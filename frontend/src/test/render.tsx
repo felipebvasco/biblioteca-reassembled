@@ -78,4 +78,5 @@ export const MARIA = {
   staff_roles: [],
   memberships: [],
   profile_complete: true,
+  pending_documents: [],
 }

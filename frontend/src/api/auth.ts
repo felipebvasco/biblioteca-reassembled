@@ -1,4 +1,5 @@
 import { api } from './client'
+import type { PendingDocument } from './legal'
 
 export type StaffRole = 'owner' | 'manager' | 'worker'
 
@@ -32,6 +33,7 @@ export interface User {
   staff_roles: StaffRoleEntry[]
   memberships: MembershipEntry[]
   profile_complete: boolean
+  pending_documents: PendingDocument[]
 }
 
 export interface RegisterData {
@@ -48,6 +50,7 @@ export interface RegisterData {
   city: string
   state: string
   password: string
+  accepted_document_ids: number[]
 }
 
 export interface Address {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { authApi, type User } from '../api/auth'
-import { ApiError } from '../api/client'
+import { ApiError, CONSENT_REQUIRED_EVENT } from '../api/client'
 
 import { AuthContext } from './useAuth'
 
@@ -36,6 +36,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     setUser(await authApi.me())
   }, [])
+
+  // A new terms version published while logged in: reload the user to show the consent screen.
+  useEffect(() => {
+    const onConsentRequired = () => void refresh().catch(() => setUser(null))
+    window.addEventListener(CONSENT_REQUIRED_EVENT, onConsentRequired)
+    return () => window.removeEventListener(CONSENT_REQUIRED_EVENT, onConsentRequired)
+  }, [refresh])
 
   const value = useMemo(
     () => ({ user, loading, login, logout, refresh }),

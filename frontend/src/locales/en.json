@@ -139,7 +139,8 @@
     "libraries": "Libraries",
     "myLibrary": "My library",
     "staff": "Staff",
-    "platformLibraries": "Manage libraries"
+    "platformLibraries": "Manage libraries",
+    "platformLegal": "Terms and privacy"
   },
   "libraries": {
     "title": "Libraries",
@@ -187,5 +188,47 @@
     "suspend": "Suspend",
     "reactivate": "Reactivate",
     "saved": "Library saved."
+  },
+  "legal": {
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "versionOf": "Version {{version}}, published on {{date}}",
+    "acceptLabel": "I have read and agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>",
+    "mustAccept": "You must agree to create an account",
+    "gate": {
+      "firstTitle": "Terms of Use and Privacy Policy",
+      "firstText": "To continue, please read and agree to the documents below.",
+      "updatedTitle": "We updated our terms",
+      "updatedText": "See what changed. To keep using the system, you need to agree to the new version.",
+      "docTitle": "{{title}} — version {{version}}",
+      "whatChanged": "What changed:",
+      "readFull": "Read the full text before agreeing.",
+      "openFull": "Open the full {{title}}",
+      "accept": "I agree",
+      "decline": "I don't agree, log me out"
+    }
+  },
+  "platformLegal": {
+    "title": "Terms of Use and Privacy Policy",
+    "hint": "Published versions cannot be changed. When you publish a new version, everyone will have to agree to it at their next login.",
+    "publish": "Publish new version",
+    "publishTitle": "{{title}} — new version {{version}}",
+    "warning": "Once published, this version cannot be changed, and everyone will see the summary of changes at their next login.",
+    "version": "Version",
+    "publishedAt": "Published at",
+    "publishedBy": "Published by",
+    "changes": "Summary of changes",
+    "current": "Current",
+    "firstVersion": "First version",
+    "titlePt": "Title (Portuguese)",
+    "titleEn": "Title (English)",
+    "contentPt": "Text (Portuguese)",
+    "contentEn": "Text (English)",
+    "changesPt": "Summary of changes (Portuguese)",
+    "changesEn": "Summary of changes (English)",
+    "changesHint": "This is what people will see when agreeing to the new version.",
+    "markdownHint": "Supports Markdown formatting (## headings, lists, tables).",
+    "confirmPublish": "Publish",
+    "published": "Version {{version}} published"
   }
 }

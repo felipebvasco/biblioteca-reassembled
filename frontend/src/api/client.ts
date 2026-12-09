@@ -36,6 +36,9 @@ async function ensureCsrfToken(): Promise<string> {
   return token ?? ''
 }
 
+/** Fired when the API refuses a request until the current terms are accepted. */
+export const CONSENT_REQUIRED_EVENT = 'consent-required'
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export async function api<T>(path: string, method: Method = 'GET', body?: unknown): Promise<T> {
@@ -60,6 +63,10 @@ export async function api<T>(path: string, method: Method = 'GET', body?: unknow
 
   if (response.status === 204) return undefined as T
   const data: unknown = await response.json().catch(() => undefined)
-  if (!response.ok) throw new ApiError(response.status, data)
+  if (!response.ok) {
+    const error = new ApiError(response.status, data)
+    if (error.code === 'consent_required') window.dispatchEvent(new Event(CONSENT_REQUIRED_EVENT))
+    throw error
+  }
   return data as T
 }

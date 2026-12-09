@@ -13,7 +13,11 @@ export function navItemsFor(context: AppContext): NavItem[] {
   const home: NavItem = { to: '/', labelKey: 'nav.home' }
   switch (context.kind) {
     case 'platform':
-      return [home, { to: '/platform/libraries', labelKey: 'nav.platformLibraries' }]
+      return [
+        home,
+        { to: '/platform/libraries', labelKey: 'nav.platformLibraries' },
+        { to: '/platform/legal', labelKey: 'nav.platformLegal' },
+      ]
     case 'staff': {
       const items = [home]
       if (context.role === 'owner') {
