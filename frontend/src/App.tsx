@@ -1,23 +1,39 @@
 import { Route, Routes } from 'react-router'
 
-import { GuestOnly, RequireAuth } from './auth/guards'
-import { AppLayout } from './layout/AppLayout'
+import { GuestOnly, RequireAuth, RequireLibraryRole, RequirePlatformAdmin } from './auth/guards'
+import { AppLayout, PublicLayout } from './layout/AppLayout'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
+import { LibrariesPage } from './pages/LibrariesPage'
+import { LibraryInfoPage } from './pages/LibraryInfoPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PlatformLibrariesPage } from './pages/PlatformLibrariesPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResendVerificationPage } from './pages/ResendVerificationPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
+import { StaffPage } from './pages/StaffPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 
 export default function App() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
-        <Route element={<RequireAuth />}>
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="libraries" element={<LibrariesPage />} />
+          <Route path="libraries/:libraryId" element={<LibraryInfoPage />} />
+          <Route element={<RequireLibraryRole roles={['owner']} />}>
+            <Route path="library/:libraryId/staff" element={<StaffPage />} />
+          </Route>
+          <Route element={<RequirePlatformAdmin />}>
+            <Route path="platform/libraries" element={<PlatformLibrariesPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
+      </Route>
+
+      <Route element={<PublicLayout />}>
         <Route element={<GuestOnly />}>
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
@@ -27,7 +43,6 @@ export default function App() {
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="resend-verification" element={<ResendVerificationPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
-        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )

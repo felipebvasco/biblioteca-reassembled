@@ -49,7 +49,7 @@ describe('App routing and layout', () => {
   })
 
   it('shows a not-found page for unknown addresses', async () => {
-    mockApi({ 'GET /api/auth/me/': NOT_LOGGED_IN })
+    mockApi({ 'GET /api/auth/me/': { body: MARIA } })
     renderWithProviders(<App />, { route: '/nao-existe' })
 
     expect(await screen.findByText('Página não encontrada')).toBeInTheDocument()

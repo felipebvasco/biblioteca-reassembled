@@ -42,3 +42,39 @@ def send_password_reset_email(user: User) -> None:
         "accounts/emails/password_reset.txt",
         link,
     )
+
+
+def send_staff_invitation_email(user: User, library_name: str, role: str) -> None:
+    """New account created by a library owner or the platform admin: choose a password."""
+    link = _frontend_link("/reset-password", user, default_token_generator.make_token(user))
+    link += "&invite=1"
+    body = render_to_string(
+        "accounts/emails/staff_invitation.txt",
+        {"user": user, "link": link, "library": library_name, "role": role},
+    )
+    send_mail(
+        _("You have been invited to %(library)s - Biblioteca Reassembled")
+        % {"library": library_name},
+        body,
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+    )
+
+
+def send_staff_added_email(user: User, library_name: str, role: str) -> None:
+    """Existing account received a staff role."""
+    body = render_to_string(
+        "accounts/emails/staff_added.txt",
+        {
+            "user": user,
+            "link": settings.FRONTEND_URL.rstrip("/") + "/login",
+            "library": library_name,
+            "role": role,
+        },
+    )
+    send_mail(
+        _("New role at %(library)s - Biblioteca Reassembled") % {"library": library_name},
+        body,
+        settings.DEFAULT_FROM_EMAIL,
+        [user.email],
+    )

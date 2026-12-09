@@ -28,7 +28,10 @@
     "complement": "Complemento",
     "neighborhood": "Bairro",
     "city": "Cidade",
-    "state": "UF"
+    "state": "UF",
+    "libraryName": "Nome da biblioteca",
+    "cnpj": "CNPJ",
+    "contactEmail": "E-mail de contato"
   },
   "validation": {
     "required": "Campo obrigatório",
@@ -40,7 +43,8 @@
     "cep": "Informe um CEP válido",
     "passwordLength_one": "A senha deve ter pelo menos {{count}} caractere",
     "passwordLength_other": "A senha deve ter pelo menos {{count}} caracteres",
-    "passwordMatch": "As senhas não coincidem"
+    "passwordMatch": "As senhas não coincidem",
+    "cnpj": "Informe um CNPJ com 14 caracteres"
   },
   "errors": {
     "unexpected": "Algo deu errado. Tente novamente em instantes."
@@ -67,8 +71,6 @@
       "passwordHint_other": "Mínimo de {{count}} caracteres",
       "submit": "Criar conta",
       "haveAccount": "Já tem conta? Entrar",
-      "cepNotFound": "CEP não encontrado. Preencha o endereço manualmente.",
-      "cepUnavailable": "Não foi possível consultar o CEP. Preencha o endereço manualmente.",
       "doneTitle": "Quase lá!",
       "doneHint": "Abra o link que enviamos para o seu e-mail para ativar a conta."
     },
@@ -91,15 +93,99 @@
       "title": "Nova senha",
       "subtitle": "Escolha uma nova senha para sua conta",
       "submit": "Salvar nova senha"
+    },
+    "invite": {
+      "title": "Crie sua senha",
+      "subtitle": "Bem-vindo(a)! Escolha a senha que você usará com seu CPF."
     }
   },
   "home": {
     "greeting": "Olá, {{name}}!",
-    "comingSoon": "Em breve: bibliotecas, acervo e empréstimos aparecerão aqui."
+    "comingSoon": "Em breve: bibliotecas, acervo e empréstimos aparecerão aqui.",
+    "actingAs": "Você está acessando como: {{context}}",
+    "visitorTitle": "Escolha uma biblioteca",
+    "visitorText": "Para pegar livros emprestados, entre em uma biblioteca.",
+    "browseLibraries": "Ver bibliotecas"
   },
   "notFound": {
     "title": "Página não encontrada",
     "text": "O endereço que você acessou não existe.",
     "home": "Ir para o início"
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "edit": "Editar",
+    "actions": "Ações"
+  },
+  "address": {
+    "cepNotFound": "CEP não encontrado. Preencha o endereço manualmente.",
+    "cepUnavailable": "Não foi possível consultar o CEP. Preencha o endereço manualmente."
+  },
+  "roles": {
+    "owner": "Proprietário",
+    "manager": "Gerente",
+    "worker": "Funcionário",
+    "member": "Membro"
+  },
+  "contexts": {
+    "label": "Acessar como",
+    "platform": "Administração da plataforma",
+    "visitor": "Visitante"
+  },
+  "nav": {
+    "menu": "Menu",
+    "home": "Início",
+    "libraries": "Bibliotecas",
+    "myLibrary": "Minha biblioteca",
+    "staff": "Equipe",
+    "platformLibraries": "Gerenciar bibliotecas"
+  },
+  "libraries": {
+    "title": "Bibliotecas",
+    "subtitle": "Entre em uma biblioteca para usar o acervo dela.",
+    "searchPlaceholder": "Buscar por nome ou cidade",
+    "empty": "Nenhuma biblioteca encontrada.",
+    "join": "Entrar",
+    "leave": "Sair da biblioteca",
+    "memberBadge": "Membro",
+    "joined": "Você agora é membro de {{name}}.",
+    "left": "Você saiu de {{name}}.",
+    "leaveTitle": "Sair da biblioteca",
+    "leaveConfirm": "Tem certeza de que deseja sair de {{name}}? Você pode entrar de novo depois.",
+    "profileIncomplete": "Complete seus dados pessoais (data de nascimento, telefone e endereço) para entrar em uma biblioteca.",
+    "notAvailable": "Biblioteca não encontrada ou indisponível."
+  },
+  "staff": {
+    "title": "Equipe",
+    "add": "Adicionar pessoa",
+    "addTitle": "Adicionar à equipe",
+    "role": "Função",
+    "roleOf": "Função de {{name}}",
+    "status": "Situação",
+    "active": "Ativo",
+    "inactive": "Inativo",
+    "pending": "Convite pendente",
+    "actionsFor": "Ações para {{name}}",
+    "inviteHint": "Se a pessoa ainda não tem conta, informe também nome e e-mail: ela receberá um convite para criar a senha.",
+    "added": "Pessoa adicionada à equipe.",
+    "updated": "Equipe atualizada.",
+    "resendInvite": "Reenviar convite",
+    "sendReset": "Enviar link de redefinição de senha",
+    "linkSent": "Link enviado para {{email}}.",
+    "deactivate": "Desativar",
+    "reactivate": "Reativar"
+  },
+  "platform": {
+    "title": "Gerenciar bibliotecas",
+    "newLibrary": "Nova biblioteca",
+    "editLibrary": "Editar biblioteca",
+    "firstOwner": "Proprietário",
+    "owners": "Proprietários",
+    "active": "Ativa",
+    "suspended": "Suspensa",
+    "suspend": "Suspender",
+    "reactivate": "Reativar",
+    "saved": "Biblioteca salva."
   }
 }

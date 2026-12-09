@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   formatCep,
+  formatCnpj,
   formatCpf,
   formatDate,
   formatPhone,
@@ -20,6 +21,11 @@ describe('Brazilian formats', () => {
     expect(formatCpf('5299822')).toBe('529.982.2')
     expect(formatCpf('52998224725')).toBe('529.982.247-25')
     expect(formatCpf('5299822472599')).toBe('529.982.247-25')
+  })
+
+  it('formats numeric and alphanumeric CNPJ', () => {
+    expect(formatCnpj('11222333000181')).toBe('11.222.333/0001-81')
+    expect(formatCnpj('12abc34501de35')).toBe('12.ABC.345/01DE-35')
   })
 
   it('formats CEP', () => {

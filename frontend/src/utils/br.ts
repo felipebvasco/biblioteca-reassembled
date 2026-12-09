@@ -25,6 +25,28 @@ export function formatCpf(value: string): string {
   return applyPattern(onlyDigits(value).slice(0, 11), '###.###.###-##')
 }
 
+/** CNPJ, numeric or alphanumeric (since July 2026): 12.ABC.345/01DE-35 */
+export function normalizeCnpj(value: string): string {
+  return value.replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 14)
+}
+
+export function formatCnpj(value: string): string {
+  const chars = normalizeCnpj(value)
+  const pattern = '##.###.###/####-##'
+  let result = ''
+  let i = 0
+  for (const char of pattern) {
+    if (i >= chars.length) break
+    if (char === '#') {
+      result += chars[i]
+      i += 1
+    } else {
+      result += char
+    }
+  }
+  return result
+}
+
 /** 01310100 -> 01310-100 */
 export function formatCep(value: string): string {
   return applyPattern(onlyDigits(value).slice(0, 8), '#####-###')

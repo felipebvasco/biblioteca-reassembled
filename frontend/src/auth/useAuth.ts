@@ -7,6 +7,8 @@ export interface AuthState {
   loading: boolean
   login: (cpf: string, password: string, rememberMe: boolean) => Promise<User>
   logout: () => Promise<void>
+  /** Reload the user (roles and memberships) after something changed them. */
+  refresh: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthState | null>(null)

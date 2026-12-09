@@ -28,7 +28,10 @@
     "complement": "Complement",
     "neighborhood": "Neighborhood",
     "city": "City",
-    "state": "State"
+    "state": "State",
+    "libraryName": "Library name",
+    "cnpj": "CNPJ",
+    "contactEmail": "Contact email"
   },
   "validation": {
     "required": "Required field",
@@ -40,7 +43,8 @@
     "cep": "Enter a valid CEP",
     "passwordLength_one": "Password must be at least {{count}} character",
     "passwordLength_other": "Password must be at least {{count}} characters",
-    "passwordMatch": "Passwords do not match"
+    "passwordMatch": "Passwords do not match",
+    "cnpj": "Enter a 14-character CNPJ"
   },
   "errors": {
     "unexpected": "Something went wrong. Please try again shortly."
@@ -67,8 +71,6 @@
       "passwordHint_other": "At least {{count}} characters",
       "submit": "Create account",
       "haveAccount": "Already have an account? Log in",
-      "cepNotFound": "CEP not found. Fill in the address manually.",
-      "cepUnavailable": "Could not look up the CEP. Fill in the address manually.",
       "doneTitle": "Almost there!",
       "doneHint": "Open the link we sent to your email to activate your account."
     },
@@ -91,15 +93,99 @@
       "title": "New password",
       "subtitle": "Choose a new password for your account",
       "submit": "Save new password"
+    },
+    "invite": {
+      "title": "Create your password",
+      "subtitle": "Welcome! Choose the password you will use with your CPF."
     }
   },
   "home": {
     "greeting": "Hello, {{name}}!",
-    "comingSoon": "Coming soon: libraries, catalog and loans will appear here."
+    "comingSoon": "Coming soon: libraries, catalog and loans will appear here.",
+    "actingAs": "You are acting as: {{context}}",
+    "visitorTitle": "Choose a library",
+    "visitorText": "To borrow books, join a library.",
+    "browseLibraries": "Browse libraries"
   },
   "notFound": {
     "title": "Page not found",
     "text": "The address you opened does not exist.",
     "home": "Go to the home page"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "actions": "Actions"
+  },
+  "address": {
+    "cepNotFound": "CEP not found. Fill in the address manually.",
+    "cepUnavailable": "Could not look up the CEP. Fill in the address manually."
+  },
+  "roles": {
+    "owner": "Owner",
+    "manager": "Manager",
+    "worker": "Worker",
+    "member": "Member"
+  },
+  "contexts": {
+    "label": "Acting as",
+    "platform": "Platform administration",
+    "visitor": "Visitor"
+  },
+  "nav": {
+    "menu": "Menu",
+    "home": "Home",
+    "libraries": "Libraries",
+    "myLibrary": "My library",
+    "staff": "Staff",
+    "platformLibraries": "Manage libraries"
+  },
+  "libraries": {
+    "title": "Libraries",
+    "subtitle": "Join a library to use its collection.",
+    "searchPlaceholder": "Search by name or city",
+    "empty": "No libraries found.",
+    "join": "Join",
+    "leave": "Leave library",
+    "memberBadge": "Member",
+    "joined": "You are now a member of {{name}}.",
+    "left": "You left {{name}}.",
+    "leaveTitle": "Leave library",
+    "leaveConfirm": "Are you sure you want to leave {{name}}? You can join again later.",
+    "profileIncomplete": "Complete your personal data (birth date, phone and address) to join a library.",
+    "notAvailable": "Library not found or unavailable."
+  },
+  "staff": {
+    "title": "Staff",
+    "add": "Add person",
+    "addTitle": "Add to staff",
+    "role": "Role",
+    "roleOf": "Role of {{name}}",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "pending": "Invitation pending",
+    "actionsFor": "Actions for {{name}}",
+    "inviteHint": "If the person has no account yet, also enter their name and email: they will get an invitation to create a password.",
+    "added": "Person added to the staff.",
+    "updated": "Staff updated.",
+    "resendInvite": "Resend invitation",
+    "sendReset": "Send password reset link",
+    "linkSent": "Link sent to {{email}}.",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate"
+  },
+  "platform": {
+    "title": "Manage libraries",
+    "newLibrary": "New library",
+    "editLibrary": "Edit library",
+    "firstOwner": "Owner",
+    "owners": "Owners",
+    "active": "Active",
+    "suspended": "Suspended",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "saved": "Library saved."
   }
 }

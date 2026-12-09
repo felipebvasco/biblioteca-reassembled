@@ -13,6 +13,9 @@ const MIN_PASSWORD_LENGTH = 10
 export function ResetPasswordPage() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
+  // Staff invitations reuse this page to create the first password.
+  const isInvite = params.get('invite') === '1'
+  const title = isInvite ? t('auth.invite.title') : t('auth.reset.title')
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
 
   const form = useForm({
@@ -49,7 +52,7 @@ export function ResetPasswordPage() {
 
   if (result?.ok) {
     return (
-      <AuthCard title={t('auth.reset.title')}>
+      <AuthCard title={title}>
         <Alert color="green">{result.message}</Alert>
         <Anchor component={Link} to="/login">
           {t('auth.backToLogin')}
@@ -59,7 +62,10 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthCard title={t('auth.reset.title')} subtitle={t('auth.reset.subtitle')}>
+    <AuthCard
+      title={title}
+      subtitle={isInvite ? t('auth.invite.subtitle') : t('auth.reset.subtitle')}
+    >
       <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
         <Stack>
           {result && <Alert color="red">{result.message}</Alert>}

@@ -60,7 +60,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     full_name = models.CharField(_("full name"), max_length=150)
     email = models.EmailField(_("email"))
-    birth_date = models.DateField(_("birth date"))
+    # Required for members (checked at sign-up and when joining a library); staff-only
+    # accounts created by invitation do not need it (data minimization).
+    birth_date = models.DateField(_("birth date"), null=True, blank=True)
     phone = models.CharField(_("phone"), max_length=11, blank=True, validators=[validate_phone])
 
     # Address (required at sign-up; blank allowed for command-line platform admins).
@@ -85,7 +87,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     USERNAME_FIELD = "cpf"
     EMAIL_FIELD = "email"
-    REQUIRED_FIELDS = ["email", "full_name", "birth_date"]
+    REQUIRED_FIELDS = ["email", "full_name"]
 
     class Meta:
         verbose_name = _("user")
@@ -107,5 +109,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     def email_verified(self) -> bool:
         return self.email_verified_at is not None
 
-    def age(self, today: date | None = None) -> int:
+    def age(self, today: date | None = None) -> int | None:
+        if self.birth_date is None:
+            return None
         return age_on(self.birth_date, today or timezone.localdate())

@@ -39,7 +39,8 @@ docker compose up --build
 During development no email really leaves your machine: confirmation and password-reset emails
 appear in Mailpit, so any made-up address works.
 
-Create a platform admin (Django admin access):
+Create a platform admin (manages libraries at http://localhost:5173/platform/libraries and has
+Django admin access):
 
 ```bash
 docker compose exec backend python manage.py createsuperuser

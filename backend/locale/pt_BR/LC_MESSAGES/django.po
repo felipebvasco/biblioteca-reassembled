@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 21:24-0300\n"
+"POT-Creation-Date: 2026-12-08 21:40-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,17 @@ msgstr "Confirme seu e-mail - Biblioteca Reassembled"
 msgid "Reset your password - Biblioteca Reassembled"
 msgstr "Redefina sua senha - Biblioteca Reassembled"
 
-#: apps/accounts/lockout.py:10 apps/accounts/views.py:130
+#: apps/accounts/emails.py:56
+#, python-format
+msgid "You have been invited to %(library)s - Biblioteca Reassembled"
+msgstr "Você foi convidado(a) para %(library)s - Biblioteca Reassembled"
+
+#: apps/accounts/emails.py:76
+#, python-format
+msgid "New role at %(library)s - Biblioteca Reassembled"
+msgstr "Nova função em %(library)s - Biblioteca Reassembled"
+
+#: apps/accounts/lockout.py:10 apps/accounts/views.py:133
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Muitas tentativas sem sucesso. Tente novamente em 15 minutos."
 
@@ -58,131 +68,132 @@ msgstr "nome completo"
 msgid "email"
 msgstr "e-mail"
 
-#: apps/accounts/models.py:63
+#: apps/accounts/models.py:65
 msgid "birth date"
 msgstr "data de nascimento"
 
-#: apps/accounts/models.py:64
+#: apps/accounts/models.py:66 apps/libraries/models.py:13
 msgid "phone"
 msgstr "telefone"
 
-#: apps/accounts/models.py:67
+#: apps/accounts/models.py:69 apps/libraries/models.py:16
 msgid "CEP"
 msgstr "CEP"
 
-#: apps/accounts/models.py:68
+#: apps/accounts/models.py:70 apps/libraries/models.py:17
 msgid "street"
 msgstr "logradouro"
 
-#: apps/accounts/models.py:69
+#: apps/accounts/models.py:71 apps/libraries/models.py:18
 msgid "number"
 msgstr "número"
 
-#: apps/accounts/models.py:70
+#: apps/accounts/models.py:72 apps/libraries/models.py:19
 msgid "complement"
 msgstr "complemento"
 
-#: apps/accounts/models.py:71
+#: apps/accounts/models.py:73 apps/libraries/models.py:20
 msgid "neighborhood"
 msgstr "bairro"
 
-#: apps/accounts/models.py:72
+#: apps/accounts/models.py:74 apps/libraries/models.py:21
 msgid "city"
 msgstr "cidade"
 
-#: apps/accounts/models.py:73
+#: apps/accounts/models.py:75 apps/libraries/models.py:22
 msgid "state"
 msgstr "UF"
 
-#: apps/accounts/models.py:75
+#: apps/accounts/models.py:77
 msgid "email verified at"
 msgstr "e-mail confirmado em"
 
-#: apps/accounts/models.py:76
+#: apps/accounts/models.py:78 apps/libraries/models.py:25
+#: apps/libraries/models.py:52 apps/libraries/models.py:74
 msgid "active"
 msgstr "ativo"
 
-#: apps/accounts/models.py:78
+#: apps/accounts/models.py:80
 msgid "platform admin site access"
 msgstr "acesso ao painel administrativo da plataforma"
 
-#: apps/accounts/models.py:80
+#: apps/accounts/models.py:82
 msgid "Can log into the Django admin site. Not a library role."
 msgstr ""
 "Pode acessar o painel administrativo do Django. Não é uma função de "
 "biblioteca."
 
-#: apps/accounts/models.py:82
+#: apps/accounts/models.py:84
 msgid "date joined"
 msgstr "data de cadastro"
 
-#: apps/accounts/models.py:91
+#: apps/accounts/models.py:93
 msgid "user"
 msgstr "usuário"
 
-#: apps/accounts/models.py:92
+#: apps/accounts/models.py:94
 msgid "users"
 msgstr "usuários"
 
-#: apps/accounts/serializers.py:65
+#: apps/accounts/serializers.py:95
 msgid "An account with this CPF already exists."
 msgstr "Já existe uma conta com este CPF."
 
-#: apps/accounts/serializers.py:71
+#: apps/accounts/serializers.py:101 apps/libraries/services.py:54
 msgid "An account with this email already exists."
 msgstr "Já existe uma conta com este e-mail."
 
-#: apps/accounts/serializers.py:77
+#: apps/accounts/serializers.py:107
 msgid "Enter your full name."
 msgstr "Informe seu nome completo."
 
-#: apps/accounts/serializers.py:83
+#: apps/accounts/serializers.py:113
 msgid "Birth date cannot be in the future."
 msgstr "A data de nascimento não pode estar no futuro."
 
-#: apps/accounts/serializers.py:87
+#: apps/accounts/serializers.py:117
 #, python-format
 msgid "You must be at least %(age)d years old to register."
 msgstr "É preciso ter pelo menos %(age)d anos para se cadastrar."
 
-#: apps/accounts/serializers.py:93
+#: apps/accounts/serializers.py:123
 msgid "Registration for people under 18 is not available yet."
 msgstr "O cadastro de menores de 18 anos ainda não está disponível."
 
-#: apps/accounts/views.py:75
+#: apps/accounts/views.py:78
 msgid "Account created. Check your email to confirm your address."
 msgstr "Conta criada. Verifique seu e-mail para confirmar o endereço."
 
-#: apps/accounts/views.py:90
+#: apps/accounts/views.py:93
 msgid "This confirmation link is invalid or has expired."
 msgstr "Este link de confirmação é inválido ou expirou."
 
-#: apps/accounts/views.py:95
+#: apps/accounts/views.py:98
 msgid "Email confirmed. You can now log in."
 msgstr "E-mail confirmado. Agora você já pode entrar."
 
-#: apps/accounts/views.py:113
+#: apps/accounts/views.py:116
 msgid "If this email needs confirmation, a new link has been sent."
 msgstr "Se este e-mail precisar de confirmação, um novo link foi enviado."
 
-#: apps/accounts/views.py:135
+#: apps/accounts/views.py:138
 msgid "Invalid CPF or password."
 msgstr "CPF ou senha inválidos."
 
-#: apps/accounts/views.py:140
+#: apps/accounts/views.py:143
 msgid "Confirm your email before logging in."
 msgstr "Confirme seu e-mail antes de entrar."
 
-#: apps/accounts/views.py:175
+#: apps/accounts/views.py:182
 msgid "If an account uses this email, a reset link has been sent."
 msgstr ""
 "Se houver uma conta com este e-mail, um link de redefinição foi enviado."
 
-#: apps/accounts/views.py:187
+#: apps/accounts/views.py:194
 msgid "This reset link is invalid or has expired."
 msgstr "Este link de redefinição é inválido ou expirou."
 
-#: apps/accounts/views.py:201
+#: apps/accounts/views.py:208
 msgid "Password changed. You can now log in."
 msgstr "Senha alterada. Agora você já pode entrar."
 
@@ -214,7 +225,115 @@ msgstr "O serviço de consulta de CEP está indisponível."
 msgid "Your session expired. Reload the page and try again."
 msgstr "Sua sessão expirou. Recarregue a página e tente novamente."
 
+#: apps/libraries/models.py:11
+msgid "name"
+msgstr "nome"
+
+#: apps/libraries/models.py:12
+msgid "CNPJ"
+msgstr "CNPJ"
+
+#: apps/libraries/models.py:14
+msgid "contact email"
+msgstr "e-mail de contato"
+
+#: apps/libraries/models.py:26 apps/libraries/models.py:53
+msgid "created at"
+msgstr "criado em"
+
+#: apps/libraries/models.py:27 apps/libraries/models.py:54
+msgid "updated at"
+msgstr "atualizado em"
+
+#: apps/libraries/models.py:30
+msgid "library"
+msgstr "biblioteca"
+
+#: apps/libraries/models.py:31
+msgid "libraries"
+msgstr "bibliotecas"
+
+#: apps/libraries/models.py:39
+msgid "Owner"
+msgstr "Proprietário"
+
+#: apps/libraries/models.py:40
+msgid "Manager"
+msgstr "Gerente"
+
+#: apps/libraries/models.py:41
+msgid "Worker"
+msgstr "Funcionário"
+
+#: apps/libraries/models.py:51
+msgid "role"
+msgstr "função"
+
+#: apps/libraries/models.py:57
+msgid "staff member"
+msgstr "membro da equipe"
+
+#: apps/libraries/models.py:58
+msgid "staff members"
+msgstr "equipe"
+
+#: apps/libraries/models.py:75
+msgid "joined at"
+msgstr "entrou em"
+
+#: apps/libraries/models.py:76
+msgid "left at"
+msgstr "saiu em"
+
+#: apps/libraries/models.py:79
+msgid "member"
+msgstr "membro"
+
+#: apps/libraries/models.py:80
+msgid "members"
+msgstr "membros"
+
+#: apps/libraries/serializers.py:42
+msgid "A library with this CNPJ already exists."
+msgstr "Já existe uma biblioteca com este CNPJ."
+
+#: apps/libraries/serializers.py:103
+msgid "A new library needs an owner."
+msgstr "Uma nova biblioteca precisa de um proprietário."
+
+#: apps/libraries/services.py:49
+msgid ""
+"No account uses this CPF. Enter the person's name and email to invite them."
+msgstr "Nenhuma conta usa este CPF. Informe o nome e o e-mail da pessoa para convidá-la."
+
+#: apps/libraries/services.py:62
+msgid "This person is already on this library's staff."
+msgstr "Esta pessoa já faz parte da equipe desta biblioteca."
+
+#: apps/libraries/services.py:85
+msgid "A library must always have at least one active owner."
+msgstr "Uma biblioteca precisa ter sempre pelo menos um proprietário ativo."
+
+#: apps/libraries/services.py:121
+msgid ""
+"Complete your personal data (birth date, phone and address) before joining."
+msgstr "Complete seus dados pessoais (data de nascimento, telefone e endereço) antes de entrar."
+
+#: apps/libraries/services.py:126
+msgid "Membership for people under 18 is not available yet."
+msgstr "A associação de menores de 18 anos ainda não está disponível."
+
+#: apps/libraries/services.py:130
+msgid "You are already a member of this library."
+msgstr "Você já é membro desta biblioteca."
+
+#: apps/libraries/services.py:143
+msgid "You are not a member of this library."
+msgstr "Você não é membro desta biblioteca."
+
 #: templates/accounts/emails/password_reset.txt:1
+#: templates/accounts/emails/staff_added.txt:1
+#: templates/accounts/emails/staff_invitation.txt:1
 #: templates/accounts/emails/verify_email.txt:1
 #, python-format
 msgid "Hello, %(name)s!"
@@ -234,6 +353,26 @@ msgid ""
 "change."
 msgstr ""
 "Se você não fez este pedido, ignore este e-mail. Sua senha não será alterada."
+
+#: templates/accounts/emails/staff_added.txt:3
+#, python-format
+msgid ""
+"You have been added as %(role)s at %(library)s on Biblioteca Reassembled. "
+"Log in with your usual CPF and password:"
+msgstr "Você foi adicionado(a) como %(role)s em %(library)s na Biblioteca Reassembled. Entre com seu CPF e senha de sempre:"
+
+#: templates/accounts/emails/staff_invitation.txt:3
+#, python-format
+msgid ""
+"You have been added as %(role)s at %(library)s on Biblioteca Reassembled. "
+"Create your password by opening the link below:"
+msgstr "Você foi adicionado(a) como %(role)s em %(library)s na Biblioteca Reassembled. Crie sua senha abrindo o link abaixo:"
+
+#: templates/accounts/emails/staff_invitation.txt:7
+msgid ""
+"Your login is your CPF. If you were not expecting this invitation, you can "
+"ignore this email."
+msgstr "Seu login é o seu CPF. Se você não esperava este convite, pode ignorar este e-mail."
 
 #: templates/accounts/emails/verify_email.txt:3
 msgid ""

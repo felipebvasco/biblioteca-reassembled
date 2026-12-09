@@ -32,7 +32,7 @@ class UserAdmin(BaseUserAdmin):
             None,
             {
                 "classes": ["wide"],
-                "fields": ["cpf", "full_name", "email", "birth_date", "password1", "password2"],
+                "fields": ["cpf", "full_name", "email", "password1", "password2"],
             },
         ),
     ]
