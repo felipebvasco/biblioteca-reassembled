@@ -79,4 +79,6 @@ export const MARIA = {
   memberships: [],
   profile_complete: true,
   pending_documents: [],
+  is_minor: false,
+  guardian: null,
 }

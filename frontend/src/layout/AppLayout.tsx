@@ -1,4 +1,15 @@
-import { Anchor, AppShell, Burger, Button, Container, Group, NavLink, Text, Title } from '@mantine/core'
+import {
+  Anchor,
+  AppShell,
+  Badge,
+  Burger,
+  Button,
+  Container,
+  Group,
+  NavLink,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -82,6 +93,13 @@ export function AppLayout() {
             to={item.to}
             label={t(item.labelKey)}
             active={location.pathname === item.to}
+            rightSection={
+              item.badge ? (
+                <Badge size="sm" color="red" circle aria-label={t('nav.pending', { count: item.badge })}>
+                  {item.badge}
+                </Badge>
+              ) : undefined
+            }
             onClick={close}
           />
         ))}

@@ -5,7 +5,16 @@ import { describe, expect, it } from 'vitest'
 import App from '../App'
 import { MARIA, mockApi, renderWithProviders } from '../test/render'
 
-const CENTRAL = { id: 1, name: 'Biblioteca Central', city: 'São Paulo', state: 'SP' }
+const CENTRAL = {
+  id: 1,
+  name: 'Biblioteca Central',
+  city: 'São Paulo',
+  state: 'SP',
+  request_status: null,
+  rejection_reason: null,
+}
+
+const MINOR = { ...MARIA, is_minor: true }
 
 describe('LibrariesPage', () => {
   it('joins a library and switches to it', async () => {
@@ -54,5 +63,46 @@ describe('LibrariesPage', () => {
     renderWithProviders(<App />, { route: '/libraries' })
 
     expect(await screen.findByText(/Complete seus dados pessoais/)).toBeInTheDocument()
+  })
+  it('a minor asks to join and waits for approval', async () => {
+    let requested = false
+    mockApi({
+      'GET /api/auth/me/': { body: MINOR },
+      'GET /api/libraries/': () => ({
+        body: [{ ...CENTRAL, is_member: false, request_status: requested ? 'pending' : null }],
+      }),
+      'POST /api/libraries/1/join/': () => {
+        requested = true
+        return { status: 202, body: { status: 'pending', detail: 'Pedido enviado.' } }
+      },
+    })
+    renderWithProviders(<App />, { route: '/libraries' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pedir para entrar' }))
+
+    expect(await screen.findByText('Pedido enviado.')).toBeInTheDocument()
+    expect(await screen.findByText('Aguardando aprovação')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pedir para entrar' })).not.toBeInTheDocument()
+    expect(localStorage.getItem('activeContext')).toBeNull()
+  })
+
+  it('shows the reason of a refused request and lets the minor ask again', async () => {
+    mockApi({
+      'GET /api/auth/me/': { body: MINOR },
+      'GET /api/libraries/': {
+        body: [
+          {
+            ...CENTRAL,
+            is_member: false,
+            request_status: 'rejected',
+            rejection_reason: 'Responsável não veio',
+          },
+        ],
+      },
+    })
+    renderWithProviders(<App />, { route: '/libraries' })
+
+    expect(await screen.findByText('Pedido recusado: Responsável não veio')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pedir novamente' })).toBeInTheDocument()
   })
 })

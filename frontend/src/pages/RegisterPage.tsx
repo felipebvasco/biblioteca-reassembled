@@ -6,6 +6,7 @@ import {
   Divider,
   Grid,
   PasswordInput,
+  Select,
   Stack,
   Text,
   TextInput,
@@ -15,13 +16,16 @@ import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { authApi } from '../api/auth'
+import { authApi, type GuardianRelationship } from '../api/auth'
 import { ApiError } from '../api/client'
 import { legalApi } from '../api/legal'
 import { AddressFields } from '../components/AddressFields'
 import { AuthCard } from '../components/AuthCard'
 import { useApiData } from '../hooks/useApiData'
 import {
+  ADULT_AGE,
+  MINIMUM_AGE,
+  ageOn,
   formatCpf,
   formatDate,
   formatPhone,
@@ -46,7 +50,26 @@ interface RegisterValues {
   password: string
   password_confirm: string
   accept_terms: boolean
+  guardian: {
+    full_name: string
+    cpf: string
+    phone: string
+    email: string
+    relationship: GuardianRelationship | ''
+  }
 }
+
+/** Age from the typed birth date, or null while it is incomplete. */
+function ageFromField(value: string): number | null {
+  const iso = parseBrDate(value)
+  return iso ? ageOn(iso) : null
+}
+
+function isMinorAge(age: number | null): boolean {
+  return age !== null && age >= MINIMUM_AGE && age < ADULT_AGE
+}
+
+const RELATIONSHIPS: GuardianRelationship[] = ['mother', 'father', 'legal_guardian', 'other']
 
 const MIN_PASSWORD_LENGTH = 10
 
@@ -76,12 +99,17 @@ export function RegisterPage() {
       password: '',
       password_confirm: '',
       accept_terms: false,
+      guardian: { full_name: '', cpf: '', phone: '', email: '', relationship: '' },
     },
     validate: {
       full_name: (value) =>
         value.trim().split(/\s+/).length >= 2 ? null : t('validation.fullName'),
       cpf: (value) => (isValidCpf(value) ? null : t('validation.cpf')),
-      birth_date: (value) => (parseBrDate(value) ? null : t('validation.date')),
+      birth_date: (value) => {
+        const age = ageFromField(value)
+        if (age === null || age < 0) return t('validation.date')
+        return age < MINIMUM_AGE ? t('validation.minimumAge', { count: MINIMUM_AGE }) : null
+      },
       email: (value) => (/^\S+@\S+\.\S+$/.test(value) ? null : t('validation.email')),
       phone: (value) => (onlyDigits(value).length >= 10 ? null : t('validation.phone')),
       cep: (value) => (onlyDigits(value).length === 8 ? null : t('validation.cep')),
@@ -97,6 +125,31 @@ export function RegisterPage() {
       password_confirm: (value, values) =>
         value === values.password ? null : t('validation.passwordMatch'),
       accept_terms: (value) => (value ? null : t('legal.mustAccept')),
+      guardian: {
+        // Only checked for people aged 15-17.
+        full_name: (value, values) =>
+          !isMinorAge(ageFromField(values.birth_date)) || value.trim().split(/\s+/).length >= 2
+            ? null
+            : t('validation.fullName'),
+        cpf: (value, values) => {
+          if (!isMinorAge(ageFromField(values.birth_date))) return null
+          if (!isValidCpf(value)) return t('validation.cpf')
+          return onlyDigits(value) === onlyDigits(values.cpf) ? t('guardian.notYourself') : null
+        },
+        phone: (value, values) =>
+          !isMinorAge(ageFromField(values.birth_date)) || onlyDigits(value).length >= 10
+            ? null
+            : t('validation.phone'),
+        email: (value, values) => {
+          if (!isMinorAge(ageFromField(values.birth_date))) return null
+          if (!/^\S+@\S+\.\S+$/.test(value)) return t('validation.email')
+          return value.trim().toLowerCase() === values.email.trim().toLowerCase()
+            ? t('guardian.ownEmail')
+            : null
+        },
+        relationship: (value, values) =>
+          !isMinorAge(ageFromField(values.birth_date)) || value ? null : t('validation.required'),
+      },
     },
   })
 
@@ -118,6 +171,15 @@ export function RegisterPage() {
         state: values.state,
         password: values.password,
         accepted_document_ids: (documents ?? []).map((doc) => doc.id),
+        ...(isMinorAge(ageFromField(values.birth_date)) && {
+          guardian: {
+            full_name: values.guardian.full_name.trim(),
+            cpf: onlyDigits(values.guardian.cpf),
+            phone: onlyDigits(values.guardian.phone),
+            email: values.guardian.email.trim(),
+            relationship: values.guardian.relationship as GuardianRelationship,
+          },
+        }),
       })
       setDone(response.detail)
     } catch (err) {
@@ -125,15 +187,19 @@ export function RegisterPage() {
         const {
           non_field_errors: nonField,
           accepted_document_ids: documentsChanged,
+          guardian: guardianError,
           ...fields
         } = err.fieldErrors
         form.setErrors(fields)
-        if (nonField ?? documentsChanged) setFormError(nonField ?? documentsChanged)
+        const general = nonField ?? documentsChanged ?? guardianError
+        if (general) setFormError(general)
       } else {
         setFormError(err instanceof ApiError ? err.message : t('errors.unexpected'))
       }
     }
   }
+
+  const isMinor = isMinorAge(ageFromField(form.values.birth_date))
 
   if (done) {
     return (
@@ -205,6 +271,65 @@ export function RegisterPage() {
               />
             </Grid.Col>
           </Grid>
+
+          {isMinor && (
+            <>
+              <Divider label={t('guardian.section')} labelPosition="left" />
+              <Alert color="blue">{t('guardian.explanation')}</Alert>
+              <Grid>
+                <Grid.Col span={{ base: 12, sm: 8 }}>
+                  <TextInput
+                    label={t('guardian.fullName')}
+                    withAsterisk
+                    {...form.getInputProps('guardian.full_name')}
+                  />
+                </Grid.Col>
+                <Grid.Col span={{ base: 12, sm: 4 }}>
+                  <Select
+                    label={t('guardian.relationship')}
+                    data={RELATIONSHIPS.map((value) => ({
+                      value,
+                      label: t(`guardian.relationships.${value}`),
+                    }))}
+                    withAsterisk
+                    {...form.getInputProps('guardian.relationship')}
+                  />
+                </Grid.Col>
+                <Grid.Col span={{ base: 12, sm: 4 }}>
+                  <TextInput
+                    label={t('guardian.cpf')}
+                    placeholder="000.000.000-00"
+                    inputMode="numeric"
+                    withAsterisk
+                    {...form.getInputProps('guardian.cpf')}
+                    onChange={(e) =>
+                      form.setFieldValue('guardian.cpf', formatCpf(e.currentTarget.value))
+                    }
+                  />
+                </Grid.Col>
+                <Grid.Col span={{ base: 12, sm: 4 }}>
+                  <TextInput
+                    label={t('guardian.phone')}
+                    placeholder="(00) 00000-0000"
+                    inputMode="tel"
+                    withAsterisk
+                    {...form.getInputProps('guardian.phone')}
+                    onChange={(e) =>
+                      form.setFieldValue('guardian.phone', formatPhone(e.currentTarget.value))
+                    }
+                  />
+                </Grid.Col>
+                <Grid.Col span={{ base: 12, sm: 4 }}>
+                  <TextInput
+                    label={t('guardian.email')}
+                    type="email"
+                    withAsterisk
+                    {...form.getInputProps('guardian.email')}
+                  />
+                </Grid.Col>
+              </Grid>
+            </>
+          )}
 
           <Divider label={t('auth.register.address')} labelPosition="left" />
           <AddressFields form={form} />

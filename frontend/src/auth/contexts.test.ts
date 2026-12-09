@@ -15,7 +15,7 @@ describe('contexts', () => {
     const contexts = buildContexts(
       user({
         is_platform_admin: true,
-        staff_roles: [{ library_id: 1, library_name: 'A', role: 'worker' }],
+        staff_roles: [{ library_id: 1, library_name: 'A', role: 'worker', pending_requests: 0 }],
         memberships: [{ library_id: 2, library_name: 'B' }],
       }),
     )
@@ -25,7 +25,7 @@ describe('contexts', () => {
   it('keeps the saved choice when it still exists', () => {
     const contexts = buildContexts(
       user({
-        staff_roles: [{ library_id: 1, library_name: 'A', role: 'worker' }],
+        staff_roles: [{ library_id: 1, library_name: 'A', role: 'worker', pending_requests: 0 }],
         memberships: [{ library_id: 2, library_name: 'B' }],
       }),
     )

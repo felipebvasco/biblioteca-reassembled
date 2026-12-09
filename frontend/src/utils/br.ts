@@ -76,6 +76,17 @@ export function parseBrDate(value: string): string | null {
   return valid ? `${yyyy}-${mm}-${dd}` : null
 }
 
+/** Full years on `today` for an ISO date (YYYY-MM-DD), like the backend's age_on. */
+export function ageOn(isoDate: string, today: Date = new Date()): number {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  const hadBirthday =
+    today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
+  return today.getFullYear() - year - (hadBirthday ? 0 : 1)
+}
+
+export const MINIMUM_AGE = 15
+export const ADULT_AGE = 18
+
 function cpfCheckDigit(digits: string): number {
   const weight = digits.length + 1
   const total = [...digits].reduce((sum, d, i) => sum + Number(d) * (weight - i), 0)

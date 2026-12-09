@@ -44,7 +44,9 @@
     "passwordLength_one": "A senha deve ter pelo menos {{count}} caractere",
     "passwordLength_other": "A senha deve ter pelo menos {{count}} caracteres",
     "passwordMatch": "As senhas não coincidem",
-    "cnpj": "Informe um CNPJ com 14 caracteres"
+    "cnpj": "Informe um CNPJ com 14 caracteres",
+    "minimumAge_one": "É preciso ter pelo menos {{count}} ano",
+    "minimumAge_other": "É preciso ter pelo menos {{count}} anos para se cadastrar"
   },
   "errors": {
     "unexpected": "Algo deu errado. Tente novamente em instantes."
@@ -140,7 +142,10 @@
     "myLibrary": "Minha biblioteca",
     "staff": "Equipe",
     "platformLibraries": "Gerenciar bibliotecas",
-    "platformLegal": "Termos e privacidade"
+    "platformLegal": "Termos e privacidade",
+    "approvals": "Aprovações",
+    "pending_one": "{{count}} pendente",
+    "pending_other": "{{count}} pendentes"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -155,7 +160,12 @@
     "leaveTitle": "Sair da biblioteca",
     "leaveConfirm": "Tem certeza de que deseja sair de {{name}}? Você pode entrar de novo depois.",
     "profileIncomplete": "Complete seus dados pessoais (data de nascimento, telefone e endereço) para entrar em uma biblioteca.",
-    "notAvailable": "Biblioteca não encontrada ou indisponível."
+    "notAvailable": "Biblioteca não encontrada ou indisponível.",
+    "requestJoin": "Pedir para entrar",
+    "requestAgain": "Pedir novamente",
+    "pendingBadge": "Aguardando aprovação",
+    "pendingHint": "Vá à biblioteca com seu responsável legal para a equipe aprovar seu pedido.",
+    "rejected": "Pedido recusado: {{reason}}"
   },
   "staff": {
     "title": "Equipe",
@@ -230,5 +240,42 @@
     "markdownHint": "Aceita formatação Markdown (títulos com ##, listas, tabelas).",
     "confirmPublish": "Publicar",
     "published": "Versão {{version}} publicada"
+  },
+  "guardian": {
+    "section": "Responsável legal",
+    "explanation": "Como você tem menos de 18 anos, informe os dados de um responsável legal. Para entrar em uma biblioteca, vá até lá com seu responsável: a equipe vai aprovar seu pedido. As multas serão cobradas do responsável.",
+    "fullName": "Nome completo do responsável",
+    "relationship": "Parentesco",
+    "cpf": "CPF do responsável",
+    "phone": "Telefone do responsável",
+    "email": "E-mail do responsável",
+    "notYourself": "O responsável deve ser outra pessoa",
+    "ownEmail": "Use o e-mail do próprio responsável, não o seu",
+    "relationships": {
+      "mother": "Mãe",
+      "father": "Pai",
+      "legal_guardian": "Tutor(a) legal",
+      "other": "Outro"
+    }
+  },
+  "approvals": {
+    "title": "Aprovações",
+    "subtitle": "Pedidos de entrada de menores de 15 a 17 anos. Aprove somente depois de falar com o responsável legal e conferir um documento dele.",
+    "empty": "Nenhum pedido aguardando aprovação.",
+    "requestedOn": "Pedido em {{date}}",
+    "birthAge_one": "{{date}} ({{count}} ano)",
+    "birthAge_other": "{{date}} ({{count}} anos)",
+    "guardian": "Responsável legal",
+    "noGuardian": "Faltam os dados do responsável. O pedido não pode ser aprovado.",
+    "approve": "Aprovar",
+    "reject": "Recusar",
+    "approveTitle": "Aprovar entrada",
+    "approveText": "{{member}} se tornará membro da biblioteca. {{guardian}} receberá um e-mail de confirmação e será responsável pelas multas.",
+    "authorizedInPerson": "O responsável autorizou presencialmente e apresentou um documento de identidade",
+    "rejectTitle": "Recusar pedido",
+    "reason": "Motivo",
+    "reasonHint": "A pessoa receberá este motivo por e-mail.",
+    "approved": "{{name}} agora é membro",
+    "rejected": "Pedido de {{name}} recusado"
   }
 }

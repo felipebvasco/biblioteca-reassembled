@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router'
 
 import { GuestOnly, RequireAuth, RequireLibraryRole, RequirePlatformAdmin } from './auth/guards'
 import { AppLayout, PublicLayout } from './layout/AppLayout'
+import { ApprovalsPage } from './pages/ApprovalsPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LibrariesPage } from './pages/LibrariesPage'
@@ -25,6 +26,9 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="libraries" element={<LibrariesPage />} />
           <Route path="libraries/:libraryId" element={<LibraryInfoPage />} />
+          <Route element={<RequireLibraryRole roles={['owner', 'manager', 'worker']} />}>
+            <Route path="library/:libraryId/approvals" element={<ApprovalsPage />} />
+          </Route>
           <Route element={<RequireLibraryRole roles={['owner']} />}>
             <Route path="library/:libraryId/staff" element={<StaffPage />} />
           </Route>
