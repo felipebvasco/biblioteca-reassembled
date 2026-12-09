@@ -78,7 +78,7 @@ export function BorrowPanel({
   if (restricted || !active) return null
 
   if (!isMember) {
-    return <JoinLibrary libraryId={libraryId} variant="inline" />
+    return <JoinLibrary libraryId={libraryId} variant={compact ? 'card' : 'page'} />
   }
 
   async function confirm() {

@@ -10,8 +10,9 @@ import { useApiData } from '../hooks/useApiData'
 
 interface Props {
   libraryId: number
-  /** banner: top of the catalog; inline: in place of the borrow button on an item page. */
-  variant?: 'banner' | 'inline'
+  /** banner: top of the catalog; page: in place of the borrow button on a book page;
+   * card: the same on a magazine issue card. */
+  variant?: 'banner' | 'page' | 'card'
 }
 
 /**
@@ -35,7 +36,7 @@ export function JoinLibrary({ libraryId, variant = 'banner' }: Props) {
 
   if (skip || !status || status.is_member) return null
 
-  const compact = variant === 'inline'
+  const compact = variant !== 'banner'
   const libraryName = status.name
 
   if (status.request_status === 'pending') {
@@ -87,7 +88,7 @@ export function JoinLibrary({ libraryId, variant = 'banner' }: Props) {
 
   const button = (
     <Button
-      size={compact ? 'xs' : 'sm'}
+      size={variant === 'card' ? 'sm' : 'md'}
       onClick={() => setConfirming(true)}
       style={{ alignSelf: 'flex-start', flexShrink: 0 }}
     >
@@ -98,8 +99,8 @@ export function JoinLibrary({ libraryId, variant = 'banner' }: Props) {
   return (
     <>
       {compact ? (
-        <Stack gap={6}>
-          <Text size="sm" c="dimmed">
+        <Stack gap={8}>
+          <Text size="sm" fw={600}>
             {t('borrow.joinFirst')}
           </Text>
           {rejected && (
