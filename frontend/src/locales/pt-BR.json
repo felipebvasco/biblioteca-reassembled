@@ -11,5 +11,95 @@
     "checking": "Verificando conexão com o servidor…",
     "ok": "Servidor e banco de dados funcionando",
     "error": "Não foi possível conectar ao servidor"
+  },
+  "fields": {
+    "cpf": "CPF",
+    "password": "Senha",
+    "newPassword": "Nova senha",
+    "passwordConfirm": "Confirme a senha",
+    "fullName": "Nome completo",
+    "birthDate": "Data de nascimento",
+    "datePlaceholder": "DD/MM/AAAA",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "cep": "CEP",
+    "street": "Logradouro",
+    "number": "Número",
+    "complement": "Complemento",
+    "neighborhood": "Bairro",
+    "city": "Cidade",
+    "state": "UF"
+  },
+  "validation": {
+    "required": "Campo obrigatório",
+    "cpf": "Informe um CPF válido",
+    "fullName": "Informe seu nome completo",
+    "date": "Informe uma data válida (DD/MM/AAAA)",
+    "email": "Informe um e-mail válido",
+    "phone": "Informe um telefone válido com DDD",
+    "cep": "Informe um CEP válido",
+    "passwordLength_one": "A senha deve ter pelo menos {{count}} caractere",
+    "passwordLength_other": "A senha deve ter pelo menos {{count}} caracteres",
+    "passwordMatch": "As senhas não coincidem"
+  },
+  "errors": {
+    "unexpected": "Algo deu errado. Tente novamente em instantes."
+  },
+  "auth": {
+    "logout": "Sair",
+    "backToLogin": "Voltar para o login",
+    "login": {
+      "title": "Entrar",
+      "subtitle": "Acesse com seu CPF e senha",
+      "rememberMe": "Manter conectado",
+      "forgotPassword": "Esqueci minha senha",
+      "submit": "Entrar",
+      "noAccount": "Não tem conta? Cadastre-se",
+      "resendLink": "Reenviar e-mail de confirmação"
+    },
+    "register": {
+      "title": "Criar conta",
+      "subtitle": "Todos os campos marcados são obrigatórios",
+      "personalData": "Dados pessoais",
+      "address": "Endereço",
+      "passwordSection": "Senha",
+      "passwordHint_one": "Mínimo de {{count}} caractere",
+      "passwordHint_other": "Mínimo de {{count}} caracteres",
+      "submit": "Criar conta",
+      "haveAccount": "Já tem conta? Entrar",
+      "cepNotFound": "CEP não encontrado. Preencha o endereço manualmente.",
+      "cepUnavailable": "Não foi possível consultar o CEP. Preencha o endereço manualmente.",
+      "doneTitle": "Quase lá!",
+      "doneHint": "Abra o link que enviamos para o seu e-mail para ativar a conta."
+    },
+    "verify": {
+      "title": "Confirmação de e-mail",
+      "checking": "Confirmando seu e-mail…",
+      "resend": "Pedir um novo link"
+    },
+    "resend": {
+      "title": "Reenviar confirmação",
+      "subtitle": "Informe o e-mail usado no cadastro",
+      "submit": "Reenviar link"
+    },
+    "forgot": {
+      "title": "Esqueci minha senha",
+      "subtitle": "Enviaremos um link para você criar uma nova senha",
+      "submit": "Enviar link"
+    },
+    "reset": {
+      "title": "Nova senha",
+      "subtitle": "Escolha uma nova senha para sua conta",
+      "submit": "Salvar nova senha"
+    }
+  },
+  "home": {
+    "greeting": "Olá, {{name}}!",
+    "comingSoon": "Em breve: bibliotecas, acervo e empréstimos aparecerão aqui."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "text": "O endereço que você acessou não existe.",
+    "home": "Ir para o início"
   }
 }

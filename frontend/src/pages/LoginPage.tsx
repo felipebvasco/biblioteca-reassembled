@@ -1,0 +1,97 @@
+import { Alert, Anchor, Button, Checkbox, Group, PasswordInput, Stack, TextInput } from '@mantine/core'
+import { useForm } from '@mantine/form'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useLocation, useNavigate } from 'react-router'
+
+import { ApiError } from '../api/client'
+import { AuthCard } from '../components/AuthCard'
+import { useAuth } from '../auth/useAuth'
+import { formatCpf, isValidCpf, onlyDigits } from '../utils/br'
+
+interface LoginValues {
+  cpf: string
+  password: string
+  rememberMe: boolean
+}
+
+export function LoginPage() {
+  const { t } = useTranslation()
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [error, setError] = useState<{ code?: string; message: string } | null>(null)
+
+  const form = useForm<LoginValues>({
+    initialValues: { cpf: '', password: '', rememberMe: false },
+    validate: {
+      cpf: (value) => (isValidCpf(value) ? null : t('validation.cpf')),
+      password: (value) => (value ? null : t('validation.required')),
+    },
+  })
+
+  async function handleSubmit(values: LoginValues) {
+    setError(null)
+    try {
+      await login(onlyDigits(values.cpf), values.password, values.rememberMe)
+      const from = (location.state as { from?: string } | null)?.from
+      await navigate(from ?? '/', { replace: true })
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError({ code: err.code, message: err.message })
+      } else {
+        setError({ message: t('errors.unexpected') })
+      }
+    }
+  }
+
+  return (
+    <AuthCard title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
+      <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
+        <Stack>
+          {error && (
+            <Alert color={error.code === 'email_not_verified' ? 'yellow' : 'red'}>
+              {error.message}
+              {error.code === 'email_not_verified' && (
+                <>
+                  {' '}
+                  <Anchor component={Link} to="/resend-verification" size="sm">
+                    {t('auth.login.resendLink')}
+                  </Anchor>
+                </>
+              )}
+            </Alert>
+          )}
+          <TextInput
+            label={t('fields.cpf')}
+            placeholder="000.000.000-00"
+            inputMode="numeric"
+            autoComplete="username"
+            {...form.getInputProps('cpf')}
+            onChange={(e) => form.setFieldValue('cpf', formatCpf(e.currentTarget.value))}
+          />
+          <PasswordInput
+            label={t('fields.password')}
+            autoComplete="current-password"
+            {...form.getInputProps('password')}
+          />
+          <Group justify="space-between">
+            <Checkbox
+              label={t('auth.login.rememberMe')}
+              {...form.getInputProps('rememberMe', { type: 'checkbox' })}
+            />
+            <Anchor component={Link} to="/forgot-password" size="sm">
+              {t('auth.login.forgotPassword')}
+            </Anchor>
+          </Group>
+          <Button type="submit" loading={form.submitting} fullWidth>
+            {t('auth.login.submit')}
+          </Button>
+          <Anchor component={Link} to="/register" size="sm" ta="center">
+            {t('auth.login.noAccount')}
+          </Anchor>
+        </Stack>
+      </form>
+    </AuthCard>
+  )
+}

@@ -11,5 +11,95 @@
     "checking": "Checking connection to the server…",
     "ok": "Server and database are up",
     "error": "Could not connect to the server"
+  },
+  "fields": {
+    "cpf": "CPF",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordConfirm": "Confirm password",
+    "fullName": "Full name",
+    "birthDate": "Birth date",
+    "datePlaceholder": "DD/MM/YYYY",
+    "email": "Email",
+    "phone": "Phone",
+    "cep": "CEP (postal code)",
+    "street": "Street",
+    "number": "Number",
+    "complement": "Complement",
+    "neighborhood": "Neighborhood",
+    "city": "City",
+    "state": "State"
+  },
+  "validation": {
+    "required": "Required field",
+    "cpf": "Enter a valid CPF",
+    "fullName": "Enter your full name",
+    "date": "Enter a valid date (DD/MM/YYYY)",
+    "email": "Enter a valid email",
+    "phone": "Enter a valid phone number with area code",
+    "cep": "Enter a valid CEP",
+    "passwordLength_one": "Password must be at least {{count}} character",
+    "passwordLength_other": "Password must be at least {{count}} characters",
+    "passwordMatch": "Passwords do not match"
+  },
+  "errors": {
+    "unexpected": "Something went wrong. Please try again shortly."
+  },
+  "auth": {
+    "logout": "Log out",
+    "backToLogin": "Back to login",
+    "login": {
+      "title": "Log in",
+      "subtitle": "Use your CPF and password",
+      "rememberMe": "Remember me",
+      "forgotPassword": "Forgot my password",
+      "submit": "Log in",
+      "noAccount": "No account? Sign up",
+      "resendLink": "Resend confirmation email"
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "All marked fields are required",
+      "personalData": "Personal data",
+      "address": "Address",
+      "passwordSection": "Password",
+      "passwordHint_one": "At least {{count}} character",
+      "passwordHint_other": "At least {{count}} characters",
+      "submit": "Create account",
+      "haveAccount": "Already have an account? Log in",
+      "cepNotFound": "CEP not found. Fill in the address manually.",
+      "cepUnavailable": "Could not look up the CEP. Fill in the address manually.",
+      "doneTitle": "Almost there!",
+      "doneHint": "Open the link we sent to your email to activate your account."
+    },
+    "verify": {
+      "title": "Email confirmation",
+      "checking": "Confirming your email…",
+      "resend": "Request a new link"
+    },
+    "resend": {
+      "title": "Resend confirmation",
+      "subtitle": "Enter the email you signed up with",
+      "submit": "Resend link"
+    },
+    "forgot": {
+      "title": "Forgot my password",
+      "subtitle": "We will send you a link to choose a new password",
+      "submit": "Send link"
+    },
+    "reset": {
+      "title": "New password",
+      "subtitle": "Choose a new password for your account",
+      "submit": "Save new password"
+    }
+  },
+  "home": {
+    "greeting": "Hello, {{name}}!",
+    "comingSoon": "Coming soon: libraries, catalog and loans will appear here."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The address you opened does not exist.",
+    "home": "Go to the home page"
   }
 }

@@ -1,0 +1,65 @@
+import i18n from '../i18n'
+
+/** Error returned by the API: an optional error code, a message and per-field messages. */
+export class ApiError extends Error {
+  readonly status: number
+  readonly code?: string
+  readonly fieldErrors: Record<string, string>
+
+  constructor(status: number, body: unknown) {
+    const data = (body ?? {}) as Record<string, unknown>
+    const detail = typeof data.detail === 'string' ? data.detail : undefined
+    super(detail ?? `Request failed with status ${status}`)
+    this.status = status
+    this.code = typeof data.code === 'string' ? data.code : undefined
+    this.fieldErrors = {}
+    for (const [field, value] of Object.entries(data)) {
+      if (field === 'detail' || field === 'code') continue
+      if (Array.isArray(value) && value.length > 0) this.fieldErrors[field] = String(value[0])
+    }
+  }
+}
+
+function readCookie(name: string): string | undefined {
+  return document.cookie
+    .split('; ')
+    .find((row) => row.startsWith(`${name}=`))
+    ?.split('=')[1]
+}
+
+async function ensureCsrfToken(): Promise<string> {
+  let token = readCookie('csrftoken')
+  if (!token) {
+    await fetch('/api/auth/csrf/', { credentials: 'same-origin' })
+    token = readCookie('csrftoken')
+  }
+  return token ?? ''
+}
+
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+export async function api<T>(path: string, method: Method = 'GET', body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    // The API answers (messages, emails) in the language chosen in the interface.
+    'Accept-Language': i18n.resolvedLanguage ?? 'pt-BR',
+  }
+  if (method !== 'GET') {
+    headers['X-CSRFToken'] = await ensureCsrfToken()
+  }
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+
+  const response = await fetch(`/api${path}`, {
+    method,
+    headers,
+    credentials: 'same-origin',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
+  if (response.status === 204) return undefined as T
+  const data: unknown = await response.json().catch(() => undefined)
+  if (!response.ok) throw new ApiError(response.status, data)
+  return data as T
+}

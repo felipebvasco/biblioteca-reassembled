@@ -1,11 +1,21 @@
 import '@testing-library/jest-dom/vitest'
 
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
+
+import i18n from '../i18n'
+
+beforeEach(async () => {
+  await i18n.changeLanguage('pt-BR')
+  // A CSRF cookie as set by GET /api/auth/csrf/.
+  document.cookie = 'csrftoken=test-csrf-token'
+})
 
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 // jsdom does not implement these browser APIs; Mantine relies on them.
@@ -29,3 +39,4 @@ class ResizeObserverStub {
   disconnect() {}
 }
 window.ResizeObserver = ResizeObserverStub
+Element.prototype.scrollIntoView = () => {}
