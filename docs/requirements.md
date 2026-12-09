@@ -63,8 +63,16 @@ Staff (worker and above) can browse other libraries' catalogs **as customers**, 
   - A person can hold **staff roles in several libraries**.
   - After login, a switcher in the header selects the active library and role.
 - A visitor can join **several libraries**.
-- Registration happens on the general site; afterwards the visitor picks a library to join from a list.
+- Registration happens on the general site; afterwards the visitor picks a library to join from a list
+  (active libraries with name and city, searchable).
+- **Joining is immediate** (no approval).
+- A member can **leave** a library themselves; once loans and fines exist, leaving is refused while any are open.
+- Staff can also be **members** of their own library (staff role and membership are separate).
 - Each library only sees the data of its own members.
+- **Staff-only accounts** (created by invitation) hold only CPF, name and email (data minimization);
+  birth date, phone and address are required when that person joins a library as a member.
+- A library can have **several owners**; the last active owner cannot be removed or demoted.
+- Owners "reset" staff passwords by sending a reset link; nobody sees or sets another person's password.
 - **Adding staff:** the owner enters the person's CPF. If an account exists, the role is granted; otherwise an account is created and the person receives an email link to set their own password.
 - **Platform admin** accounts are created from the command line (`createsuperuser`).
 
@@ -80,9 +88,15 @@ CNPJ format (14 digits) is always checked; **check-digit validation can be turne
 - **Email confirmation** is required before a visitor's first login.
 - **Password reset** by email link.
 - **Brute-force protection:** 5 wrong passwords lock that CPF for 15 minutes.
-- **Staff sessions** end after **30 minutes of inactivity**.
+- **Staff sessions** end after **30 minutes of inactivity**. This applies whenever the account holds any
+  staff role (or is platform admin), even while acting as a member, and "Remember me" is ignored for them.
 - **Visitors** can tick **"Remember me"** to stay logged in for 2 weeks; otherwise the session ends when the browser closes.
 - During development, emails are caught by **Mailpit** (a local inbox); nothing is really sent.
+
+### 3.2.3 Navigation
+
+- Menus show **only features that already exist**; items are added as features are built.
+- The platform admin manages libraries **inside the app** (same look and languages), not only in the Django admin.
 
 ### 3.3 Audit log
 
