@@ -89,14 +89,30 @@ export function AppLayout() {
       <AppShell.Main>
         <Container size="lg">
           <Outlet />
+          <LegalLinks />
         </Container>
       </AppShell.Main>
     </AppShell>
   )
 }
 
-/** Layout for public pages (login, sign-up, email links). */
-export function PublicLayout() {
+/** Links to the legal documents, shown at the bottom of every page. */
+function LegalLinks() {
+  const { t } = useTranslation()
+  return (
+    <Group gap="md" justify="center" py="md">
+      <Anchor component={Link} to="/terms" size="xs" c="dimmed">
+        {t('legal.terms')}
+      </Anchor>
+      <Anchor component={Link} to="/privacy" size="xs" c="dimmed">
+        {t('legal.privacy')}
+      </Anchor>
+    </Group>
+  )
+}
+
+/** Layout for public pages (login, sign-up, email links); also wraps the consent screen. */
+export function PublicLayout({ children }: { children?: ReactNode }) {
   return (
     <AppShell header={{ height: 60 }} padding="md">
       <AppShell.Header>
@@ -104,7 +120,8 @@ export function PublicLayout() {
       </AppShell.Header>
       <AppShell.Main>
         <Container size="md">
-          <Outlet />
+          {children ?? <Outlet />}
+          <LegalLinks />
         </Container>
       </AppShell.Main>
     </AppShell>

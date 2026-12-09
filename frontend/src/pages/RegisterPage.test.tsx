@@ -5,6 +5,13 @@ import { describe, expect, it } from 'vitest'
 import App from '../App'
 import { NOT_LOGGED_IN, mockApi, renderWithProviders, requestBody } from '../test/render'
 
+const CURRENT_DOCUMENTS = {
+  body: [
+    { id: 7, kind: 'terms', version: 2, title: 'Termos de Uso', content: '', changes: '' },
+    { id: 8, kind: 'privacy', version: 1, title: 'Política', content: '', changes: '' },
+  ],
+}
+
 const CEP_OK = {
   body: {
     cep: '01310100',
@@ -26,23 +33,28 @@ async function fillForm() {
   await userEvent.type(screen.getByLabelText(/Número/), '1000')
   await userEvent.type(screen.getByLabelText(/^Senha/), 'Biblioteca#2026')
   await userEvent.type(screen.getByLabelText(/Confirme a senha/), 'Biblioteca#2026')
+  await userEvent.click(screen.getByRole('checkbox', { name: /Li e concordo/ }))
 }
 
 describe('RegisterPage', () => {
   it('shows validation errors when submitted empty', async () => {
-    mockApi({ 'GET /api/auth/me/': NOT_LOGGED_IN })
+    mockApi({ 'GET /api/auth/me/': NOT_LOGGED_IN, 'GET /api/legal/documents/': CURRENT_DOCUMENTS })
     renderWithProviders(<App />, { route: '/register' })
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Criar conta' }))
+    const submit = await screen.findByRole('button', { name: 'Criar conta' })
+    await waitFor(() => expect(submit).toBeEnabled())
+    await userEvent.click(submit)
 
     expect(await screen.findByText('Informe seu nome completo')).toBeInTheDocument()
     expect(screen.getByText('Informe um CPF válido')).toBeInTheDocument()
     expect(screen.getByText('Informe uma data válida (DD/MM/AAAA)')).toBeInTheDocument()
+    expect(screen.getByText('É preciso concordar para criar a conta')).toBeInTheDocument()
   })
 
   it('fills the address from the CEP and sends normalized data', async () => {
     const fetchMock = mockApi({
       'GET /api/auth/me/': NOT_LOGGED_IN,
+      'GET /api/legal/documents/': CURRENT_DOCUMENTS,
       'GET /api/cep/01310100/': CEP_OK,
       'POST /api/auth/register/': {
         status: 201,
@@ -71,12 +83,14 @@ describe('RegisterPage', () => {
       city: 'São Paulo',
       state: 'SP',
       password: 'Biblioteca#2026',
+      accepted_document_ids: [7, 8],
     })
   })
 
   it('shows field errors returned by the API', async () => {
     mockApi({
       'GET /api/auth/me/': NOT_LOGGED_IN,
+      'GET /api/legal/documents/': CURRENT_DOCUMENTS,
       'GET /api/cep/01310100/': CEP_OK,
       'POST /api/auth/register/': {
         status: 400,
@@ -94,6 +108,7 @@ describe('RegisterPage', () => {
   it('lets the address be typed by hand when the CEP is not found', async () => {
     mockApi({
       'GET /api/auth/me/': NOT_LOGGED_IN,
+      'GET /api/legal/documents/': CURRENT_DOCUMENTS,
       'GET /api/cep/99999999/': { status: 404, body: { code: 'cep_not_found', detail: 'x' } },
     })
     renderWithProviders(<App />, { route: '/register' })

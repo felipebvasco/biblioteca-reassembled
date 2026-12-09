@@ -139,7 +139,8 @@
     "libraries": "Bibliotecas",
     "myLibrary": "Minha biblioteca",
     "staff": "Equipe",
-    "platformLibraries": "Gerenciar bibliotecas"
+    "platformLibraries": "Gerenciar bibliotecas",
+    "platformLegal": "Termos e privacidade"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -187,5 +188,47 @@
     "suspend": "Suspender",
     "reactivate": "Reativar",
     "saved": "Biblioteca salva."
+  },
+  "legal": {
+    "terms": "Termos de Uso",
+    "privacy": "Política de Privacidade",
+    "versionOf": "Versão {{version}}, publicada em {{date}}",
+    "acceptLabel": "Li e concordo com os <terms>Termos de Uso</terms> e a <privacy>Política de Privacidade</privacy>",
+    "mustAccept": "É preciso concordar para criar a conta",
+    "gate": {
+      "firstTitle": "Termos de Uso e Política de Privacidade",
+      "firstText": "Para continuar, leia e concorde com os documentos abaixo.",
+      "updatedTitle": "Atualizamos nossos termos",
+      "updatedText": "Veja o que mudou. Para continuar usando o sistema, é preciso concordar com a nova versão.",
+      "docTitle": "{{title}} — versão {{version}}",
+      "whatChanged": "O que mudou:",
+      "readFull": "Leia o texto completo antes de concordar.",
+      "openFull": "Abrir {{title}} completa",
+      "accept": "Concordo",
+      "decline": "Não concordo e quero sair"
+    }
+  },
+  "platformLegal": {
+    "title": "Termos de Uso e Política de Privacidade",
+    "hint": "Versões publicadas não podem ser alteradas. Ao publicar uma nova versão, todas as pessoas precisarão concordar com ela no próximo acesso.",
+    "publish": "Publicar nova versão",
+    "publishTitle": "{{title}} — nova versão {{version}}",
+    "warning": "Depois de publicada, esta versão não poderá ser alterada, e todas as pessoas verão o resumo das mudanças no próximo acesso.",
+    "version": "Versão",
+    "publishedAt": "Publicada em",
+    "publishedBy": "Publicada por",
+    "changes": "Resumo das mudanças",
+    "current": "Atual",
+    "firstVersion": "Primeira versão",
+    "titlePt": "Título (português)",
+    "titleEn": "Título (inglês)",
+    "contentPt": "Texto (português)",
+    "contentEn": "Texto (inglês)",
+    "changesPt": "Resumo das mudanças (português)",
+    "changesEn": "Resumo das mudanças (inglês)",
+    "changesHint": "É isto que as pessoas verão ao concordar com a nova versão.",
+    "markdownHint": "Aceita formatação Markdown (títulos com ##, listas, tabelas).",
+    "confirmPublish": "Publicar",
+    "published": "Versão {{version}} publicada"
   }
 }

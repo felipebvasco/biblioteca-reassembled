@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.libraries",
+    "apps.audit",
+    "apps.legal",
 ]
 
 MIDDLEWARE = [
@@ -47,6 +49,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.accounts.middleware.StaffSessionTimeoutMiddleware",
+    "apps.legal.middleware.ConsentRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Must be last: turns django-axes lockouts into responses.
@@ -181,6 +184,9 @@ FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
 CNPJ_VALIDATE_CHECK_DIGITS = env("CNPJ_VALIDATE_CHECK_DIGITS")
 
 # Security
+# Audit log retention (Marco Civil da Internet, Art. 15, requires at least 6 months).
+AUDIT_RETENTION_DAYS = 365
+
 SESSION_COOKIE_HTTPONLY = True
 # Staff (worker and above) are logged out after this much inactivity.
 STAFF_SESSION_IDLE_SECONDS = 30 * 60

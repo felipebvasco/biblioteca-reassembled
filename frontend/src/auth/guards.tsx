@@ -2,6 +2,7 @@ import { Center, Loader } from '@mantine/core'
 import { Navigate, Outlet, useLocation, useParams } from 'react-router'
 
 import type { StaffRole } from '../api/auth'
+import { ConsentGate } from '../components/ConsentGate'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { ActiveContextProvider } from './ActiveContextProvider'
 import { useAuth } from './useAuth'
@@ -21,9 +22,11 @@ export function RequireAuth() {
   if (loading) return <FullPageLoader />
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return (
-    <ActiveContextProvider>
-      <Outlet />
-    </ActiveContextProvider>
+    <ConsentGate>
+      <ActiveContextProvider>
+        <Outlet />
+      </ActiveContextProvider>
+    </ConsentGate>
   )
 }
 

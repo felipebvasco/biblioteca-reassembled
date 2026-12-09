@@ -7,6 +7,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.encoding import force_str
@@ -14,11 +15,15 @@ from django.utils.http import urlsafe_base64_decode
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import status
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.audit.log import record
+from apps.audit.models import Action
+from apps.legal import services as legal
 from apps.libraries.access import has_any_staff_access
 
 from .emails import send_password_reset_email, send_verification_email
@@ -72,7 +77,10 @@ class RegisterView(PublicAuthView):
     def post(self, request: Request) -> Response:
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
+        with transaction.atomic():
+            user = serializer.save()
+            legal.accept(user, legal.current_documents(), request._request)
+        record(Action.REGISTERED, request=request._request, actor=user, target=user)
         send_verification_email(user)
         return Response(
             {"detail": _("Account created. Check your email to confirm your address.")},
@@ -95,6 +103,7 @@ class VerifyEmailView(PublicAuthView):
             )
         user.email_verified_at = timezone.now()
         user.save(update_fields=["email_verified_at"])
+        record(Action.EMAIL_VERIFIED, request=request._request, actor=user, target=user)
         return Response({"detail": _("Email confirmed. You can now log in.")})
 
 
@@ -155,6 +164,9 @@ class LoginView(PublicAuthView):
 
 
 class LogoutView(PublicAuthView):
+    # Reads the session so the logout (and its audit event) knows who is leaving.
+    authentication_classes = [SessionAuthentication]
+
     def post(self, request: Request) -> Response:
         logout(request._request)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -178,6 +190,7 @@ class PasswordResetRequestView(PublicAuthView):
         ).first()
         if user:
             send_password_reset_email(user)
+            record(Action.PASSWORD_RESET_REQUESTED, request=request._request, target=user)
         # Same answer whether or not the account exists (no account enumeration).
         return Response({"detail": _("If an account uses this email, a reset link has been sent.")})
 
@@ -205,4 +218,5 @@ class PasswordResetConfirmView(PublicAuthView):
             user.email_verified_at = timezone.now()
         user.save()
         axes_reset(username=user.cpf)
+        record(Action.PASSWORD_CHANGED, request=request._request, actor=user, target=user)
         return Response({"detail": _("Password changed. You can now log in.")})

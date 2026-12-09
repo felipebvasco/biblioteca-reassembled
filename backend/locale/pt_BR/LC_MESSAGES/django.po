@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 21:40-0300\n"
+"POT-Creation-Date: 2026-12-08 22:12-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -48,7 +48,7 @@ msgstr "Você foi convidado(a) para %(library)s - Biblioteca Reassembled"
 msgid "New role at %(library)s - Biblioteca Reassembled"
 msgstr "Nova função em %(library)s - Biblioteca Reassembled"
 
-#: apps/accounts/lockout.py:10 apps/accounts/views.py:133
+#: apps/accounts/lockout.py:10 apps/accounts/views.py:142
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Muitas tentativas sem sucesso. Tente novamente em 15 minutos."
 
@@ -135,67 +135,191 @@ msgstr "usuário"
 msgid "users"
 msgstr "usuários"
 
-#: apps/accounts/serializers.py:95
+#: apps/accounts/serializers.py:109
+msgid "Accept the current Terms of Use and Privacy Policy to sign up."
+msgstr "Aceite os Termos de Uso e a Política de Privacidade atuais para se cadastrar."
+
+#: apps/accounts/serializers.py:117
 msgid "An account with this CPF already exists."
 msgstr "Já existe uma conta com este CPF."
 
-#: apps/accounts/serializers.py:101 apps/libraries/services.py:54
+#: apps/accounts/serializers.py:123 apps/libraries/services.py:54
 msgid "An account with this email already exists."
 msgstr "Já existe uma conta com este e-mail."
 
-#: apps/accounts/serializers.py:107
+#: apps/accounts/serializers.py:129
 msgid "Enter your full name."
 msgstr "Informe seu nome completo."
 
-#: apps/accounts/serializers.py:113
+#: apps/accounts/serializers.py:135
 msgid "Birth date cannot be in the future."
 msgstr "A data de nascimento não pode estar no futuro."
 
-#: apps/accounts/serializers.py:117
+#: apps/accounts/serializers.py:139
 #, python-format
 msgid "You must be at least %(age)d years old to register."
 msgstr "É preciso ter pelo menos %(age)d anos para se cadastrar."
 
-#: apps/accounts/serializers.py:123
+#: apps/accounts/serializers.py:145
 msgid "Registration for people under 18 is not available yet."
 msgstr "O cadastro de menores de 18 anos ainda não está disponível."
 
-#: apps/accounts/views.py:78
+#: apps/accounts/views.py:86
 msgid "Account created. Check your email to confirm your address."
 msgstr "Conta criada. Verifique seu e-mail para confirmar o endereço."
 
-#: apps/accounts/views.py:93
+#: apps/accounts/views.py:101
 msgid "This confirmation link is invalid or has expired."
 msgstr "Este link de confirmação é inválido ou expirou."
 
-#: apps/accounts/views.py:98
+#: apps/accounts/views.py:107
 msgid "Email confirmed. You can now log in."
 msgstr "E-mail confirmado. Agora você já pode entrar."
 
-#: apps/accounts/views.py:116
+#: apps/accounts/views.py:125
 msgid "If this email needs confirmation, a new link has been sent."
 msgstr "Se este e-mail precisar de confirmação, um novo link foi enviado."
 
-#: apps/accounts/views.py:138
+#: apps/accounts/views.py:147
 msgid "Invalid CPF or password."
 msgstr "CPF ou senha inválidos."
 
-#: apps/accounts/views.py:143
+#: apps/accounts/views.py:152
 msgid "Confirm your email before logging in."
 msgstr "Confirme seu e-mail antes de entrar."
 
-#: apps/accounts/views.py:182
+#: apps/accounts/views.py:195
 msgid "If an account uses this email, a reset link has been sent."
 msgstr ""
 "Se houver uma conta com este e-mail, um link de redefinição foi enviado."
 
-#: apps/accounts/views.py:194
+#: apps/accounts/views.py:207
 msgid "This reset link is invalid or has expired."
 msgstr "Este link de redefinição é inválido ou expirou."
 
-#: apps/accounts/views.py:208
+#: apps/accounts/views.py:222
 msgid "Password changed. You can now log in."
 msgstr "Senha alterada. Agora você já pode entrar."
+
+#: apps/audit/models.py:8
+msgid "Login"
+msgstr "Login"
+
+#: apps/audit/models.py:9
+msgid "Failed login"
+msgstr "Login com falha"
+
+#: apps/audit/models.py:10
+msgid "Account locked out"
+msgstr "Conta bloqueada"
+
+#: apps/audit/models.py:11
+msgid "Logout"
+msgstr "Logout"
+
+#: apps/audit/models.py:12
+msgid "Account registered"
+msgstr "Conta cadastrada"
+
+#: apps/audit/models.py:13
+msgid "Email verified"
+msgstr "E-mail confirmado"
+
+#: apps/audit/models.py:14
+msgid "Password reset requested"
+msgstr "Redefinição de senha solicitada"
+
+#: apps/audit/models.py:15
+msgid "Password changed"
+msgstr "Senha alterada"
+
+#: apps/audit/models.py:17
+msgid "Terms accepted"
+msgstr "Termos aceitos"
+
+#: apps/audit/models.py:18
+msgid "Legal document published"
+msgstr "Documento legal publicado"
+
+#: apps/audit/models.py:20
+msgid "Library created"
+msgstr "Biblioteca criada"
+
+#: apps/audit/models.py:21
+msgid "Library updated"
+msgstr "Biblioteca atualizada"
+
+#: apps/audit/models.py:22
+msgid "Library suspended"
+msgstr "Biblioteca suspensa"
+
+#: apps/audit/models.py:23
+msgid "Library reactivated"
+msgstr "Biblioteca reativada"
+
+#: apps/audit/models.py:24
+msgid "Staff member added"
+msgstr "Funcionário adicionado"
+
+#: apps/audit/models.py:25
+msgid "Staff member updated"
+msgstr "Funcionário atualizado"
+
+#: apps/audit/models.py:26
+msgid "Staff password link sent"
+msgstr "Link de senha enviado ao funcionário"
+
+#: apps/audit/models.py:27
+msgid "Member joined"
+msgstr "Membro entrou"
+
+#: apps/audit/models.py:28
+msgid "Member left"
+msgstr "Membro saiu"
+
+#: apps/audit/models.py:38
+msgid "date and time"
+msgstr "data e hora"
+
+#: apps/audit/models.py:41
+msgid "actor"
+msgstr "autor"
+
+#: apps/audit/models.py:47
+msgid "action"
+msgstr "ação"
+
+#: apps/audit/models.py:50 apps/libraries/models.py:30
+msgid "library"
+msgstr "biblioteca"
+
+#: apps/audit/models.py:56
+msgid "target type"
+msgstr "tipo do alvo"
+
+#: apps/audit/models.py:57
+msgid "target id"
+msgstr "id do alvo"
+
+#: apps/audit/models.py:59 apps/legal/models.py:69
+msgid "IP address"
+msgstr "endereço IP"
+
+#: apps/audit/models.py:60 apps/legal/models.py:70
+msgid "user agent"
+msgstr "navegador"
+
+#: apps/audit/models.py:61
+msgid "details"
+msgstr "detalhes"
+
+#: apps/audit/models.py:64
+msgid "audit event"
+msgstr "evento de auditoria"
+
+#: apps/audit/models.py:65
+msgid "audit events"
+msgstr "eventos de auditoria"
 
 #: apps/core/br.py:68
 msgid "Enter a valid CPF."
@@ -225,6 +349,86 @@ msgstr "O serviço de consulta de CEP está indisponível."
 msgid "Your session expired. Reload the page and try again."
 msgstr "Sua sessão expirou. Recarregue a página e tente novamente."
 
+#: apps/legal/middleware.py:31
+msgid "Accept the updated Terms of Use and Privacy Policy to continue."
+msgstr "Aceite os Termos de Uso e a Política de Privacidade atualizados para continuar."
+
+#: apps/legal/models.py:8
+msgid "Terms of Use"
+msgstr "Termos de Uso"
+
+#: apps/legal/models.py:9
+msgid "Privacy Policy"
+msgstr "Política de Privacidade"
+
+#: apps/legal/models.py:19
+msgid "document"
+msgstr "documento"
+
+#: apps/legal/models.py:20
+msgid "version"
+msgstr "versão"
+
+#: apps/legal/models.py:21
+msgid "title (Portuguese)"
+msgstr "título (português)"
+
+#: apps/legal/models.py:22
+msgid "title (English)"
+msgstr "título (inglês)"
+
+#: apps/legal/models.py:23
+msgid "text (Portuguese)"
+msgstr "texto (português)"
+
+#: apps/legal/models.py:24
+msgid "text (English)"
+msgstr "texto (inglês)"
+
+#: apps/legal/models.py:26
+msgid "summary of changes (Portuguese)"
+msgstr "resumo das mudanças (português)"
+
+#: apps/legal/models.py:27
+msgid "summary of changes (English)"
+msgstr "resumo das mudanças (inglês)"
+
+#: apps/legal/models.py:28
+msgid "published at"
+msgstr "publicado em"
+
+#: apps/legal/models.py:31
+msgid "published by"
+msgstr "publicado por"
+
+#: apps/legal/models.py:39
+msgid "legal document"
+msgstr "documento legal"
+
+#: apps/legal/models.py:40
+msgid "legal documents"
+msgstr "documentos legais"
+
+#: apps/legal/models.py:68
+msgid "accepted at"
+msgstr "aceito em"
+
+#: apps/legal/models.py:73
+msgid "consent"
+msgstr "consentimento"
+
+#: apps/legal/models.py:74
+msgid "consents"
+msgstr "consentimentos"
+
+#: apps/legal/serializers.py:74
+msgid "Describe what changed: people will see this summary."
+msgstr "Descreva o que mudou: as pessoas verão este resumo."
+
+#: apps/legal/views.py:52
+msgid "The documents were updated. Reload the page and review them."
+msgstr "Os documentos foram atualizados. Recarregue a página e revise-os."
+
 #: apps/libraries/models.py:11
 msgid "name"
 msgstr "nome"
@@ -244,10 +448,6 @@ msgstr "criado em"
 #: apps/libraries/models.py:27 apps/libraries/models.py:54
 msgid "updated at"
 msgstr "atualizado em"
-
-#: apps/libraries/models.py:30
-msgid "library"
-msgstr "biblioteca"
 
 #: apps/libraries/models.py:31
 msgid "libraries"
@@ -304,7 +504,9 @@ msgstr "Uma nova biblioteca precisa de um proprietário."
 #: apps/libraries/services.py:49
 msgid ""
 "No account uses this CPF. Enter the person's name and email to invite them."
-msgstr "Nenhuma conta usa este CPF. Informe o nome e o e-mail da pessoa para convidá-la."
+msgstr ""
+"Nenhuma conta usa este CPF. Informe o nome e o e-mail da pessoa para convidá-"
+"la."
 
 #: apps/libraries/services.py:62
 msgid "This person is already on this library's staff."
@@ -317,7 +519,9 @@ msgstr "Uma biblioteca precisa ter sempre pelo menos um proprietário ativo."
 #: apps/libraries/services.py:121
 msgid ""
 "Complete your personal data (birth date, phone and address) before joining."
-msgstr "Complete seus dados pessoais (data de nascimento, telefone e endereço) antes de entrar."
+msgstr ""
+"Complete seus dados pessoais (data de nascimento, telefone e endereço) antes "
+"de entrar."
 
 #: apps/libraries/services.py:126
 msgid "Membership for people under 18 is not available yet."
@@ -359,20 +563,26 @@ msgstr ""
 msgid ""
 "You have been added as %(role)s at %(library)s on Biblioteca Reassembled. "
 "Log in with your usual CPF and password:"
-msgstr "Você foi adicionado(a) como %(role)s em %(library)s na Biblioteca Reassembled. Entre com seu CPF e senha de sempre:"
+msgstr ""
+"Você foi adicionado(a) como %(role)s em %(library)s na Biblioteca "
+"Reassembled. Entre com seu CPF e senha de sempre:"
 
 #: templates/accounts/emails/staff_invitation.txt:3
 #, python-format
 msgid ""
 "You have been added as %(role)s at %(library)s on Biblioteca Reassembled. "
 "Create your password by opening the link below:"
-msgstr "Você foi adicionado(a) como %(role)s em %(library)s na Biblioteca Reassembled. Crie sua senha abrindo o link abaixo:"
+msgstr ""
+"Você foi adicionado(a) como %(role)s em %(library)s na Biblioteca "
+"Reassembled. Crie sua senha abrindo o link abaixo:"
 
 #: templates/accounts/emails/staff_invitation.txt:7
 msgid ""
 "Your login is your CPF. If you were not expecting this invitation, you can "
 "ignore this email."
-msgstr "Seu login é o seu CPF. Se você não esperava este convite, pode ignorar este e-mail."
+msgstr ""
+"Seu login é o seu CPF. Se você não esperava este convite, pode ignorar este "
+"e-mail."
 
 #: templates/accounts/emails/verify_email.txt:3
 msgid ""

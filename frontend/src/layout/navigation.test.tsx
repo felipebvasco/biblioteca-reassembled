@@ -45,7 +45,7 @@ describe('role-based navigation', () => {
 
   it('the platform admin sees library management', async () => {
     renderAs({ is_platform_admin: true })
-    expect(await menuLinks()).toEqual(['Início', 'Gerenciar bibliotecas'])
+    expect(await menuLinks()).toEqual(['Início', 'Gerenciar bibliotecas', 'Termos e privacidade'])
   })
 
   it('restores the saved context', async () => {

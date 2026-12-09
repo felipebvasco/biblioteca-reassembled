@@ -27,6 +27,15 @@ class UserSerializer(serializers.ModelSerializer):
     staff_roles = serializers.SerializerMethodField()
     memberships = serializers.SerializerMethodField()
     profile_complete = serializers.SerializerMethodField()
+    pending_documents = serializers.SerializerMethodField()
+
+    def get_pending_documents(self, user: User) -> list[dict]:
+        from apps.legal.serializers import PendingDocumentSerializer
+        from apps.legal.services import pending_documents
+
+        return PendingDocumentSerializer(
+            pending_documents(user), many=True, context={"user": user}
+        ).data
 
     def get_staff_roles(self, user: User) -> list[dict]:
         from apps.libraries.access import active_staff_roles
@@ -69,6 +78,7 @@ class UserSerializer(serializers.ModelSerializer):
             "staff_roles",
             "memberships",
             "profile_complete",
+            "pending_documents",
         ]
         read_only_fields = fields
 
@@ -87,6 +97,18 @@ class RegisterSerializer(serializers.Serializer):
     city = serializers.CharField(max_length=100)
     state = serializers.ChoiceField(choices=UF_CHOICES)
     password = serializers.CharField(write_only=True, trim_whitespace=False)
+    # Ids of the Terms and Privacy Policy versions shown on the sign-up page.
+    accepted_document_ids = serializers.ListField(child=serializers.IntegerField())
+
+    def validate_accepted_document_ids(self, value: list[int]) -> list[int]:
+        from apps.legal.services import current_documents
+
+        current = {doc.pk for doc in current_documents()}
+        if set(value) != current:
+            raise serializers.ValidationError(
+                _("Accept the current Terms of Use and Privacy Policy to sign up.")
+            )
+        return value
 
     def validate_cpf(self, value: str) -> str:
         cpf = only_digits(value)
@@ -135,7 +157,9 @@ class RegisterSerializer(serializers.Serializer):
         return cep
 
     def validate(self, attrs: dict) -> dict:
-        candidate = User(**{k: v for k, v in attrs.items() if k != "password"})
+        candidate = User(
+            **{k: v for k, v in attrs.items() if k not in ("password", "accepted_document_ids")}
+        )
         try:
             validate_password(attrs["password"], user=candidate)
         except DjangoValidationError as exc:
@@ -143,6 +167,7 @@ class RegisterSerializer(serializers.Serializer):
         return attrs
 
     def create(self, validated_data: dict) -> User:
+        validated_data.pop("accepted_document_ids")
         password = validated_data.pop("password")
         cpf = validated_data.pop("cpf")
         email = validated_data.pop("email")

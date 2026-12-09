@@ -17,16 +17,26 @@ Brazilian data standards throughout.
 ### 2.1 LGPD
 
 - **Data minimization:** collect only the personal data listed in §4.2, each with a documented purpose.
-- **Legal basis and consent:** consent recorded at registration (with timestamp and policy version); billing data processed under contract execution.
+- **Legal basis and consent:** acceptance of the Terms of Use and Privacy Policy is recorded per document version (date, time, IP address, browser); billing data processed under contract execution. See §2.1.1.
 - **Data-subject rights:** members can view, correct, export (portability) and request deletion of their data.
   - Deletion requests are honored except where retention is legally required (e.g. outstanding fines); in that case data is retained only for that purpose.
 - **Adolescents (15–17):** registration requires worker approval and guardian data (§4.3), processed in the adolescent's best interest (LGPD Art. 14).
 - **Accountability:** an audit log records who did what and when (§3.3).
-- **Soft delete only:** records are deactivated (hidden), never physically deleted, so accidental deletions can be undone.
+- **Soft delete only:** records are deactivated (hidden), never physically deleted, so accidental deletions can be undone. The only exception is the audit log retention cleanup (§3.3).
 - **Tenant isolation:** a library's staff only access that library's members and data.
 - **Platform admin** cannot access library members' personal data.
-- **Privacy policy** and **data protection officer (encarregado) contact** are published per library.
+- **Privacy policy** and **data protection officer (encarregado) contact** are published platform-wide now (§2.1.1); per-library versions come with the LGPD panel (Phase 3).
 - **Security:** passwords hashed with a strong algorithm, HTTPS in production, secure session cookies, CSRF protection, no secrets in the repository.
+
+### 2.1.1 Terms of Use, Privacy Policy and consent
+
+- Both documents exist in pt-BR and English and are **versioned**. A published version never changes: a change means publishing a new version. The Portuguese text prevails.
+- Version 1 is a **draft written from what the system actually collects**; it must be reviewed by a lawyer and its bracketed placeholders (operator, CNPJ, DPO, jurisdiction, hosting) filled in before real use.
+- The **platform admin publishes new versions in the app**, starting from the current text. A summary of changes (in both languages) is required for every version after the first.
+- **Sign-up** requires ticking "I have read and agree" with links to both documents; the versions shown are the ones recorded.
+- **After a new version is published**, at their next login (or next request) people see only the summary of changes, with a link to the full text, and must **agree or log out**: the system cannot be used under terms they have not accepted. People who never accepted any version (accounts created before consent existed, staff invited by email) are asked to read the full documents.
+- The API itself refuses requests (`consent_required`) until the current versions are accepted; only login/logout, the legal documents and public lookups stay reachable.
+- **Optional consents** (e.g. library news) are not collected yet; when added, each will be asked separately and be revocable. Due-date and reservation notices rest on contract execution, not consent.
 
 ### 2.2 Brazilian data standards
 
@@ -101,6 +111,12 @@ CNPJ format (14 digits) is always checked; **check-digit validation can be turne
 ### 3.3 Audit log
 
 Every create, update, deactivate and reactivate action, plus sensitive reads, records who, what, when and in which library.
+
+- Each event stores the actor, action, library, target record, IP address, browser (user agent) and non-sensitive details (e.g. a role change's before/after). Passwords and tokens are never logged.
+- Recorded today: logins, failed logins (with the attempted CPF), lockouts, logouts, registration, email verification, password reset requests and changes, terms accepted, legal documents published, libraries created/updated/suspended/reactivated, staff added/updated/sent a password link, members joining and leaving. Reads of members' personal data are added once screens showing them exist (Phase 2).
+- **Append-only:** the application never edits or deletes events. They are visible read-only in the Django admin now; the in-app viewer for managers and owners is Phase 3.
+- **Retention: 1 year**, then deleted by the daily `prune_audit_log` command. The Marco Civil da Internet (Law 12,965/2014, Art. 15) requires keeping access records for at least 6 months.
+- Behind a reverse proxy in production, the proxy must pass the real client IP so access records are accurate.
 
 ### 3.4 Soft delete
 

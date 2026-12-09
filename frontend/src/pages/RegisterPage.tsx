@@ -1,13 +1,26 @@
-import { Alert, Anchor, Button, Divider, Grid, PasswordInput, Stack, Text, TextInput } from '@mantine/core'
+import {
+  Alert,
+  Anchor,
+  Button,
+  Checkbox,
+  Divider,
+  Grid,
+  PasswordInput,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { authApi } from '../api/auth'
 import { ApiError } from '../api/client'
+import { legalApi } from '../api/legal'
 import { AddressFields } from '../components/AddressFields'
 import { AuthCard } from '../components/AuthCard'
+import { useApiData } from '../hooks/useApiData'
 import {
   formatCpf,
   formatDate,
@@ -32,6 +45,7 @@ interface RegisterValues {
   state: string
   password: string
   password_confirm: string
+  accept_terms: boolean
 }
 
 const MIN_PASSWORD_LENGTH = 10
@@ -40,6 +54,8 @@ export function RegisterPage() {
   const { t } = useTranslation()
   const [done, setDone] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  // The versions shown here are the ones the person accepts.
+  const { data: documents, error: documentsError } = useApiData(legalApi.current)
 
   const required = (value: string) => (value.trim() ? null : t('validation.required'))
 
@@ -59,6 +75,7 @@ export function RegisterPage() {
       state: '',
       password: '',
       password_confirm: '',
+      accept_terms: false,
     },
     validate: {
       full_name: (value) =>
@@ -79,6 +96,7 @@ export function RegisterPage() {
           : t('validation.passwordLength', { count: MIN_PASSWORD_LENGTH }),
       password_confirm: (value, values) =>
         value === values.password ? null : t('validation.passwordMatch'),
+      accept_terms: (value) => (value ? null : t('legal.mustAccept')),
     },
   })
 
@@ -99,13 +117,18 @@ export function RegisterPage() {
         city: values.city.trim(),
         state: values.state,
         password: values.password,
+        accepted_document_ids: (documents ?? []).map((doc) => doc.id),
       })
       setDone(response.detail)
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length > 0) {
-        const { non_field_errors: nonField, ...fields } = err.fieldErrors
+        const {
+          non_field_errors: nonField,
+          accepted_document_ids: documentsChanged,
+          ...fields
+        } = err.fieldErrors
         form.setErrors(fields)
-        if (nonField) setFormError(nonField)
+        if (nonField ?? documentsChanged) setFormError(nonField ?? documentsChanged)
       } else {
         setFormError(err instanceof ApiError ? err.message : t('errors.unexpected'))
       }
@@ -207,7 +230,28 @@ export function RegisterPage() {
             </Grid.Col>
           </Grid>
 
-          <Button type="submit" loading={form.submitting} fullWidth mt="sm">
+          <Checkbox
+            mt="sm"
+            label={
+              <Trans
+                i18nKey="legal.acceptLabel"
+                components={{
+                  terms: <Anchor href="/terms" target="_blank" rel="noreferrer" inherit />,
+                  privacy: <Anchor href="/privacy" target="_blank" rel="noreferrer" inherit />,
+                }}
+              />
+            }
+            {...form.getInputProps('accept_terms', { type: 'checkbox' })}
+          />
+          {documentsError ? <Alert color="red">{t('errors.unexpected')}</Alert> : null}
+
+          <Button
+            type="submit"
+            loading={form.submitting}
+            disabled={!documents}
+            fullWidth
+            mt="sm"
+          >
             {t('auth.register.submit')}
           </Button>
           <Anchor component={Link} to="/login" size="sm" ta="center">
