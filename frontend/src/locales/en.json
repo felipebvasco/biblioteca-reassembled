@@ -119,7 +119,8 @@
       "circulation": "Hand over requested items, register returns, see what is late.",
       "settings": "Loan length, renewals and limits for this library.",
       "myLoans": "Your loans, requests and their due dates.",
-      "libraryLoans": "Everything on loan or waiting for pickup, most urgent first."
+      "libraryLoans": "Everything on loan or waiting for pickup, most urgent first.",
+      "queues": "Books and magazines with people waiting, longest wait first."
     },
     "loansTitle": "Your loans",
     "loansActive_one": "{{count}} on loan",
@@ -174,7 +175,8 @@
     "circulation": "Circulation desk",
     "settings": "Settings",
     "myLoans": "My loans",
-    "libraryLoans": "Loans"
+    "libraryLoans": "Loans",
+    "queues": "Lines"
   },
   "libraries": {
     "title": "Libraries",
@@ -671,14 +673,13 @@
     "arrivedTitle": "Your item from the line arrived!",
     "arrivedText": "\"{{title}}\" is set aside for you. Pick it up at the counter by {{date}}.",
     "noRenewWaiting": "Someone is waiting for this item, so it cannot be renewed: return it by the due date.",
-    "fromLine": "From the line",
     "staffButton_one": "Waiting line ({{count}})",
     "staffButton_other": "Waiting line ({{count}})",
     "staffTitle": "Waiting line",
     "staffHint": "When a copy comes back it is set aside for the first person who can borrow it. Anyone who can't right now is skipped and keeps their place.",
     "staffEmpty": "Nobody is waiting.",
     "since": "In line since",
-    "skipped": "Would be skipped",
+    "skipped": "Can't take it now",
     "remove": "Remove",
     "removed": "{{name}} was removed from the line.",
     "myEmpty": "You are not in any waiting line. When an item has no free copy, join its line from its page."
@@ -690,5 +691,27 @@
     "confirm": "Join {{name}}?",
     "confirmAdult": "You can request loans right away. You can leave the library whenever you want.",
     "confirmMinor": "As you are under 18, the library has to approve the request: go there with your legal guardian."
+  },
+  "queues": {
+    "title": "Waiting lines",
+    "search": "Search by title",
+    "empty": "Nobody is waiting for any item right now.",
+    "noResults": "No line matches this search.",
+    "book": "Book",
+    "issue": "Magazine · no. {{number}}",
+    "waiting_one": "{{count}} in line",
+    "waiting_other": "{{count}} in line",
+    "since": "Waiting since {{date}}",
+    "free_one": "{{count}} free",
+    "free_other": "{{count}} free",
+    "onLoan_one": "{{count}} on loan",
+    "onLoan_other": "{{count}} on loan",
+    "awaitingPickup_one": "{{count}} waiting for pickup",
+    "awaitingPickup_other": "{{count}} waiting for pickup",
+    "unavailable_one": "{{count}} unavailable",
+    "unavailable_other": "{{count}} unavailable",
+    "nextDue": "Next expected return: {{date}}",
+    "freeButBlocked": "A copy is free, but nobody in line can take it right now.",
+    "open": "See the line for {{title}}"
   }
 }

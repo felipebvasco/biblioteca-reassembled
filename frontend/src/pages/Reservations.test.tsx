@@ -188,7 +188,7 @@ describe('waiting lines', () => {
     await user.click(await screen.findByRole('button', { name: 'Fila de espera (2)' }))
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByText('Bruno Teste')).toBeInTheDocument()
-    expect(within(dialog).getByText(/Seria pulado: Tem item atrasado/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/Não pode pegar agora: Tem item atrasado/)).toBeInTheDocument()
     expect(within(dialog).getByText('Carla Teste')).toBeInTheDocument()
   })
 
@@ -219,5 +219,62 @@ describe('waiting lines', () => {
       await within(dialog).findByText('Você sairá da fila de espera em que está.'),
     ).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Sair da biblioteca' })).toBeEnabled()
+  })
+
+  it('the Filas page lists titles with people waiting and opens the line', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      'GET /api/auth/me/': {
+        body: {
+          ...MARIA,
+          staff_roles: [
+            { library_id: 2, library_name: 'Central', role: 'worker', pending_requests: 0 },
+          ],
+        },
+      },
+      'GET /api/libraries/2/queues/': {
+        body: [
+          {
+            item: ITEM,
+            waiting: 2,
+            waiting_since: '2026-12-02T10:00:00-03:00',
+            copies: { total: 1, free: 0, on_loan: 1, awaiting_pickup: 0, unavailable: 0 },
+            next_due: '2026-12-14',
+          },
+          {
+            item: {
+              kind: 'issue',
+              id: 3,
+              issue_id: 11,
+              title: 'Piauí',
+              detail: '200',
+              cover_url: '',
+            },
+            waiting: 1,
+            waiting_since: '2026-12-05T10:00:00-03:00',
+            copies: { total: 1, free: 1, on_loan: 0, awaiting_pickup: 0, unavailable: 0 },
+            next_due: null,
+          },
+        ],
+      },
+      'GET /api/libraries/2/issues/11/queue/': {
+        body: [
+          {
+            ...reservation({ position: 1 }),
+            member: { id: 6, full_name: 'Carla Teste', cpf: '01311054693' },
+          },
+        ],
+      },
+    })
+    renderWithProviders(<App />, { route: '/library/2/queues' })
+    expect(await screen.findByText('2 na fila')).toBeInTheDocument()
+    expect(screen.getByText('Revista · nº 200')).toBeInTheDocument()
+    expect(screen.getByText(/Próxima devolução prevista: .*14\/12/)).toBeInTheDocument()
+    expect(screen.getByText(/ninguém da fila pode pegá-lo agora/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Ver a fila de Piauí/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/Fila de espera · Piauí/)).toBeInTheDocument()
+    expect(await within(dialog).findByText('Carla Teste')).toBeInTheDocument()
   })
 })

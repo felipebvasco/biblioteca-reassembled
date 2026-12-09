@@ -88,10 +88,11 @@ describe('StaffPage', () => {
         },
       },
     })
+    const user = userEvent.setup()
     renderWithProviders(<App />, { route: '/library/1/staff' })
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Ações para Maria da Silva' }))
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Desativar' }))
+    await user.click(await screen.findByRole('button', { name: 'Ações para Maria da Silva' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Desativar' }))
 
     expect(
       await screen.findByText('Uma biblioteca precisa ter sempre pelo menos um proprietário ativo.'),

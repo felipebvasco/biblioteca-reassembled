@@ -31,6 +31,7 @@ urlpatterns = [
         views.ItemQueue.as_view(kind="issue"),
         name="issue-queue",
     ),
+    path(f"{lib}queues/", views.LibraryQueues.as_view(), name="library-queues"),
     path(
         f"{lib}reservations/<int:reservation_id>/remove/",
         views.StaffRemoveFromLine.as_view(),

@@ -74,6 +74,23 @@ export interface StaffReservation extends Reservation {
   member: { id: number; full_name: string; cpf: string }
 }
 
+/** A title with people in line, for the staff Filas page. */
+export interface QueueSummary {
+  item: Loan['item']
+  waiting: number
+  waiting_since: string
+  copies: {
+    total: number
+    free: number
+    on_loan: number
+    awaiting_pickup: number
+    /** Damaged, under repair or lost. */
+    unavailable: number
+  }
+  /** Earliest due date among its loans: when the first person will likely get a copy. */
+  next_due: string | null
+}
+
 export type LoanFilter = 'all' | 'active' | 'requested' | 'soon' | 'overdue'
 
 export interface LibraryLoansPage {
@@ -144,6 +161,8 @@ export const loansApi = {
     api<StaffReservation[]>(
       `${lib(libraryId)}/${kind === 'book' ? 'books' : 'issues'}/${itemId}/queue/`,
     ),
+  queues: (libraryId: number, q: string) =>
+    api<QueueSummary[]>(`${lib(libraryId)}/queues/${q ? `?q=${encodeURIComponent(q)}` : ''}`),
   removeFromLine: (libraryId: number, reservationId: number) =>
     api<void>(`${lib(libraryId)}/reservations/${reservationId}/remove/`, 'POST'),
   settings: (libraryId: number) => api<LoanSettings>(`${lib(libraryId)}/loan-settings/`),

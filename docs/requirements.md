@@ -209,7 +209,8 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Empréstimos page:** every open loan and request of the library in one table, most urgent first (by due date, or pickup deadline for requests), with filters (all, on loan, waiting for pickup, due within 2 days, overdue) and their counts, search by member, CPF, title or registration number, and the pickup/return buttons in each row. Exports (CSV/PDF) come with the Phase 3 reports.
 - **Condition check at every pickup and return:** the form starts with the last condition found; each copy keeps a **condition history** (registration, each pickup and return, staff changes) showing when it changed, who recorded it and on whose loan.
 - **Cannot renew loans on behalf of members.**
-- See the **whole waiting line** of a book or issue (in order, with who would be skipped and why) and remove someone from it. A copy set aside from a line is picked up like any request, marked "Da fila".
+- **Filas page:** every book and magazine issue with people waiting, in one list, longest wait first, with search. Each shows how many are waiting, since when, its copies (free, on loan, waiting for pickup, unavailable) and the next expected return. Clicking one opens its line in a pop-up (full screen on phones).
+- See the **whole waiting line** of a book or issue (in order, with who can't take a copy right now and why) and remove someone from it. A copy set aside from a line is picked up like any other request; staff see no difference.
 - Register fine payments at the counter; confirm simulated online payments; waive fines.
 - Mark copies as damaged, lost or under repair.
 - Regenerate a member's digital card if automatic generation failed.

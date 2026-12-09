@@ -226,3 +226,37 @@ def test_magazine_issue_line(library, worker, member) -> None:
     )
     give_back(staff, library, loan_id)
     assert Loan.objects.filter(member=ana, copy__issue=issue, status=LoanStatus.REQUESTED).exists()
+
+
+def test_queues_page_lists_titles_with_people_waiting(library, worker, member, single, book):
+    staff = client_for(worker)
+    borrow(staff, member, library, single)
+    magazine = Magazine.objects.create(library=library, title="Piauí", age_rating="L")
+    issue = Issue.objects.create(magazine=magazine, number="200", year=2026)
+    catalog.add_copies(issue, 1)
+    request = client_for(member).post(reverse("issue-loan", args=[library.pk, issue.pk]))
+    pickup(staff, library, request.json()["id"])
+    ana, bia = person(library, 2), person(library, 3)
+    reserve(ana, library, single)  # waits longest
+    client_for(bia).post(reverse("issue-reserve", args=[library.pk, issue.pk]))
+    reserve(bia, library, single)
+
+    url = reverse("library-queues", args=[library.pk])
+    lines = staff.get(url).json()
+    assert [(entry["item"]["kind"], entry["waiting"]) for entry in lines] == [
+        ("book", 2),
+        ("issue", 1),
+    ]
+    first = lines[0]
+    assert first["item"]["title"] == "Grande Sertão"
+    assert first["copies"] == {
+        "total": 1,
+        "free": 0,
+        "on_loan": 1,
+        "awaiting_pickup": 0,
+        "unavailable": 0,
+    }
+    assert first["next_due"] is not None
+    assert lines[1]["item"]["detail"] == "200"
+    assert [entry["item"]["title"] for entry in staff.get(url, {"q": "piau"}).json()] == ["Piauí"]
+    assert client_for(member).get(url).status_code == 403

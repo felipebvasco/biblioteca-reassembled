@@ -156,8 +156,8 @@ export function LibraryLoansPage() {
                     </Table.Td>
                     <Table.Td>
                       {loan.status === 'requested' ? (
-                        <Badge color={loan.from_reservation ? 'green' : 'lilac'} variant="light">
-                          {loan.from_reservation ? t('line.fromLine') : t('loanStatus.requested')}
+                        <Badge color="lilac" variant="light">
+                          {t('loanStatus.requested')}
                         </Badge>
                       ) : (
                         <Text size="sm">

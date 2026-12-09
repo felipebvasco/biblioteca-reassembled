@@ -119,7 +119,8 @@
       "circulation": "Entregue pedidos, registre devoluções e veja o que está atrasado.",
       "settings": "Prazo, renovações e limites de empréstimo desta biblioteca.",
       "myLoans": "Seus empréstimos, pedidos e prazos.",
-      "libraryLoans": "Tudo o que está emprestado ou aguardando retirada, do mais urgente ao menos."
+      "libraryLoans": "Tudo o que está emprestado ou aguardando retirada, do mais urgente ao menos.",
+      "queues": "Livros e revistas com pessoas esperando, de quem espera há mais tempo."
     },
     "loansTitle": "Seus empréstimos",
     "loansActive_one": "{{count}} emprestado",
@@ -174,7 +175,8 @@
     "circulation": "Balcão",
     "settings": "Configurações",
     "myLoans": "Meus empréstimos",
-    "libraryLoans": "Empréstimos"
+    "libraryLoans": "Empréstimos",
+    "queues": "Filas"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -667,14 +669,13 @@
     "arrivedTitle": "Seu item da fila chegou!",
     "arrivedText": "\"{{title}}\" está separado para você. Retire no balcão até {{date}}.",
     "noRenewWaiting": "Há alguém na fila por este item, então não dá para renovar: devolva até o prazo.",
-    "fromLine": "Da fila",
     "staffButton_one": "Fila de espera ({{count}})",
     "staffButton_other": "Fila de espera ({{count}})",
     "staffTitle": "Fila de espera",
     "staffHint": "Quando um exemplar volta, ele é separado para a primeira pessoa que puder pegá-lo. Quem não puder no momento é pulado e mantém o lugar.",
     "staffEmpty": "Ninguém na fila.",
     "since": "Na fila desde",
-    "skipped": "Seria pulado",
+    "skipped": "Não pode pegar agora",
     "remove": "Remover",
     "removed": "{{name}} foi removido da fila.",
     "myEmpty": "Você não está em nenhuma fila. Quando um item estiver sem exemplares livres, entre na fila pela página dele."
@@ -686,5 +687,27 @@
     "confirm": "Entrar em {{name}}?",
     "confirmAdult": "Você poderá pedir empréstimos logo em seguida. Pode sair da biblioteca quando quiser.",
     "confirmMinor": "Como você tem menos de 18 anos, a biblioteca precisa aprovar o pedido: vá até lá com seu responsável legal."
+  },
+  "queues": {
+    "title": "Filas de espera",
+    "search": "Buscar pelo título",
+    "empty": "Ninguém está esperando por nenhum item agora.",
+    "noResults": "Nenhuma fila para esta busca.",
+    "book": "Livro",
+    "issue": "Revista · nº {{number}}",
+    "waiting_one": "{{count}} na fila",
+    "waiting_other": "{{count}} na fila",
+    "since": "Esperando desde {{date}}",
+    "free_one": "{{count}} livre",
+    "free_other": "{{count}} livres",
+    "onLoan_one": "{{count}} emprestado",
+    "onLoan_other": "{{count}} emprestados",
+    "awaitingPickup_one": "{{count}} aguardando retirada",
+    "awaitingPickup_other": "{{count}} aguardando retirada",
+    "unavailable_one": "{{count}} indisponível",
+    "unavailable_other": "{{count}} indisponíveis",
+    "nextDue": "Próxima devolução prevista: {{date}}",
+    "freeButBlocked": "Há exemplar livre, mas ninguém da fila pode pegá-lo agora.",
+    "open": "Ver a fila de {{title}}"
   }
 }
