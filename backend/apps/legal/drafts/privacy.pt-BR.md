@@ -2,7 +2,7 @@
 
 ## 1. Quem somos
 
-A plataforma **Biblioteca Reassembled** ("Plataforma") é operada por **[RAZÃO SOCIAL DO OPERADOR], CNPJ [CNPJ DO OPERADOR]**, com sede em [ENDEREÇO].
+A plataforma **Hub dos Livros** ("Plataforma") é operada por **[RAZÃO SOCIAL DO OPERADOR], CNPJ [CNPJ DO OPERADOR]**, com sede em [ENDEREÇO].
 
 A Plataforma é usada por **bibliotecas particulares independentes**. Cada biblioteca decide como usa os dados dos seus membros e é a **controladora** desses dados, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD). A Plataforma atua como **operadora**, tratando esses dados em nome das bibliotecas, e como **controladora** dos dados da sua conta na Plataforma (cadastro e acesso).
 

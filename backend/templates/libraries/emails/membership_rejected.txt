@@ -4,6 +4,6 @@
 
 {% translate "Reason:" %} {{ reason }}
 
-{% blocktranslate %}You can send a new request later on Biblioteca Reassembled:{% endblocktranslate %}
+{% blocktranslate %}You can send a new request later on Hub dos Livros:{% endblocktranslate %}
 
 {{ link }}{% endautoescape %}

@@ -28,7 +28,7 @@ def send_verification_email(user: User) -> None:
     link = _frontend_link("/verify-email", user, email_verification_token.make_token(user))
     _send(
         user,
-        _("Confirm your email - Biblioteca Reassembled"),
+        _("Confirm your email - Hub dos Livros"),
         "accounts/emails/verify_email.txt",
         link,
     )
@@ -38,7 +38,7 @@ def send_password_reset_email(user: User) -> None:
     link = _frontend_link("/reset-password", user, default_token_generator.make_token(user))
     _send(
         user,
-        _("Reset your password - Biblioteca Reassembled"),
+        _("Reset your password - Hub dos Livros"),
         "accounts/emails/password_reset.txt",
         link,
     )
@@ -53,7 +53,7 @@ def send_staff_invitation_email(user: User, library_name: str, role: str) -> Non
         {"user": user, "link": link, "library": library_name, "role": role},
     )
     send_mail(
-        _("You have been invited to %(library)s - Biblioteca Reassembled")
+        _("You have been invited to %(library)s - Hub dos Livros")
         % {"library": library_name},
         body,
         settings.DEFAULT_FROM_EMAIL,
@@ -73,7 +73,7 @@ def send_staff_added_email(user: User, library_name: str, role: str) -> None:
         },
     )
     send_mail(
-        _("New role at %(library)s - Biblioteca Reassembled") % {"library": library_name},
+        _("New role at %(library)s - Hub dos Livros") % {"library": library_name},
         body,
         settings.DEFAULT_FROM_EMAIL,
         [user.email],

@@ -1,4 +1,4 @@
-# Brazilian Portuguese translations for Biblioteca Reassembled.
+# Brazilian Portuguese translations for Hub dos Livros.
 #
 msgid ""
 msgstr ""
@@ -31,22 +31,22 @@ msgid "Dates"
 msgstr "Datas"
 
 #: apps/accounts/emails.py:31
-msgid "Confirm your email - Biblioteca Reassembled"
-msgstr "Confirme seu e-mail - Biblioteca Reassembled"
+msgid "Confirm your email - Hub dos Livros"
+msgstr "Confirme seu e-mail - Hub dos Livros"
 
 #: apps/accounts/emails.py:41
-msgid "Reset your password - Biblioteca Reassembled"
-msgstr "Redefina sua senha - Biblioteca Reassembled"
+msgid "Reset your password - Hub dos Livros"
+msgstr "Redefina sua senha - Hub dos Livros"
 
 #: apps/accounts/emails.py:56
 #, python-format
-msgid "You have been invited to %(library)s - Biblioteca Reassembled"
-msgstr "Você foi convidado(a) para %(library)s - Biblioteca Reassembled"
+msgid "You have been invited to %(library)s - Hub dos Livros"
+msgstr "Você foi convidado(a) para %(library)s - Hub dos Livros"
 
 #: apps/accounts/emails.py:76
 #, python-format
-msgid "New role at %(library)s - Biblioteca Reassembled"
-msgstr "Nova função em %(library)s - Biblioteca Reassembled"
+msgid "New role at %(library)s - Hub dos Livros"
+msgstr "Nova função em %(library)s - Hub dos Livros"
 
 #: apps/accounts/lockout.py:10 apps/accounts/views.py:142
 msgid "Too many failed attempts. Try again in 15 minutes."
@@ -500,13 +500,13 @@ msgstr "Os documentos foram atualizados. Recarregue a página e revise-os."
 
 #: apps/libraries/emails.py:22
 #, python-format
-msgid "Membership approved at %(library)s - Biblioteca Reassembled"
-msgstr "Entrada aprovada em %(library)s - Biblioteca Reassembled"
+msgid "Membership approved at %(library)s - Hub dos Livros"
+msgstr "Entrada aprovada em %(library)s - Hub dos Livros"
 
 #: apps/libraries/emails.py:49
 #, python-format
-msgid "Membership request at %(library)s - Biblioteca Reassembled"
-msgstr "Pedido de entrada em %(library)s - Biblioteca Reassembled"
+msgid "Membership request at %(library)s - Hub dos Livros"
+msgstr "Pedido de entrada em %(library)s - Hub dos Livros"
 
 #: apps/libraries/models.py:11
 msgid "name"
@@ -674,7 +674,9 @@ msgstr "Você não é membro desta biblioteca."
 msgid ""
 "Request sent. Go to the library with your legal guardian so the staff can "
 "approve it."
-msgstr "Pedido enviado. Vá à biblioteca com seu responsável legal para que a equipe possa aprová-lo."
+msgstr ""
+"Pedido enviado. Vá à biblioteca com seu responsável legal para que a equipe "
+"possa aprová-lo."
 
 #: templates/accounts/emails/password_reset.txt:1
 #: templates/accounts/emails/staff_added.txt:1
@@ -705,20 +707,20 @@ msgstr ""
 #: templates/accounts/emails/staff_added.txt:3
 #, python-format
 msgid ""
-"You have been added as %(role)s at %(library)s on Biblioteca Reassembled. "
-"Log in with your usual CPF and password:"
+"You have been added as %(role)s at %(library)s on Hub dos Livros. Log in "
+"with your usual CPF and password:"
 msgstr ""
-"Você foi adicionado(a) como %(role)s em %(library)s na Biblioteca "
-"Reassembled. Entre com seu CPF e senha de sempre:"
+"Você foi adicionado(a) como %(role)s em %(library)s no Hub dos Livros. Entre "
+"com seu CPF e senha de sempre:"
 
 #: templates/accounts/emails/staff_invitation.txt:3
 #, python-format
 msgid ""
-"You have been added as %(role)s at %(library)s on Biblioteca Reassembled. "
-"Create your password by opening the link below:"
+"You have been added as %(role)s at %(library)s on Hub dos Livros. Create "
+"your password by opening the link below:"
 msgstr ""
-"Você foi adicionado(a) como %(role)s em %(library)s na Biblioteca "
-"Reassembled. Crie sua senha abrindo o link abaixo:"
+"Você foi adicionado(a) como %(role)s em %(library)s no Hub dos Livros. Crie "
+"sua senha abrindo o link abaixo:"
 
 #: templates/accounts/emails/staff_invitation.txt:7
 msgid ""
@@ -730,11 +732,11 @@ msgstr ""
 
 #: templates/accounts/emails/verify_email.txt:3
 msgid ""
-"Thanks for signing up for Biblioteca Reassembled. Confirm your email address "
-"by opening the link below:"
+"Thanks for signing up for Hub dos Livros. Confirm your email address by "
+"opening the link below:"
 msgstr ""
-"Obrigado por se cadastrar na Biblioteca Reassembled. Confirme seu endereço "
-"de e-mail abrindo o link abaixo:"
+"Obrigado por se cadastrar no Hub dos Livros. Confirme seu endereço de e-mail "
+"abrindo o link abaixo:"
 
 #: templates/accounts/emails/verify_email.txt:7
 msgid "If you did not create this account, you can ignore this email."
@@ -744,21 +746,27 @@ msgstr "Se você não criou esta conta, pode ignorar este e-mail."
 #, python-format
 msgid ""
 "Your request to join %(library)s was approved. You are now a member and can "
-"use the library on Biblioteca Reassembled:"
-msgstr "Seu pedido para entrar em %(library)s foi aprovado. Agora você é membro e pode usar a biblioteca no Biblioteca Reassembled:"
+"use the library on Hub dos Livros:"
+msgstr ""
+"Seu pedido para entrar em %(library)s foi aprovado. Agora você é membro e "
+"pode usar a biblioteca no Hub dos Livros:"
 
 #: templates/libraries/emails/membership_approved_guardian.txt:3
 #, python-format
 msgid ""
 "With your authorization, %(member_name)s is now a member of %(library)s on "
-"Biblioteca Reassembled."
-msgstr "Com a sua autorização, %(member_name)s agora é membro de %(library)s no Biblioteca Reassembled."
+"Hub dos Livros."
+msgstr ""
+"Com a sua autorização, %(member_name)s agora é membro de %(library)s no Hub "
+"dos Livros."
 
 #: templates/libraries/emails/membership_approved_guardian.txt:5
 msgid ""
 "As the legal guardian, you will receive notices about due dates and fines, "
 "and fines are billed to you."
-msgstr "Como responsável legal, você receberá avisos sobre prazos de devolução e multas, e as multas serão cobradas de você."
+msgstr ""
+"Como responsável legal, você receberá avisos sobre prazos de devolução e "
+"multas, e as multas serão cobradas de você."
 
 #: templates/libraries/emails/membership_approved_guardian.txt:7
 msgid "If you did not authorize this, please contact the library."
@@ -774,5 +782,5 @@ msgid "Reason:"
 msgstr "Motivo:"
 
 #: templates/libraries/emails/membership_rejected.txt:7
-msgid "You can send a new request later on Biblioteca Reassembled:"
-msgstr "Você pode enviar um novo pedido depois no Biblioteca Reassembled:"
+msgid "You can send a new request later on Hub dos Livros:"
+msgstr "Você pode enviar um novo pedido depois no Hub dos Livros:"

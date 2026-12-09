@@ -1,6 +1,6 @@
 {% load i18n %}{% autoescape off %}{% blocktranslate with name=user.get_short_name %}Hello, {{ name }}!{% endblocktranslate %}
 
-{% blocktranslate %}You have been added as {{ role }} at {{ library }} on Biblioteca Reassembled. Create your password by opening the link below:{% endblocktranslate %}
+{% blocktranslate %}You have been added as {{ role }} at {{ library }} on Hub dos Livros. Create your password by opening the link below:{% endblocktranslate %}
 
 {{ link }}
 

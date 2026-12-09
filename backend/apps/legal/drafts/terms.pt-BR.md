@@ -2,7 +2,7 @@
 
 ## 1. Aceitação
 
-Ao criar uma conta ou usar a plataforma **Biblioteca Reassembled** ("Plataforma"), operada por **[RAZÃO SOCIAL DO OPERADOR], CNPJ [CNPJ DO OPERADOR]**, você concorda com estes Termos de Uso e com a Política de Privacidade.
+Ao criar uma conta ou usar a plataforma **Hub dos Livros** ("Plataforma"), operada por **[RAZÃO SOCIAL DO OPERADOR], CNPJ [CNPJ DO OPERADOR]**, você concorda com estes Termos de Uso e com a Política de Privacidade.
 
 ## 2. O que é a Plataforma
 

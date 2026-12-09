@@ -19,7 +19,7 @@ def _login_link() -> str:
 
 def send_membership_approved(request: MembershipRequest) -> None:
     library = request.library.name
-    subject = _("Membership approved at %(library)s - Biblioteca Reassembled") % {
+    subject = _("Membership approved at %(library)s - Hub dos Livros") % {
         "library": library
     }
     context = {"member": request.user, "library": library, "link": _login_link()}
@@ -46,7 +46,7 @@ def send_membership_approved(request: MembershipRequest) -> None:
 def send_membership_rejected(request: MembershipRequest) -> None:
     library = request.library.name
     send_mail(
-        _("Membership request at %(library)s - Biblioteca Reassembled") % {"library": library},
+        _("Membership request at %(library)s - Hub dos Livros") % {"library": library},
         render_to_string(
             "libraries/emails/membership_rejected.txt",
             {
