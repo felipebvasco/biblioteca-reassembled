@@ -177,8 +177,10 @@ Members edit their **own** personal data; staff cannot edit it.
 
 ### 4.4 Features
 
-- Search the catalog (title, author, ISBN, subject) and see availability.
+- **Browse any library's catalog**, even before joining (helps choosing a library); only members borrow.
+- Search by title, author, publisher, ISBN and genre; filter by genre, age rating and "available now".
 - **Book page:** full details plus the number of copies available.
+- Books rated above a minor's age stay visible with the label **"Não disponível para a sua idade"** and no borrow or reserve button.
 - **Current loans** with a due-date countdown that goes **green → yellow → red** as the deadline approaches.
 - **Renew online, only before the due date.** After the due date the book must be returned and borrowed again.
 - **Reserve** a book that is checked out, or join its waiting list.
@@ -192,9 +194,14 @@ Members edit their **own** personal data; staff cannot edit it.
 
 - Register members in person; approve or refuse library join requests from members aged 15–17 (§4.3).
 - Block and unblock members. **Cannot edit members' personal data.**
-- Register books and magazines and their individual copies (*exemplares*).
-- **ISBN lookup:** on entering an ISBN, fetch title, author, publisher, year, pages, synopsis and cover, trying in order **BrasilAPI → Google Books → Open Library**; fill in manually if none find it. The worker reviews before saving.
-- Set the age rating (*classificação indicativa*) of books.
+- Register books and magazines and their individual copies (*exemplares*). Magazines: a title (ISSN) with issues, each issue with its own copies.
+- **ISBN lookup:** on entering an ISBN (10 or 13 digits, validated and stored as ISBN-13), fetch title, subtitle, authors, publisher, year, pages, language, synopsis, cover and, when Open Library has it, the CDD number, asking **BrasilAPI → Google Books → Open Library**. The first service that knows the book wins; later ones only fill empty fields. Each field shows which service it came from until edited. Fill in manually if none find it. The worker reviews before saving. Results are cached for a day; an optional `GOOGLE_BOOKS_API_KEY` raises Google's daily limit.
+- **Book data kept per library:** each library has its own record of a book (an ISBN appears once per library).
+- **Age rating** (*classificação indicativa*: L, 10, 12, 14, 16, 18) is **required** and always chosen by staff: the services do not provide the Brazilian rating. When Google marks a book as adult content, the form suggests 18.
+- **Genres:** several per book. A standard list (Romance, Aventura, Policial, Suspense, Terror, Fantasia, Ficção científica, Drama, Humor, Poesia, Biografia, História, Autoajuda, Religião, Infantil, Juvenil, Didático, Quadrinhos) plus genres each library's **managers and owners** add for themselves. The lookup suggests genres from the services' categories; staff confirm.
+- **Shelf location** (typed by staff) and optional **classification** (CDD/CDU).
+- **Covers** are downloaded once and stored by the platform, never loaded from third-party servers in visitors' browsers (their IPs would leak). Staff can upload their own photo; every image is re-encoded (JPEG, max. 600×900), which also strips metadata such as GPS location.
+- **Copies:** each gets a **registration number** (*número de tombo*) assigned automatically, **in sequence per library without gaps** (000001, 000002…), plus condition, acquisition (purchase, donation, other) and date.
 - Check out loans and register returns (through on-screen buttons; no barcode scanner).
 - **Cannot renew loans on behalf of members.**
 - Manage reservations; confirm when a member **picks up** a reserved book (checkbox).
