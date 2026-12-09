@@ -40,6 +40,7 @@ import { BookCover } from '../components/BookCover'
 import { BorrowPanel } from '../components/BorrowPanel'
 import { CopiesSection } from '../components/CopiesSection'
 import { CoverActions } from '../components/CoverActions'
+import { QueueButton } from '../components/QueueButton'
 import { ArrowLeftIcon, LockIcon, PlusIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
 import { currentYear, issueDate, monthOptions } from '../utils/issues'
@@ -314,12 +315,24 @@ function IssueCard({
             libraryId={libraryId}
             request={() => loansApi.requestIssue(libraryId, issue.id)}
             myLoan={issue.my_loan}
+            reserve={() => loansApi.reserveIssue(libraryId, issue.id)}
+            myReservation={issue.my_reservation}
             available={issue.copies_available}
             restricted={restricted}
             active={issue.is_active && magazineActive}
             onChange={onChange}
             compact
           />
+          {isStaff && (
+            <QueueButton
+              libraryId={libraryId}
+              kind="issue"
+              itemId={issue.id}
+              length={issue.queue_length ?? 0}
+              onChange={onChange}
+              compact
+            />
+          )}
           {isStaff && issue.notes && (
             <Text size="sm" c="dimmed">
               {issue.notes}

@@ -128,7 +128,9 @@
     "loansRequested_other": "{{count}} aguardando retirada",
     "loansSoon_one": "{{count}} vence em breve",
     "loansSoon_other": "{{count}} vencem em breve",
-    "loansSeeAll": "Ver todos"
+    "loansSeeAll": "Ver todos",
+    "loansInLine_one": "{{count}} na fila",
+    "loansInLine_other": "{{count}} na fila"
   },
   "notFound": {
     "title": "Página não encontrada",
@@ -193,7 +195,13 @@
     "pendingBadge": "Aguardando aprovação",
     "pendingHint": "Vá à biblioteca com seu responsável legal para a equipe aprovar seu pedido.",
     "rejected": "Pedido recusado: {{reason}}",
-    "seeCatalog": "Ver acervo"
+    "seeCatalog": "Ver acervo",
+    "leaveOnLoan_one": "Você ainda tem {{count}} item emprestado aqui: devolva antes de sair.",
+    "leaveOnLoan_other": "Você ainda tem {{count}} itens emprestados aqui: devolva antes de sair.",
+    "leaveRequests_one": "Seu pedido aguardando retirada será cancelado.",
+    "leaveRequests_other": "Seus {{count}} pedidos aguardando retirada serão cancelados.",
+    "leaveLines_one": "Você sairá da fila de espera em que está.",
+    "leaveLines_other": "Você sairá das {{count}} filas de espera em que está."
   },
   "staff": {
     "title": "Equipe",
@@ -591,7 +599,9 @@
     "max_activeHint": "Empréstimos mais pedidos aguardando retirada.",
     "pickup_days": "Dias para retirar um pedido",
     "pickup_daysHint": "Depois disso o pedido expira e o exemplar é liberado.",
-    "weekendHint": "Prazos de devolução e de retirada que caem no sábado ou domingo passam para segunda-feira."
+    "weekendHint": "Prazos de devolução e de retirada que caem no sábado ou domingo passam para segunda-feira.",
+    "max_reservations": "Filas por membro",
+    "max_reservationsHint": "Em quantas filas de espera um membro pode estar ao mesmo tempo (0 = sem reservas)."
   },
   "copyHistory": {
     "button": "Histórico",
@@ -638,5 +648,35 @@
     "summaryActive_zero": "Nenhum emprestado",
     "summaryOverdue_zero": "Nenhum atrasado",
     "summaryRequested_zero": "Nenhum aguardando retirada"
+  },
+  "line": {
+    "join": "Entrar na fila de espera",
+    "confirmJoin": "Entrar na fila",
+    "explain_one": "Nenhum exemplar está livre agora. Quando um voltar, ele é separado para a primeira pessoa da fila que puder pegá-lo, e você retira no balcão até o fim do próximo dia útil. O empréstimo dura {{days}} dias. Você pode sair da fila quando quiser.",
+    "explain_other": "Nenhum exemplar está livre agora. Quando um voltar, ele é separado para a primeira pessoa da fila que puder pegá-lo, e você retira no balcão em até {{count}} dias úteis. O empréstimo dura {{days}} dias. Você pode sair da fila quando quiser.",
+    "joined_ordinal_one": "Você entrou na fila: {{count}}º lugar.",
+    "joined_ordinal_other": "Você entrou na fila: {{count}}º lugar.",
+    "position_ordinal_one": "Você é o {{count}}º da fila",
+    "position_ordinal_other": "Você é o {{count}}º da fila",
+    "howItWorks": "Quando um exemplar voltar, ele é separado para você e aparece em Meus empréstimos.",
+    "blocked": "Se um exemplar voltasse agora, você seria pulado (sem perder o lugar): {{reason}}",
+    "leave": "Sair da fila",
+    "leaveConfirm": "Sair da fila? Se entrar de novo depois, vai para o fim.",
+    "left": "Você saiu da fila.",
+    "myTitle": "Na fila",
+    "arrived": "Chegou da sua fila!",
+    "arrivedTitle": "Seu item da fila chegou!",
+    "arrivedText": "\"{{title}}\" está separado para você. Retire no balcão até {{date}}.",
+    "noRenewWaiting": "Há alguém na fila por este item, então não dá para renovar: devolva até o prazo.",
+    "fromLine": "Da fila",
+    "staffButton_one": "Fila de espera ({{count}})",
+    "staffButton_other": "Fila de espera ({{count}})",
+    "staffTitle": "Fila de espera",
+    "staffHint": "Quando um exemplar volta, ele é separado para a primeira pessoa que puder pegá-lo. Quem não puder no momento é pulado e mantém o lugar.",
+    "staffEmpty": "Ninguém na fila.",
+    "since": "Na fila desde",
+    "skipped": "Seria pulado",
+    "remove": "Remover",
+    "removed": "{{name}} foi removido da fila."
   }
 }

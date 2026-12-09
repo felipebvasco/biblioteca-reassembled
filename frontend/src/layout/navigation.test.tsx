@@ -14,6 +14,7 @@ function renderAs(user: Partial<User>, route = '/') {
     'GET /api/auth/me/': { body: { ...MARIA, ...user } },
     'GET /api/health/': HEALTH,
     'GET /api/loans/': { body: [] },
+    'GET /api/reservations/': { body: [] },
   })
   renderWithProviders(<App />, { route })
 }

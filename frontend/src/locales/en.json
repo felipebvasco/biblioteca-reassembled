@@ -128,7 +128,9 @@
     "loansRequested_other": "{{count}} waiting for pickup",
     "loansSoon_one": "{{count}} due soon",
     "loansSoon_other": "{{count}} due soon",
-    "loansSeeAll": "See all"
+    "loansSeeAll": "See all",
+    "loansInLine_one": "{{count}} in line",
+    "loansInLine_other": "{{count}} in line"
   },
   "notFound": {
     "title": "Page not found",
@@ -193,7 +195,13 @@
     "pendingBadge": "Waiting for approval",
     "pendingHint": "Go to the library with your legal guardian so the staff can approve your request.",
     "rejected": "Request refused: {{reason}}",
-    "seeCatalog": "See catalog"
+    "seeCatalog": "See catalog",
+    "leaveOnLoan_one": "You still have {{count}} item on loan here: return it before leaving.",
+    "leaveOnLoan_other": "You still have {{count}} items on loan here: return them before leaving.",
+    "leaveRequests_one": "Your request waiting for pickup will be cancelled.",
+    "leaveRequests_other": "Your {{count}} requests waiting for pickup will be cancelled.",
+    "leaveLines_one": "You will leave the waiting line you are in.",
+    "leaveLines_other": "You will leave the {{count}} waiting lines you are in."
   },
   "staff": {
     "title": "Staff",
@@ -591,7 +599,9 @@
     "max_activeHint": "Loans plus requests waiting for pickup.",
     "pickup_days": "Days to pick up a request",
     "pickup_daysHint": "After that, the request expires and the copy is released.",
-    "weekendHint": "Due dates and pickup deadlines that fall on a Saturday or Sunday move to Monday."
+    "weekendHint": "Due dates and pickup deadlines that fall on a Saturday or Sunday move to Monday.",
+    "max_reservations": "Waiting lines per member",
+    "max_reservationsHint": "How many lines a member can be in at once (0 = no reservations)."
   },
   "copyHistory": {
     "button": "History",
@@ -638,5 +648,39 @@
     "summaryActive_zero": "None on loan",
     "summaryOverdue_zero": "None overdue",
     "summaryRequested_zero": "None waiting for pickup"
+  },
+  "line": {
+    "join": "Join the waiting line",
+    "confirmJoin": "Join the line",
+    "explain_one": "No copy is free right now. When one comes back, we set it aside for the first person in line who can borrow it, and you pick it up at the counter by the end of the next business day. The loan then lasts {{days}} days. You can leave the line at any time.",
+    "explain_other": "No copy is free right now. When one comes back, we set it aside for the first person in line who can borrow it, and you pick it up at the counter within {{count}} business days. The loan then lasts {{days}} days. You can leave the line at any time.",
+    "joined_ordinal_one": "You're in line: {{count}}st.",
+    "joined_ordinal_two": "You're in line: {{count}}nd.",
+    "joined_ordinal_few": "You're in line: {{count}}rd.",
+    "joined_ordinal_other": "You're in line: {{count}}th.",
+    "position_ordinal_one": "You are {{count}}st in line",
+    "position_ordinal_two": "You are {{count}}nd in line",
+    "position_ordinal_few": "You are {{count}}rd in line",
+    "position_ordinal_other": "You are {{count}}th in line",
+    "howItWorks": "When a copy comes back it is set aside for you, and it shows up in My loans.",
+    "blocked": "If a copy came back now, you would be skipped (you keep your place): {{reason}}",
+    "leave": "Leave the line",
+    "leaveConfirm": "Leave the line? If you join again later, you go to the end.",
+    "left": "You left the line.",
+    "myTitle": "In line",
+    "arrived": "Arrived from your line!",
+    "arrivedTitle": "Your item from the line arrived!",
+    "arrivedText": "\"{{title}}\" is set aside for you. Pick it up at the counter by {{date}}.",
+    "noRenewWaiting": "Someone is waiting for this item, so it cannot be renewed: return it by the due date.",
+    "fromLine": "From the line",
+    "staffButton_one": "Waiting line ({{count}})",
+    "staffButton_other": "Waiting line ({{count}})",
+    "staffTitle": "Waiting line",
+    "staffHint": "When a copy comes back it is set aside for the first person who can borrow it. Anyone who can't right now is skipped and keeps their place.",
+    "staffEmpty": "Nobody is waiting.",
+    "since": "In line since",
+    "skipped": "Would be skipped",
+    "remove": "Remove",
+    "removed": "{{name}} was removed from the line."
   }
 }

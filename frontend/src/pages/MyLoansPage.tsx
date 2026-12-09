@@ -21,9 +21,10 @@ import { Link } from 'react-router'
 
 import { formatRegistration } from '../api/catalog'
 import { ApiError } from '../api/client'
-import { loansApi, type Loan } from '../api/loans'
+import { loansApi, type Loan, type Reservation } from '../api/loans'
 import { BookCover } from '../components/BookCover'
 import { DueCountdown } from '../components/DueCountdown'
+import { ClockIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
 import { daysUntil, shortDate } from '../utils/dates'
 import { itemLink, itemTitle } from '../utils/loans'
@@ -33,6 +34,12 @@ export function MyLoansPage() {
   const { t } = useTranslation()
   const [scope, setScope] = useState<'current' | 'history'>('current')
   const { data: loans, reload } = useApiData(() => loansApi.mine(scope), scope)
+  const { data: lines, reload: reloadLines } = useApiData(() => loansApi.myReservations(), 'lines')
+  const refresh = () => {
+    reload()
+    reloadLines()
+  }
+  const waiting = scope === 'current' ? (lines ?? []) : []
 
   return (
     <Stack py="md">
@@ -49,15 +56,29 @@ export function MyLoansPage() {
       />
       {loans === null ? (
         <Loader />
-      ) : loans.length === 0 ? (
+      ) : loans.length === 0 && waiting.length === 0 ? (
         <Text c="dimmed" py="lg">
           {t(scope === 'current' ? 'myLoans.empty' : 'myLoans.emptyHistory')}
         </Text>
       ) : scope === 'current' ? (
         <Stack>
           {loans.map((loan) => (
-            <LoanCard key={loan.id} loan={loan} onChange={reload} />
+            <LoanCard key={loan.id} loan={loan} onChange={refresh} />
           ))}
+          {waiting.length > 0 && (
+            <>
+              <Title order={3} size="h4" mt="sm">
+                {t('line.myTitle')}
+              </Title>
+              {waiting.map((reservation) => (
+                <ReservationCard
+                  key={reservation.id}
+                  reservation={reservation}
+                  onChange={refresh}
+                />
+              ))}
+            </>
+          )}
         </Stack>
       ) : (
         <HistoryTable loans={loans} />
@@ -80,7 +101,9 @@ function LoanCard({ loan, onChange }: { loan: Loan; onChange: () => void }) {
         const renewed = await loansApi.renew(loan.id)
         notifications.show({
           color: 'green',
-          message: t('myLoans.renewed', { date: shortDate(renewed.due_date ?? '', language) }),
+          message: t('myLoans.renewed', {
+            date: shortDate(renewed.due_date ?? '', language),
+          }),
         })
       } else {
         await loansApi.cancel(loan.id)
@@ -111,14 +134,23 @@ function LoanCard({ loan, onChange }: { loan: Loan; onChange: () => void }) {
               {itemTitle(loan, t)}
             </Anchor>
             <Text size="sm" c="dimmed">
-              {loan.library.name} · {t('myLoans.copy', { number: formatRegistration(loan.registration_number) })}
+              {loan.library.name} ·{' '}
+              {t('myLoans.copy', {
+                number: formatRegistration(loan.registration_number),
+              })}
             </Text>
           </div>
           {loan.status === 'requested' ? (
             <>
-              <Badge color="lilac" variant="light" style={{ alignSelf: 'flex-start' }}>
-                {t('myLoans.waitingPickup')}
-              </Badge>
+              {loan.from_reservation ? (
+                <Badge color="green" variant="light" style={{ alignSelf: 'flex-start' }}>
+                  {t('line.arrived')}
+                </Badge>
+              ) : (
+                <Badge color="lilac" variant="light" style={{ alignSelf: 'flex-start' }}>
+                  {t('myLoans.waitingPickup')}
+                </Badge>
+              )}
               <DueCountdown date={loan.hold_until} kind="pickup" />
               <Text size="xs" c="dimmed">
                 {t('myLoans.pickupHint')}
@@ -134,9 +166,13 @@ function LoanCard({ loan, onChange }: { loan: Loan; onChange: () => void }) {
                   </Alert>
                 ) : (
                   <Text size="xs" c="dimmed">
-                    {loan.renewals_left > 0
-                      ? t('myLoans.renewalsLeft', { count: loan.renewals_left })
-                      : t('myLoans.noRenewals')}
+                    {loan.someone_waiting
+                      ? t('line.noRenewWaiting')
+                      : loan.renewals_left > 0
+                        ? t('myLoans.renewalsLeft', {
+                            count: loan.renewals_left,
+                          })
+                        : t('myLoans.noRenewals')}
                   </Text>
                 )}
               </>
@@ -229,6 +265,89 @@ function HistoryTable({ loans }: { loans: Loan[] }) {
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+    </Card>
+  )
+}
+
+function ReservationCard({
+  reservation,
+  onChange,
+}: {
+  reservation: Reservation
+  onChange: () => void
+}) {
+  const { t } = useTranslation()
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  async function leave() {
+    setBusy(true)
+    try {
+      await loansApi.leaveLine(reservation.id)
+      notifications.show({ color: 'green', message: t('line.left') })
+      onChange()
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        message: err instanceof ApiError ? err.message : t('errors.unexpected'),
+      })
+    } finally {
+      setBusy(false)
+      setConfirm(false)
+    }
+  }
+
+  return (
+    <Card>
+      <Group align="flex-start" wrap="nowrap" gap="md">
+        <Box w={64} style={{ flexShrink: 0 }}>
+          <BookCover src={reservation.item.cover_url} title={reservation.item.title} />
+        </Box>
+        <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
+          <div>
+            <Anchor component={Link} to={itemLink(reservation)} fw={700} c="inherit">
+              {itemTitle(reservation, t)}
+            </Anchor>
+            <Text size="sm" c="dimmed">
+              {reservation.library.name}
+            </Text>
+          </div>
+          <Group gap={6} wrap="nowrap">
+            <ClockIcon size={16} />
+            <Text size="sm" fw={700}>
+              {t('line.position', {
+                count: reservation.position,
+                ordinal: true,
+              })}
+            </Text>
+          </Group>
+          {reservation.blocked ? (
+            <Alert color="yellow" p="xs">
+              <Text size="sm">{t('line.blocked', { reason: reservation.blocked.message })}</Text>
+            </Alert>
+          ) : (
+            <Text size="xs" c="dimmed">
+              {t('line.howItWorks')}
+            </Text>
+          )}
+        </Stack>
+        <Button size="xs" variant="subtle" color="red" onClick={() => setConfirm(true)}>
+          {t('line.leave')}
+        </Button>
+      </Group>
+      <Modal opened={confirm} onClose={() => setConfirm(false)} title={t('line.leave')}>
+        <Stack>
+          <Text>{t('line.leaveConfirm')}</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setConfirm(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button color="red" loading={busy} onClick={() => void leave()}>
+              {t('line.leave')}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Card>
   )
 }
