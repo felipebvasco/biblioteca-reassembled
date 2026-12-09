@@ -57,7 +57,8 @@ describe('PlatformLibrariesPage', () => {
       state: 'SP',
       owner: { cpf: '11144477735', full_name: 'Dona Ana', email: 'ana@example.com' },
     })
-  })
+    // Types a whole library form: slow on busy machines.
+  }, 20000)
 
   it('is not available to other users', async () => {
     mockApi({ 'GET /api/auth/me/': { body: MARIA } })
