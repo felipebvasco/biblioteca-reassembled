@@ -9,7 +9,7 @@ from django.db.models import Max
 from apps.libraries.models import Library
 
 from . import covers
-from .models import Book, Copy, Issue, Magazine
+from .models import Book, ConditionSource, Copy, CopyConditionLog, Issue, Magazine
 
 COVER_TOKEN_SECONDS = 3600
 
@@ -40,12 +40,17 @@ def add_copies(item: Book | Issue, count: int, **copy_data) -> list[Copy]:
     Library.objects.select_for_update().get(pk=library_id)
     last = Copy.objects.filter(library_id=library_id).aggregate(n=Max("registration_number"))
     start = (last["n"] or 0) + 1
-    return [
+    copies = [
         Copy.objects.create(
             library_id=library_id, registration_number=start + i, **owner, **copy_data
         )
         for i in range(count)
     ]
+    CopyConditionLog.objects.bulk_create(
+        CopyConditionLog(copy=c, condition=c.condition, source=ConditionSource.REGISTERED)
+        for c in copies
+    )
+    return copies
 
 
 @transaction.atomic
@@ -84,3 +89,26 @@ def create_issue(
     if copies:
         add_copies(issue, copies, **(copy_data or {}))
     return issue
+
+
+def record_condition(
+    copy: Copy, condition: str, *, source: str, by=None, loan=None, notes: str = ""
+) -> CopyConditionLog:
+    """Save the condition a copy was found in, and keep it in the copy's history.
+
+    Pickups and returns are always recorded (even unchanged: "checked, still good");
+    staff edits only when the condition changes.
+    """
+    previous = copy.condition
+    if condition != previous:
+        copy.condition = condition
+        copy.save(update_fields=["condition"])
+    return CopyConditionLog.objects.create(
+        copy=copy,
+        condition=condition,
+        previous=previous,
+        source=source,
+        loan=loan,
+        notes=notes,
+        changed_by=by,
+    )

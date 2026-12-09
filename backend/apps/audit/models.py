@@ -43,6 +43,13 @@ class Action(models.TextChoices):
     MAGAZINE_REACTIVATED = "catalog.magazine_reactivated", _("Magazine reactivated")
     ISSUE_CREATED = "catalog.issue_created", _("Issue registered")
     ISSUE_UPDATED = "catalog.issue_updated", _("Issue updated")
+    # Loans
+    LOAN_REQUESTED = "loans.requested", _("Loan requested")
+    LOAN_PICKED_UP = "loans.picked_up", _("Loan picked up")
+    LOAN_RENEWED = "loans.renewed", _("Loan renewed")
+    LOAN_RETURNED = "loans.returned", _("Loan returned")
+    LOAN_CANCELLED = "loans.cancelled", _("Loan request cancelled")
+    LOAN_SETTINGS_UPDATED = "loans.settings_updated", _("Loan rules changed")
     # Privacy
     PERSONAL_DATA_VIEWED = "privacy.personal_data_viewed", _("Personal data viewed")
     GUARDIAN_REMOVED = "privacy.guardian_removed", _("Guardian data deleted (turned 18)")

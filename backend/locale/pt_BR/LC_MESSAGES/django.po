@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 10:00-0300\n"
+"POT-Creation-Date: 2026-12-09 10:44-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -374,8 +374,8 @@ msgstr "Exemplar atualizado"
 msgid "Genre created"
 msgstr "Gênero criado"
 
-#: apps/audit/models.py:40
 #
+#: apps/audit/models.py:40
 msgid "Magazine registered"
 msgstr "Revista cadastrada"
 
@@ -384,85 +384,110 @@ msgid "Magazine updated"
 msgstr "Revista atualizada"
 
 #
-#: apps/audit/models.py:42
 #
+#: apps/audit/models.py:42
 msgid "Magazine deactivated"
 msgstr "Revista desativada"
 
-#: apps/audit/models.py:43
 #
+#: apps/audit/models.py:43
 msgid "Magazine reactivated"
 msgstr "Revista reativada"
 
 #
-#: apps/audit/models.py:44
 #
+#: apps/audit/models.py:44
 msgid "Issue registered"
 msgstr "Edição cadastrada"
 
 #
-#: apps/audit/models.py:45
 #
+#: apps/audit/models.py:45
 msgid "Issue updated"
 msgstr "Edição atualizada"
 
 #: apps/audit/models.py:47
+#
+msgid "Loan requested"
+msgstr "Empréstimo pedido"
+
+#: apps/audit/models.py:48
+msgid "Loan picked up"
+msgstr "Empréstimo retirado"
+
+#: apps/audit/models.py:49
+msgid "Loan renewed"
+msgstr "Empréstimo renovado"
+
+#: apps/audit/models.py:50
+msgid "Loan returned"
+msgstr "Empréstimo devolvido"
+
+#: apps/audit/models.py:51
+msgid "Loan request cancelled"
+msgstr "Pedido de empréstimo cancelado"
+
+#: apps/audit/models.py:52
+msgid "Loan rules changed"
+msgstr "Regras de empréstimo alteradas"
+
+#: apps/audit/models.py:54
 msgid "Personal data viewed"
 msgstr "Dados pessoais visualizados"
 
-#: apps/audit/models.py:48
+#: apps/audit/models.py:55
 msgid "Guardian data deleted (turned 18)"
 msgstr "Dados do responsável excluídos (completou 18 anos)"
 
-#: apps/audit/models.py:58
+#: apps/audit/models.py:65
 msgid "date and time"
 msgstr "data e hora"
 
-#: apps/audit/models.py:61
+#: apps/audit/models.py:68
 msgid "actor"
 msgstr "autor"
 
-#: apps/audit/models.py:67
+#: apps/audit/models.py:74
 msgid "action"
 msgstr "ação"
 
-#: apps/audit/models.py:70 apps/libraries/models.py:30
+#: apps/audit/models.py:77 apps/libraries/models.py:30
 msgid "library"
 msgstr "biblioteca"
 
-#: apps/audit/models.py:76
+#: apps/audit/models.py:83
 msgid "target type"
 msgstr "tipo do alvo"
 
-#: apps/audit/models.py:77
+#: apps/audit/models.py:84
 msgid "target id"
 msgstr "id do alvo"
 
-#: apps/audit/models.py:79 apps/legal/models.py:69
+#: apps/audit/models.py:86 apps/legal/models.py:69
 msgid "IP address"
 msgstr "endereço IP"
 
-#: apps/audit/models.py:80 apps/legal/models.py:70
+#: apps/audit/models.py:87 apps/legal/models.py:70
 msgid "user agent"
 msgstr "navegador"
 
-#: apps/audit/models.py:81
+#: apps/audit/models.py:88
 msgid "details"
 msgstr "detalhes"
 
-#: apps/audit/models.py:84
+#: apps/audit/models.py:91
 msgid "audit event"
 msgstr "evento de auditoria"
 
-#: apps/audit/models.py:85
+#: apps/audit/models.py:92
 msgid "audit events"
 msgstr "eventos de auditoria"
 
-#: apps/catalog/magazine_views.py:242 apps/catalog/views.py:252
+#: apps/catalog/magazine_views.py:261 apps/catalog/views.py:278
 msgid "Choose an image file."
 msgstr "Escolha um arquivo de imagem."
 
-#: apps/catalog/magazine_views.py:246 apps/catalog/views.py:256
+#: apps/catalog/magazine_views.py:265 apps/catalog/views.py:282
 msgid "Use a JPEG, PNG or WebP image up to 5 MB."
 msgstr "Use uma imagem JPEG, PNG ou WebP de até 5 MB."
 
@@ -579,8 +604,8 @@ msgid "ISSN"
 msgstr "ISSN"
 
 #
-#: apps/catalog/models.py:101
 #
+#: apps/catalog/models.py:101
 msgid "description"
 msgstr "descrição"
 
@@ -601,6 +626,7 @@ msgid "cover headline"
 msgstr "chamada de capa"
 
 #: apps/catalog/models.py:138 apps/catalog/models.py:194
+#: apps/catalog/models.py:239
 msgid "notes"
 msgstr "observações"
 
@@ -642,7 +668,7 @@ msgid "registration number"
 msgstr "número de tombo"
 
 #
-#: apps/catalog/models.py:188
+#: apps/catalog/models.py:188 apps/catalog/models.py:231
 msgid "condition"
 msgstr "estado de conservação"
 
@@ -663,7 +689,45 @@ msgstr "exemplar"
 msgid "copies"
 msgstr "exemplares"
 
-#: apps/catalog/serializers.py:129 apps/catalog/views.py:69
+#
+#: apps/catalog/models.py:220
+#
+msgid "Registered"
+msgstr "Cadastrado"
+
+#: apps/catalog/models.py:221
+msgid "Changed by staff"
+msgstr "Alterado pela equipe"
+
+#: apps/catalog/models.py:222
+msgid "Checked at pickup"
+msgstr "Conferido na retirada"
+
+#: apps/catalog/models.py:223
+msgid "Checked at return"
+msgstr "Conferido na devolução"
+
+#
+#: apps/catalog/models.py:233
+#
+msgid "previous condition"
+msgstr "estado anterior"
+
+#: apps/catalog/models.py:235
+msgid "source"
+msgstr "origem"
+
+#
+#: apps/catalog/models.py:246
+#
+msgid "copy condition record"
+msgstr "registro de estado do exemplar"
+
+#: apps/catalog/models.py:247
+msgid "copy condition history"
+msgstr "histórico de estado dos exemplares"
+
+#: apps/catalog/serializers.py:129 apps/catalog/views.py:92
 msgid "Enter a valid ISBN (10 or 13 digits)."
 msgstr "Informe um ISBN válido (10 ou 13 dígitos)."
 
@@ -676,33 +740,38 @@ msgstr "Esta biblioteca já tem um livro com este ISBN."
 msgid "Choose genres from this library's list."
 msgstr "Escolha gêneros da lista desta biblioteca."
 
-#: apps/catalog/serializers.py:299
 #
+#: apps/catalog/serializers.py:299
 msgid "Enter a valid ISSN (8 digits)."
 msgstr "Informe um ISSN válido (8 dígitos)."
 
-#: apps/catalog/serializers.py:305
 #
+#: apps/catalog/serializers.py:305
 msgid "This library already has a magazine with this ISSN."
 msgstr "Esta biblioteca já tem uma revista com este ISSN."
 
-#: apps/catalog/serializers.py:348
 #
+#: apps/catalog/serializers.py:348
 msgid "This magazine already has an issue with this number."
 msgstr "Esta revista já tem uma edição com este número."
 
-#: apps/catalog/views.py:76
+#: apps/catalog/views.py:99
 msgid "The book lookup services are not responding. Fill in the data by hand."
 msgstr ""
 "Os serviços de busca de livros não estão respondendo. Preencha os dados "
 "manualmente."
 
-#: apps/catalog/views.py:85
+#: apps/catalog/views.py:108
 msgid "No service knows this ISBN. Fill in the data by hand."
 msgstr "Nenhum serviço conhece este ISBN. Preencha os dados manualmente."
 
+#: apps/catalog/views.py:348
+msgid ""
+"This copy is on loan or waiting for pickup. Deactivate it after it returns."
+msgstr "Este exemplar está emprestado ou aguardando retirada. Desative-o depois que voltar."
+
 #
-#: apps/catalog/views.py:349
+#: apps/catalog/views.py:419
 msgid "This genre already exists."
 msgstr "Este gênero já existe."
 
@@ -898,15 +967,15 @@ msgstr "Aprovado"
 msgid "Rejected"
 msgstr "Recusado"
 
-#: apps/libraries/models.py:93
+#: apps/libraries/models.py:93 apps/loans/models.py:42
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: apps/libraries/models.py:106
+#: apps/libraries/models.py:106 apps/loans/models.py:67
 msgid "status"
 msgstr "situação"
 
-#: apps/libraries/models.py:108
+#: apps/libraries/models.py:108 apps/loans/models.py:69
 msgid "requested at"
 msgstr "pedido em"
 
@@ -988,6 +1057,10 @@ msgstr "Confirme que o responsável autorizou presencialmente."
 msgid "You are not a member of this library."
 msgstr "Você não é membro desta biblioteca."
 
+#: apps/libraries/services.py:210
+msgid "Return your borrowed items and cancel your requests before leaving."
+msgstr "Devolva os itens emprestados e cancele seus pedidos antes de sair."
+
 #: apps/libraries/views.py:174
 msgid ""
 "Request sent. Go to the library with your legal guardian so the staff can "
@@ -995,6 +1068,137 @@ msgid ""
 msgstr ""
 "Pedido enviado. Vá à biblioteca com seu responsável legal para que a equipe "
 "possa aprová-lo."
+
+#: apps/loans/models.py:15
+msgid "loan length (days)"
+msgstr "prazo do empréstimo (dias)"
+
+#: apps/loans/models.py:18
+msgid "renewals allowed"
+msgstr "renovações permitidas"
+
+#: apps/loans/models.py:21
+msgid "items per member"
+msgstr "itens por membro"
+
+#: apps/loans/models.py:24
+msgid "days to pick up a request"
+msgstr "dias para retirar um pedido"
+
+#: apps/loans/models.py:31 apps/loans/models.py:32
+msgid "loan settings"
+msgstr "regras de empréstimo"
+
+#: apps/loans/models.py:39
+msgid "Waiting for pickup"
+msgstr "Aguardando retirada"
+
+#: apps/loans/models.py:40
+msgid "On loan"
+msgstr "Emprestado"
+
+#: apps/loans/models.py:41
+msgid "Returned"
+msgstr "Devolvido"
+
+#: apps/loans/models.py:43
+msgid "Not picked up"
+msgstr "Não retirado"
+
+#: apps/loans/models.py:70
+msgid "pick up by"
+msgstr "retirar até"
+
+#: apps/loans/models.py:71
+msgid "picked up at"
+msgstr "retirado em"
+
+#
+#
+#: apps/loans/models.py:75
+#
+msgid "due date"
+msgstr "data de devolução"
+
+#: apps/loans/models.py:76
+msgid "renewals"
+msgstr "renovações"
+
+#: apps/loans/models.py:77
+#
+msgid "returned at"
+msgstr "devolvido em"
+
+#: apps/loans/models.py:81
+msgid "cancelled or expired at"
+msgstr "cancelado ou expirado em"
+
+#: apps/loans/models.py:84
+msgid "loan"
+msgstr "empréstimo"
+
+#: apps/loans/models.py:85
+msgid "loans"
+msgstr "empréstimos"
+
+#: apps/loans/services.py:38
+msgid "Join this library to borrow from it."
+msgstr "Entre nesta biblioteca para pegar itens emprestados."
+
+#: apps/loans/services.py:42 apps/loans/services.py:148
+msgid "Return your overdue items first. Then you can borrow and renew again."
+msgstr "Devolva primeiro os itens atrasados. Depois você poderá pedir e renovar empréstimos de novo."
+
+#: apps/loans/services.py:48
+#, python-format
+msgid ""
+"You already have %(count)d items borrowed or waiting for pickup, this "
+"library's limit."
+msgstr "Você já tem %(count)d itens emprestados ou aguardando retirada, o limite desta biblioteca."
+
+#: apps/loans/services.py:72
+msgid "This item is no longer in the catalog."
+msgstr "Este item não está mais no acervo."
+
+#: apps/loans/services.py:74
+msgid "This item is not available for your age."
+msgstr "Este item não está disponível para a sua idade."
+
+#: apps/loans/services.py:78
+msgid "You already have this item borrowed or waiting for pickup."
+msgstr "Você já tem este item emprestado ou aguardando retirada."
+
+#: apps/loans/services.py:87
+msgid "No copy is available right now."
+msgstr "Nenhum exemplar está disponível agora."
+
+#: apps/loans/services.py:109
+#
+msgid "This request was not picked up in time and has expired."
+msgstr "Este pedido não foi retirado a tempo e expirou."
+
+#: apps/loans/services.py:111
+msgid "This loan can no longer be changed this way."
+msgstr "Este empréstimo não pode mais ser alterado desta forma."
+
+#: apps/loans/services.py:138
+msgid "Only items on loan can be renewed."
+msgstr "Só itens emprestados podem ser renovados."
+
+#: apps/loans/services.py:143
+msgid ""
+"The due date has passed: return the item to the library. It can be borrowed "
+"again."
+msgstr "O prazo já passou: devolva o item à biblioteca. Ele pode ser emprestado de novo."
+
+#: apps/loans/services.py:153
+#, python-format
+msgid "This loan cannot be renewed again. Return it by %(date)s."
+msgstr "Este empréstimo não pode ser renovado de novo. Devolva até %(date)s."
+
+#: apps/loans/services.py:179
+msgid "Only requests waiting for pickup can be cancelled."
+msgstr "Só pedidos aguardando retirada podem ser cancelados."
 
 #: templates/accounts/emails/password_reset.txt:1
 #: templates/accounts/emails/staff_added.txt:1

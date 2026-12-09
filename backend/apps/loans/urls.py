@@ -1,0 +1,45 @@
+from django.urls import path
+
+from . import views
+
+lib = "libraries/<int:library_id>/"
+
+urlpatterns = [
+    path("loans/", views.MyLoans.as_view(), name="my-loans"),
+    path("loans/<int:loan_id>/renew/", views.RenewLoan.as_view(), name="loan-renew"),
+    path("loans/<int:loan_id>/cancel/", views.CancelMyRequest.as_view(), name="loan-cancel"),
+    path(f"{lib}books/<int:book_id>/loan/", views.RequestBookLoan.as_view(), name="book-loan"),
+    path(f"{lib}issues/<int:issue_id>/loan/", views.RequestIssueLoan.as_view(), name="issue-loan"),
+    path(f"{lib}loan-settings/", views.LoanRules.as_view(), name="loan-settings"),
+    path(f"{lib}circulation/", views.CirculationOverview.as_view(), name="circulation"),
+    path(
+        f"{lib}circulation/members/",
+        views.CirculationMembers.as_view(),
+        name="circulation-members",
+    ),
+    path(
+        f"{lib}circulation/members/<int:user_id>/",
+        views.CirculationMember.as_view(),
+        name="circulation-member",
+    ),
+    path(
+        f"{lib}circulation/copies/<int:number>/",
+        views.CirculationCopy.as_view(),
+        name="circulation-copy",
+    ),
+    path(
+        f"{lib}loans/<int:loan_id>/pickup/",
+        views.StaffLoanAction.as_view(action="pickup"),
+        name="loan-pickup",
+    ),
+    path(
+        f"{lib}loans/<int:loan_id>/return/",
+        views.StaffLoanAction.as_view(action="return"),
+        name="loan-return",
+    ),
+    path(
+        f"{lib}loans/<int:loan_id>/staff-cancel/",
+        views.StaffLoanAction.as_view(action="cancel"),
+        name="loan-staff-cancel",
+    ),
+]

@@ -1,0 +1,281 @@
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.audit.log import record
+from apps.audit.models import Action
+from apps.catalog.models import Book, Copy, Issue
+from apps.libraries.access import STAFF_ROLES, HasLibraryRole
+from apps.libraries.models import LibraryMember, StaffRole
+from apps.libraries.services import RuleViolation
+from apps.libraries.views import LibraryScopedMixin, rule_error
+
+from . import services
+from .models import Loan, LoanStatus, open_loan_q
+from .serializers import (
+    LOAN_RELATED,
+    CheckSerializer,
+    LoanSerializer,
+    LoanSettingsSerializer,
+    StaffLoanSerializer,
+)
+
+
+def loans_qs():
+    return Loan.objects.select_related(*LOAN_RELATED)
+
+
+# --- Members ------------------------------------------------------------------------------
+
+
+class RequestBookLoan(LibraryScopedMixin, APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, library_id: int, book_id: int) -> Response:
+        book = get_object_or_404(Book, pk=book_id, library=self.get_library())
+        return _request(request, book)
+
+
+class RequestIssueLoan(LibraryScopedMixin, APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, library_id: int, issue_id: int) -> Response:
+        issue = get_object_or_404(
+            Issue.objects.select_related("magazine"),
+            pk=issue_id,
+            magazine__library=self.get_library(),
+        )
+        return _request(request, issue)
+
+
+def _request(request: Request, item) -> Response:
+    try:
+        loan = services.request_loan(request.user, item)
+    except RuleViolation as exc:
+        return rule_error(exc)
+    record(Action.LOAN_REQUESTED, request=request._request, library=loan.library, target=loan)
+    return Response(LoanSerializer(loans_qs().get(pk=loan.pk)).data, status=status.HTTP_201_CREATED)
+
+
+class MyLoans(APIView):
+    """The logged-in person's loans in every library: current (requests and loans) or past."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        loans = loans_qs().filter(member=request.user)
+        if request.query_params.get("scope") == "history":
+            loans = loans.exclude(open_loan_q()).order_by("-requested_at")[:200]
+        else:
+            loans = loans.filter(open_loan_q()).order_by("due_date", "hold_until")
+        return Response(LoanSerializer(loans, many=True).data)
+
+
+class RenewLoan(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, loan_id: int) -> Response:
+        try:
+            loan = services.renew(loan_id, request.user)
+        except Loan.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        except RuleViolation as exc:
+            return rule_error(exc)
+        record(
+            Action.LOAN_RENEWED,
+            request=request._request,
+            library=loan.library,
+            target=loan,
+            due_date=str(loan.due_date),
+        )
+        return Response(LoanSerializer(loans_qs().get(pk=loan.pk)).data)
+
+
+class CancelMyRequest(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request, loan_id: int) -> Response:
+        loan = get_object_or_404(Loan, pk=loan_id, member=request.user)
+        try:
+            services.cancel_request(loan)
+        except RuleViolation as exc:
+            return rule_error(exc)
+        record(Action.LOAN_CANCELLED, request=request._request, library=loan.library, target=loan)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class LoanRules(LibraryScopedMixin, APIView):
+    """Anyone logged in reads a library's rules; owners and managers change them."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request, library_id: int) -> Response:
+        return Response(LoanSettingsSerializer(services.settings_for(self.get_library())).data)
+
+    def patch(self, request: Request, library_id: int) -> Response:
+        library = self.get_library()
+        from apps.libraries.access import staff_role_in
+
+        if staff_role_in(request.user, library) not in {StaffRole.OWNER, StaffRole.MANAGER}:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        rules = services.settings_for(library)
+        serializer = LoanSettingsSerializer(rules, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        record(
+            Action.LOAN_SETTINGS_UPDATED,
+            request=request._request,
+            library=library,
+            target=rules,
+            **serializer.validated_data,
+        )
+        return Response(serializer.data)
+
+
+# --- Staff (circulation desk) -----------------------------------------------------------------
+
+
+class StaffMixin(LibraryScopedMixin):
+    permission_classes = [IsAuthenticated, HasLibraryRole]
+    allowed_roles = STAFF_ROLES
+
+
+class CirculationOverview(StaffMixin, APIView):
+    """Requests waiting for pickup and overdue loans: the counter's to-do list."""
+
+    def get(self, request: Request, library_id: int) -> Response:
+        library = self.get_library()
+        today = timezone.localdate()
+        loans = loans_qs().filter(library=library)
+        pickups = loans.filter(status=LoanStatus.REQUESTED, hold_until__gte=today).order_by(
+            "hold_until", "requested_at"
+        )
+        overdue = loans.filter(status=LoanStatus.ACTIVE, due_date__lt=today).order_by("due_date")
+        return Response(
+            {
+                "pickups": StaffLoanSerializer(pickups, many=True).data,
+                "overdue": StaffLoanSerializer(overdue, many=True).data,
+            }
+        )
+
+
+class CirculationMembers(StaffMixin, APIView):
+    """Find a member of this library by name or CPF."""
+
+    def get(self, request: Request, library_id: int) -> Response:
+        query = request.query_params.get("q", "").strip()
+        digits = "".join(c for c in query if c.isdigit())
+        if len(query) < 2:
+            return Response([])
+        members = LibraryMember.objects.filter(
+            library=self.get_library(), is_active=True
+        ).select_related("user")
+        match = Q(user__full_name__icontains=query)
+        if len(digits) >= 3:
+            match |= Q(user__cpf__startswith=digits)
+        members = members.filter(match).order_by("user__full_name")[:20]
+        return Response(
+            [{"id": m.user_id, "full_name": m.user.full_name, "cpf": m.user.cpf} for m in members]
+        )
+
+
+class CirculationMember(StaffMixin, APIView):
+    """One member's open requests and loans at this library."""
+
+    def get(self, request: Request, library_id: int, user_id: int) -> Response:
+        library = self.get_library()
+        membership = get_object_or_404(
+            LibraryMember.objects.select_related("user"),
+            library=library,
+            user_id=user_id,
+            is_active=True,
+        )
+        member = membership.user
+        loans = loans_qs().filter(library=library, member=member).filter(open_loan_q())
+        record(
+            Action.PERSONAL_DATA_VIEWED,
+            request=request._request,
+            library=library,
+            target=member,
+            view="circulation",
+        )
+        rules = services.settings_for(library)
+        return Response(
+            {
+                "member": {
+                    "id": member.id,
+                    "full_name": member.full_name,
+                    "cpf": member.cpf,
+                    "is_minor": member.is_minor(),
+                },
+                "loans": StaffLoanSerializer(loans.order_by("status", "due_date"), many=True).data,
+                "max_active": rules.max_active,
+                "has_overdue": services.overdue_loans(member, library).exists(),
+            }
+        )
+
+
+class CirculationCopy(StaffMixin, APIView):
+    """Find a copy by registration number, with its open loan if any."""
+
+    def get(self, request: Request, library_id: int, number: int) -> Response:
+        library = self.get_library()
+        copy = get_object_or_404(
+            Copy.objects.select_related("book", "issue__magazine"),
+            library=library,
+            registration_number=number,
+        )
+        loan = loans_qs().filter(copy=copy).filter(open_loan_q()).first()
+        if copy.book_id:
+            title, detail = copy.book.title, copy.book.authors.replace(";", ",")
+        else:
+            title, detail = copy.issue.magazine.title, copy.issue.number
+        return Response(
+            {
+                "id": copy.id,
+                "registration_number": copy.registration_number,
+                "title": title,
+                "detail": detail,
+                "kind": "book" if copy.book_id else "issue",
+                "condition": copy.condition,
+                "is_active": copy.is_active,
+                "loan": StaffLoanSerializer(loan).data if loan else None,
+            }
+        )
+
+
+class StaffLoanAction(StaffMixin, APIView):
+    """pickup / return / cancel, chosen by the URL."""
+
+    action = ""
+
+    def post(self, request: Request, library_id: int, loan_id: int) -> Response:
+        library = self.get_library()
+        try:
+            if self.action == "cancel":
+                loan = get_object_or_404(Loan, pk=loan_id, library=library)
+                services.cancel_request(loan)
+                audit = Action.LOAN_CANCELLED
+                extra = {"by_staff": True}
+            else:
+                serializer = CheckSerializer(data=request.data)
+                serializer.is_valid(raise_exception=True)
+                data = serializer.validated_data
+                if self.action == "pickup":
+                    loan = services.confirm_pickup(loan_id, library, by=request.user, **data)
+                    audit = Action.LOAN_PICKED_UP
+                else:
+                    loan = services.register_return(loan_id, library, by=request.user, **data)
+                    audit = Action.LOAN_RETURNED
+                extra = {"condition": data["condition"]}
+        except Loan.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        except RuleViolation as exc:
+            return rule_error(exc)
+        record(audit, request=request._request, library=library, target=loan, **extra)
+        return Response(StaffLoanSerializer(loans_qs().get(pk=loan.pk)).data)

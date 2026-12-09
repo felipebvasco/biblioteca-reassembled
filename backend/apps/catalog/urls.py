@@ -17,6 +17,11 @@ urlpatterns = [
         f"{prefix}books/<int:book_id>/copies/", views.CopyListCreate.as_view(), name="book-copies"
     ),
     path(f"{prefix}copies/<int:copy_id>/", views.CopyDetail.as_view(), name="copy-detail"),
+    path(
+        f"{prefix}copies/<int:copy_id>/history/",
+        views.CopyHistory.as_view(),
+        name="copy-history",
+    ),
     path(f"{prefix}genres/", views.GenreListCreate.as_view(), name="genres"),
     path(f"{prefix}magazines/", mviews.MagazineListCreate.as_view(), name="magazines"),
     path(

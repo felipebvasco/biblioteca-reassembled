@@ -18,7 +18,7 @@ from apps.libraries.models import StaffRole
 from apps.libraries.views import LibraryScopedMixin
 
 from . import covers, isbn, services
-from .models import AgeRating, Book, Copy, CopyCondition, Genre
+from .models import AgeRating, Book, ConditionSource, Copy, CopyCondition, Genre
 from .serializers import (
     BookDetailSerializer,
     BookListSerializer,
@@ -45,13 +45,36 @@ class StaffMixin(LibraryScopedMixin):
         return get_object_or_404(Book, pk=self.kwargs["book_id"], library=self.get_library())
 
 
+def held_copy_ids():
+    """Copies on loan or waiting for pickup: not available to anyone else."""
+    from apps.loans.models import Loan, open_loan_q
+
+    return Loan.objects.filter(open_loan_q()).values("copy_id")
+
+
+def my_open_loans(user, **copy_filter) -> list:
+    """The person's open requests and loans among the given copies (for the borrow button)."""
+    from apps.loans.models import Loan, open_loan_q
+
+    return list(
+        Loan.objects.filter(member=user, **copy_filter)
+        .filter(open_loan_q())
+        .values("id", "status", "hold_until", "due_date", "copy__issue_id")
+    )
+
+
+def loan_summary(loan: dict | None) -> dict | None:
+    if loan is None:
+        return None
+    return {k: loan[k] for k in ("id", "status", "hold_until", "due_date")}
+
+
 def with_copy_counts(queryset):
     active = Q(copies__is_active=True)
+    free = Q(copies__condition=CopyCondition.GOOD) & ~Q(copies__id__in=held_copy_ids())
     return queryset.annotate(
         copies_total=Count("copies", filter=active, distinct=True),
-        copies_available=Count(
-            "copies", filter=active & Q(copies__condition=CopyCondition.GOOD), distinct=True
-        ),
+        copies_available=Count("copies", filter=active & free, distinct=True),
     )
 
 
@@ -209,7 +232,10 @@ class BookDetail(LibraryScopedMixin, APIView):
 
     def get(self, request: Request, library_id: int, book_id: int) -> Response:
         book = self.get_book(request)
-        return Response(BookDetailSerializer(book, context={"request": request}).data)
+        data = BookDetailSerializer(book, context={"request": request}).data
+        mine = my_open_loans(request.user, copy__book=book)
+        data["my_loan"] = loan_summary(mine[0] if mine else None)
+        return Response(data)
 
     def patch(self, request: Request, library_id: int, book_id: int) -> Response:
         library = self.get_library()
@@ -311,7 +337,27 @@ class CopyDetail(StaffMixin, APIView):
         before = {"condition": copy.condition, "is_active": copy.is_active}
         serializer = CopyUpdateSerializer(copy, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        copy = serializer.save()
+        data = dict(serializer.validated_data)
+        if data.get("is_active") is False and copy.is_active:
+            from apps.loans.models import Loan, open_loan_q
+
+            if Loan.objects.filter(copy=copy).filter(open_loan_q()).exists():
+                return error(
+                    "copy_on_loan",
+                    _(
+                        "This copy is on loan or waiting for pickup. "
+                        "Deactivate it after it returns."
+                    ),
+                )
+        condition = data.pop("condition", None)
+        with transaction.atomic():
+            for field, value in data.items():
+                setattr(copy, field, value)
+            copy.save()
+            if condition is not None and condition != copy.condition:
+                services.record_condition(
+                    copy, condition, source=ConditionSource.MANUAL, by=request.user
+                )
         after = {"condition": copy.condition, "is_active": copy.is_active}
         changes = {k: [before[k], after[k]] for k in before if before[k] != after[k]}
         record(
@@ -322,6 +368,30 @@ class CopyDetail(StaffMixin, APIView):
             changes=changes,
         )
         return Response(CopySerializer(copy).data)
+
+
+class CopyHistory(StaffMixin, APIView):
+    """Every condition the copy was found in, newest first, with who and on which loan."""
+
+    def get(self, request: Request, library_id: int, copy_id: int) -> Response:
+        copy = get_object_or_404(Copy, pk=copy_id, library=self.get_library())
+        entries = copy.condition_log.select_related("changed_by", "loan__member")
+        return Response(
+            [
+                {
+                    "id": e.id,
+                    "condition": e.condition,
+                    "previous": e.previous,
+                    "source": e.source,
+                    "source_display": e.get_source_display(),
+                    "notes": e.notes,
+                    "changed_by": e.changed_by.full_name if e.changed_by else "",
+                    "member": e.loan.member.full_name if e.loan else "",
+                    "created_at": e.created_at,
+                }
+                for e in entries
+            ]
+        )
 
 
 # --- Genres ----------------------------------------------------------------------------------
