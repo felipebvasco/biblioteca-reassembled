@@ -20,7 +20,7 @@ import { ContextSwitcher } from '../components/ContextSwitcher'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { Logo } from '../components/Logo'
 import { ThemeSwitch } from '../components/ThemeSwitch'
-import { navItemsFor } from './navigation'
+import { activeItemFor, navItemsFor } from './navigation'
 
 function Header({ burger, withContext = false }: { burger?: ReactNode; withContext?: boolean }) {
   const { t } = useTranslation()
@@ -66,6 +66,7 @@ export function AppLayout() {
   const location = useLocation()
   const [opened, { toggle, close }] = useDisclosure()
   const items = navItemsFor(active)
+  const activeTo = activeItemFor(items, location.pathname)
 
   return (
     <AppShell
@@ -94,7 +95,7 @@ export function AppLayout() {
             component={Link}
             to={item.to}
             label={t(item.labelKey)}
-            active={location.pathname === item.to}
+            active={item.to === activeTo}
             rightSection={
               item.badge ? (
                 <Badge size="sm" color="red" circle aria-label={t('nav.pending', { count: item.badge })}>

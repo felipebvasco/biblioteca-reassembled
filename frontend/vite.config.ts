@@ -14,6 +14,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': { target: apiTarget, changeOrigin: true },
+      // Uploaded files (book covers), served by Django in development.
+      '/media': { target: apiTarget, changeOrigin: true },
     },
   },
   test: {

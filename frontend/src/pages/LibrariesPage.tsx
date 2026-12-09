@@ -3,6 +3,7 @@ import { useDebouncedValue } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { ApiError } from '../api/client'
 import { librariesApi, type LibrarySummary } from '../api/libraries'
@@ -97,6 +98,14 @@ export function LibrariesPage() {
                     </Alert>
                   )}
                 </div>
+                <Button
+                  component={Link}
+                  to={`/libraries/${library.id}/catalog`}
+                  variant="light"
+                  color="lilac"
+                >
+                  {t('libraries.seeCatalog')}
+                </Button>
                 {library.is_member ? (
                   <Button
                     variant="light"

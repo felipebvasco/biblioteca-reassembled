@@ -108,6 +108,7 @@ def test_members_and_visitors_browse_but_cannot_edit(library, worker) -> None:
     listing = client.get(reverse("books", args=[library.pk]))
     assert listing.status_code == 200
     assert listing.json()["count"] == 1
+    assert listing.json()["library"] == {"id": library.pk, "name": library.name, "is_staff": False}
     assert create(client, library).status_code == 403
     book = Book.objects.get()
     assert client.get(reverse("book-copies", args=[library.pk, book.pk])).status_code == 403

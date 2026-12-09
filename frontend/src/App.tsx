@@ -3,6 +3,9 @@ import { Route, Routes } from 'react-router'
 import { GuestOnly, RequireAuth, RequireLibraryRole, RequirePlatformAdmin } from './auth/guards'
 import { AppLayout, PublicLayout } from './layout/AppLayout'
 import { ApprovalsPage } from './pages/ApprovalsPage'
+import { BookDetailPage } from './pages/BookDetailPage'
+import { BookFormPage } from './pages/BookFormPage'
+import { CatalogPage } from './pages/CatalogPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LibrariesPage } from './pages/LibrariesPage'
@@ -26,8 +29,12 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="libraries" element={<LibrariesPage />} />
           <Route path="libraries/:libraryId" element={<LibraryInfoPage />} />
+          <Route path="libraries/:libraryId/catalog" element={<CatalogPage />} />
+          <Route path="libraries/:libraryId/catalog/:bookId" element={<BookDetailPage />} />
           <Route element={<RequireLibraryRole roles={['owner', 'manager', 'worker']} />}>
             <Route path="library/:libraryId/approvals" element={<ApprovalsPage />} />
+            <Route path="library/:libraryId/catalog/new" element={<BookFormPage />} />
+            <Route path="library/:libraryId/catalog/:bookId/edit" element={<BookFormPage />} />
           </Route>
           <Route element={<RequireLibraryRole roles={['owner']} />}>
             <Route path="library/:libraryId/staff" element={<StaffPage />} />

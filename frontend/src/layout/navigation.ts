@@ -8,6 +8,17 @@ export interface NavItem {
 }
 
 /**
+ * The menu item for a page: the longest item path the page is under, so a book page
+ * (/libraries/2/catalog/7) or the staff form (/library/2/catalog/new) lights up "Catalog".
+ */
+export function activeItemFor(items: NavItem[], pathname: string): string | undefined {
+  const path = pathname.replace(/^\/library\/(\d+)\/catalog/, '/libraries/$1/catalog')
+  return items
+    .filter((item) => path === item.to || (item.to !== '/' && path.startsWith(`${item.to}/`)))
+    .sort((a, b) => b.to.length - a.to.length)[0]?.to
+}
+
+/**
  * Menu for the active context. Only features that exist are listed;
  * new items are added here as each feature is built.
  */
@@ -23,6 +34,7 @@ export function navItemsFor(context: AppContext): NavItem[] {
     case 'staff': {
       const items: NavItem[] = [
         home,
+        { to: `/libraries/${context.libraryId}/catalog`, labelKey: 'nav.catalog' },
         {
           to: `/library/${context.libraryId}/approvals`,
           labelKey: 'nav.approvals',
@@ -37,6 +49,7 @@ export function navItemsFor(context: AppContext): NavItem[] {
     case 'member':
       return [
         home,
+        { to: `/libraries/${context.libraryId}/catalog`, labelKey: 'nav.catalog' },
         { to: `/libraries/${context.libraryId}`, labelKey: 'nav.myLibrary' },
         { to: '/libraries', labelKey: 'nav.libraries' },
       ]

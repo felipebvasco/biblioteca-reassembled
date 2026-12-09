@@ -166,7 +166,9 @@ class BookListCreate(LibraryScopedMixin, APIView):
         paginator = BookPagination()
         page = paginator.paginate_queryset(books.order_by("title", "id"), request, view=self)
         data = BookListSerializer(page, many=True, context={"request": request}).data
-        return paginator.get_paginated_response(data)
+        response = paginator.get_paginated_response(data)
+        response.data["library"] = {"id": library.pk, "name": library.name, "is_staff": is_staff}
+        return response
 
     def post(self, request: Request, library_id: int) -> Response:
         library = self.get_library()
