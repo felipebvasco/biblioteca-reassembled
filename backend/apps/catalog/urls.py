@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import magazine_views as mviews
 from . import views
 
 prefix = "libraries/<int:library_id>/"
@@ -17,4 +18,22 @@ urlpatterns = [
     ),
     path(f"{prefix}copies/<int:copy_id>/", views.CopyDetail.as_view(), name="copy-detail"),
     path(f"{prefix}genres/", views.GenreListCreate.as_view(), name="genres"),
+    path(f"{prefix}magazines/", mviews.MagazineListCreate.as_view(), name="magazines"),
+    path(
+        f"{prefix}magazines/<int:magazine_id>/",
+        mviews.MagazineDetail.as_view(),
+        name="magazine-detail",
+    ),
+    path(
+        f"{prefix}magazines/<int:magazine_id>/issues/",
+        mviews.IssueCreate.as_view(),
+        name="magazine-issues",
+    ),
+    path(f"{prefix}issues/<int:issue_id>/", mviews.IssueDetail.as_view(), name="issue-detail"),
+    path(f"{prefix}issues/<int:issue_id>/cover/", mviews.IssueCover.as_view(), name="issue-cover"),
+    path(
+        f"{prefix}issues/<int:issue_id>/copies/",
+        mviews.IssueCopyListCreate.as_view(),
+        name="issue-copies",
+    ),
 ]

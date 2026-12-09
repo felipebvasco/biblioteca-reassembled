@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:24-0300\n"
+"POT-Creation-Date: 2026-12-09 10:00-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,7 +85,8 @@ msgstr "CEP"
 msgid "street"
 msgstr "logradouro"
 
-#: apps/accounts/models.py:74 apps/libraries/models.py:18
+#: apps/accounts/models.py:74 apps/catalog/models.py:133
+#: apps/libraries/models.py:18
 msgid "number"
 msgstr "número"
 
@@ -110,7 +111,8 @@ msgid "email verified at"
 msgstr "e-mail confirmado em"
 
 #: apps/accounts/models.py:81 apps/catalog/models.py:34
-#: apps/catalog/models.py:68 apps/catalog/models.py:120
+#: apps/catalog/models.py:68 apps/catalog/models.py:106
+#: apps/catalog/models.py:139 apps/catalog/models.py:195
 #: apps/libraries/models.py:25 apps/libraries/models.py:52
 #: apps/libraries/models.py:74
 msgid "active"
@@ -150,7 +152,7 @@ msgstr "Mãe"
 msgid "Legal guardian"
 msgstr "Tutor(a) legal"
 
-#: apps/accounts/models.py:130 apps/catalog/models.py:101
+#: apps/accounts/models.py:130 apps/catalog/models.py:170
 msgid "Other"
 msgstr "Outro"
 
@@ -338,23 +340,23 @@ msgstr "Entrada aprovada"
 msgid "Membership refused"
 msgstr "Entrada recusada"
 
-#: apps/audit/models.py:33
 #
+#: apps/audit/models.py:33
 msgid "Book registered"
 msgstr "Livro cadastrado"
 
-#: apps/audit/models.py:34
 #
+#: apps/audit/models.py:34
 msgid "Book updated"
 msgstr "Livro atualizado"
 
-#: apps/audit/models.py:35
 #
+#: apps/audit/models.py:35
 msgid "Book deactivated"
 msgstr "Livro desativado"
 
-#: apps/audit/models.py:36
 #
+#: apps/audit/models.py:36
 msgid "Book reactivated"
 msgstr "Livro reativado"
 
@@ -362,67 +364,107 @@ msgstr "Livro reativado"
 msgid "Copies added"
 msgstr "Exemplares adicionados"
 
-#: apps/audit/models.py:38
 #
+#: apps/audit/models.py:38
 msgid "Copy updated"
 msgstr "Exemplar atualizado"
 
-#: apps/audit/models.py:39
 #
+#: apps/audit/models.py:39
 msgid "Genre created"
 msgstr "Gênero criado"
 
+#: apps/audit/models.py:40
+#
+msgid "Magazine registered"
+msgstr "Revista cadastrada"
+
 #: apps/audit/models.py:41
+msgid "Magazine updated"
+msgstr "Revista atualizada"
+
+#
+#: apps/audit/models.py:42
+#
+msgid "Magazine deactivated"
+msgstr "Revista desativada"
+
+#: apps/audit/models.py:43
+#
+msgid "Magazine reactivated"
+msgstr "Revista reativada"
+
+#
+#: apps/audit/models.py:44
+#
+msgid "Issue registered"
+msgstr "Edição cadastrada"
+
+#
+#: apps/audit/models.py:45
+#
+msgid "Issue updated"
+msgstr "Edição atualizada"
+
+#: apps/audit/models.py:47
 msgid "Personal data viewed"
 msgstr "Dados pessoais visualizados"
 
-#: apps/audit/models.py:42
+#: apps/audit/models.py:48
 msgid "Guardian data deleted (turned 18)"
 msgstr "Dados do responsável excluídos (completou 18 anos)"
 
-#: apps/audit/models.py:52
+#: apps/audit/models.py:58
 msgid "date and time"
 msgstr "data e hora"
 
-#: apps/audit/models.py:55
+#: apps/audit/models.py:61
 msgid "actor"
 msgstr "autor"
 
-#: apps/audit/models.py:61
+#: apps/audit/models.py:67
 msgid "action"
 msgstr "ação"
 
-#: apps/audit/models.py:64 apps/libraries/models.py:30
+#: apps/audit/models.py:70 apps/libraries/models.py:30
 msgid "library"
 msgstr "biblioteca"
 
-#: apps/audit/models.py:70
+#: apps/audit/models.py:76
 msgid "target type"
 msgstr "tipo do alvo"
 
-#: apps/audit/models.py:71
+#: apps/audit/models.py:77
 msgid "target id"
 msgstr "id do alvo"
 
-#: apps/audit/models.py:73 apps/legal/models.py:69
+#: apps/audit/models.py:79 apps/legal/models.py:69
 msgid "IP address"
 msgstr "endereço IP"
 
-#: apps/audit/models.py:74 apps/legal/models.py:70
+#: apps/audit/models.py:80 apps/legal/models.py:70
 msgid "user agent"
 msgstr "navegador"
 
-#: apps/audit/models.py:75
+#: apps/audit/models.py:81
 msgid "details"
 msgstr "detalhes"
 
-#: apps/audit/models.py:78
+#: apps/audit/models.py:84
 msgid "audit event"
 msgstr "evento de auditoria"
 
-#: apps/audit/models.py:79
+#: apps/audit/models.py:85
 msgid "audit events"
 msgstr "eventos de auditoria"
+
+#: apps/catalog/magazine_views.py:242 apps/catalog/views.py:252
+msgid "Choose an image file."
+msgstr "Escolha um arquivo de imagem."
+
+#: apps/catalog/magazine_views.py:246 apps/catalog/views.py:256
+msgid "Use a JPEG, PNG or WebP image up to 5 MB."
+msgstr "Use uma imagem JPEG, PNG ou WebP de até 5 MB."
 
 #: apps/catalog/models.py:10
 msgid "All ages"
@@ -448,13 +490,13 @@ msgstr "16 anos"
 msgid "18+"
 msgstr "18 anos"
 
-#: apps/catalog/models.py:32
 #
+#: apps/catalog/models.py:32
 msgid "name (Portuguese)"
 msgstr "nome (português)"
 
-#: apps/catalog/models.py:33
 #
+#: apps/catalog/models.py:33
 msgid "name (English)"
 msgstr "nome (inglês)"
 
@@ -470,7 +512,7 @@ msgstr "gêneros"
 msgid "ISBN"
 msgstr "ISBN"
 
-#: apps/catalog/models.py:54
+#: apps/catalog/models.py:54 apps/catalog/models.py:98
 msgid "title"
 msgstr "título"
 
@@ -482,17 +524,17 @@ msgstr "subtítulo"
 msgid "authors"
 msgstr "autores"
 
-#: apps/catalog/models.py:57
 #
+#: apps/catalog/models.py:57 apps/catalog/models.py:99
 msgid "publisher"
 msgstr "editora"
 
-#: apps/catalog/models.py:58
+#: apps/catalog/models.py:58 apps/catalog/models.py:134
 msgid "year"
 msgstr "ano"
 
-#: apps/catalog/models.py:59
 #
+#: apps/catalog/models.py:59
 msgid "edition"
 msgstr "edição"
 
@@ -500,7 +542,7 @@ msgstr "edição"
 msgid "pages"
 msgstr "páginas"
 
-#: apps/catalog/models.py:61
+#: apps/catalog/models.py:61 apps/catalog/models.py:100
 msgid "language"
 msgstr "idioma"
 
@@ -508,19 +550,19 @@ msgstr "idioma"
 msgid "synopsis"
 msgstr "sinopse"
 
-#: apps/catalog/models.py:63
+#: apps/catalog/models.py:63 apps/catalog/models.py:137
 msgid "cover"
 msgstr "capa"
 
-#: apps/catalog/models.py:64
+#: apps/catalog/models.py:64 apps/catalog/models.py:102
 msgid "age rating"
 msgstr "classificação indicativa"
 
-#: apps/catalog/models.py:66
+#: apps/catalog/models.py:66 apps/catalog/models.py:104
 msgid "shelf location"
 msgstr "localização na estante"
 
-#: apps/catalog/models.py:67
+#: apps/catalog/models.py:67 apps/catalog/models.py:105
 msgid "classification (CDD/CDU)"
 msgstr "classificação (CDD/CDU)"
 
@@ -532,92 +574,135 @@ msgstr "livro"
 msgid "books"
 msgstr "livros"
 
-#: apps/catalog/models.py:92
-msgid "Good"
-msgstr "Bom"
+#: apps/catalog/models.py:97
+msgid "ISSN"
+msgstr "ISSN"
 
-#: apps/catalog/models.py:93
-msgid "Damaged"
-msgstr "Danificado"
-
-#: apps/catalog/models.py:94
-msgid "Under repair"
-msgstr "Em reparo"
-
-#: apps/catalog/models.py:95
-msgid "Lost"
-msgstr "Extraviado"
-
-#: apps/catalog/models.py:99
-msgid "Purchase"
-msgstr "Compra"
-
-#: apps/catalog/models.py:100
 #
-msgid "Donation"
-msgstr "Doação"
-
-#: apps/catalog/models.py:111
-msgid "registration number"
-msgstr "número de tombo"
-
-#: apps/catalog/models.py:113
+#: apps/catalog/models.py:101
 #
-msgid "condition"
-msgstr "estado de conservação"
+msgid "description"
+msgstr "descrição"
 
-#: apps/catalog/models.py:116
-#
-msgid "acquisition"
-msgstr "forma de aquisição"
+#: apps/catalog/models.py:114
+msgid "magazine"
+msgstr "revista"
 
-#: apps/catalog/models.py:118
-msgid "acquired on"
-msgstr "adquirido em"
+#: apps/catalog/models.py:115
+msgid "magazines"
+msgstr "revistas"
 
-#: apps/catalog/models.py:119
+#: apps/catalog/models.py:135
+msgid "month"
+msgstr "mês"
+
+#: apps/catalog/models.py:136
+msgid "cover headline"
+msgstr "chamada de capa"
+
+#: apps/catalog/models.py:138 apps/catalog/models.py:194
 msgid "notes"
 msgstr "observações"
 
-#: apps/catalog/models.py:124
+#: apps/catalog/models.py:143
+msgid "issue"
+msgstr "edição"
+
+#: apps/catalog/models.py:144
+msgid "issues"
+msgstr "edições"
+
+#: apps/catalog/models.py:161
+msgid "Good"
+msgstr "Bom"
+
+#: apps/catalog/models.py:162
+msgid "Damaged"
+msgstr "Danificado"
+
+#: apps/catalog/models.py:163
+msgid "Under repair"
+msgstr "Em reparo"
+
+#: apps/catalog/models.py:164
+msgid "Lost"
+msgstr "Extraviado"
+
+#: apps/catalog/models.py:168
+msgid "Purchase"
+msgstr "Compra"
+
+#
+#: apps/catalog/models.py:169
+msgid "Donation"
+msgstr "Doação"
+
+#: apps/catalog/models.py:186
+msgid "registration number"
+msgstr "número de tombo"
+
+#
+#: apps/catalog/models.py:188
+msgid "condition"
+msgstr "estado de conservação"
+
+#
+#: apps/catalog/models.py:191
+msgid "acquisition"
+msgstr "forma de aquisição"
+
+#: apps/catalog/models.py:193
+msgid "acquired on"
+msgstr "adquirido em"
+
+#: apps/catalog/models.py:199
 msgid "copy"
 msgstr "exemplar"
 
-#: apps/catalog/models.py:125
+#: apps/catalog/models.py:200
 msgid "copies"
 msgstr "exemplares"
 
-#: apps/catalog/serializers.py:127 apps/catalog/views.py:69
+#: apps/catalog/serializers.py:129 apps/catalog/views.py:69
 msgid "Enter a valid ISBN (10 or 13 digits)."
 msgstr "Informe um ISBN válido (10 ou 13 dígitos)."
 
-#: apps/catalog/serializers.py:133
+#: apps/catalog/serializers.py:135
 msgid "This library already has a book with this ISBN."
 msgstr "Esta biblioteca já tem um livro com este ISBN."
 
-#: apps/catalog/serializers.py:139
 #
+#: apps/catalog/serializers.py:141 apps/catalog/serializers.py:312
 msgid "Choose genres from this library's list."
 msgstr "Escolha gêneros da lista desta biblioteca."
 
+#: apps/catalog/serializers.py:299
+#
+msgid "Enter a valid ISSN (8 digits)."
+msgstr "Informe um ISSN válido (8 dígitos)."
+
+#: apps/catalog/serializers.py:305
+#
+msgid "This library already has a magazine with this ISSN."
+msgstr "Esta biblioteca já tem uma revista com este ISSN."
+
+#: apps/catalog/serializers.py:348
+#
+msgid "This magazine already has an issue with this number."
+msgstr "Esta revista já tem uma edição com este número."
+
 #: apps/catalog/views.py:76
 msgid "The book lookup services are not responding. Fill in the data by hand."
-msgstr "Os serviços de busca de livros não estão respondendo. Preencha os dados manualmente."
+msgstr ""
+"Os serviços de busca de livros não estão respondendo. Preencha os dados "
+"manualmente."
 
 #: apps/catalog/views.py:85
 msgid "No service knows this ISBN. Fill in the data by hand."
 msgstr "Nenhum serviço conhece este ISBN. Preencha os dados manualmente."
 
-#: apps/catalog/views.py:250
-msgid "Choose an image file."
-msgstr "Escolha um arquivo de imagem."
-
-#: apps/catalog/views.py:254
-msgid "Use a JPEG, PNG or WebP image up to 5 MB."
-msgstr "Use uma imagem JPEG, PNG ou WebP de até 5 MB."
-
-#: apps/catalog/views.py:347
 #
+#: apps/catalog/views.py:349
 msgid "This genre already exists."
 msgstr "Este gênero já existe."
 

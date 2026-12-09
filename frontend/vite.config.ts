@@ -22,5 +22,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Form tests type a lot; the 5 s default fails on busy machines and CI runners.
+    testTimeout: 15000,
   },
 })

@@ -9,10 +9,14 @@ export interface NavItem {
 
 /**
  * The menu item for a page: the longest item path the page is under, so a book page
- * (/libraries/2/catalog/7) or the staff form (/library/2/catalog/new) lights up "Catalog".
+ * (/libraries/2/catalog/7), a magazine (/libraries/2/magazines/3) or a staff form
+ * (/library/2/catalog/new, /library/2/magazines/new) lights up "Catalog".
  */
 export function activeItemFor(items: NavItem[], pathname: string): string | undefined {
-  const path = pathname.replace(/^\/library\/(\d+)\/catalog/, '/libraries/$1/catalog')
+  const path = pathname.replace(
+    /^\/librar(?:y|ies)\/(\d+)\/(?:catalog|magazines)/,
+    '/libraries/$1/catalog',
+  )
   return items
     .filter((item) => path === item.to || (item.to !== '/' && path.startsWith(`${item.to}/`)))
     .sort((a, b) => b.to.length - a.to.length)[0]?.to
