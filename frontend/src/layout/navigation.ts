@@ -40,6 +40,7 @@ export function navItemsFor(context: AppContext): NavItem[] {
         home,
         { to: `/libraries/${context.libraryId}/catalog`, labelKey: 'nav.catalog' },
         { to: `/library/${context.libraryId}/circulation`, labelKey: 'nav.circulation' },
+        { to: `/library/${context.libraryId}/loans`, labelKey: 'nav.libraryLoans' },
         {
           to: `/library/${context.libraryId}/approvals`,
           labelKey: 'nav.approvals',

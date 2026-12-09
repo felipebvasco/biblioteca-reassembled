@@ -43,6 +43,16 @@ export interface MyLoan {
   due_date: string | null
 }
 
+export type LoanFilter = 'all' | 'active' | 'requested' | 'soon' | 'overdue'
+
+export interface LibraryLoansPage {
+  count: number
+  next: string | null
+  previous: string | null
+  results: StaffLoan[]
+  counts: Record<LoanFilter, number>
+}
+
 export interface LoanSettings {
   loan_days: number
   renewals_allowed: number
@@ -95,6 +105,14 @@ export const loansApi = {
   updateSettings: (libraryId: number, data: Partial<LoanSettings>) =>
     api<LoanSettings>(`${lib(libraryId)}/loan-settings/`, 'PATCH', data),
   // Circulation desk (staff)
+  libraryLoans: (libraryId: number, filters: { status: LoanFilter; q: string; page: number }) => {
+    const params = new URLSearchParams()
+    if (filters.status !== 'all') params.set('status', filters.status)
+    if (filters.q) params.set('q', filters.q)
+    if (filters.page > 1) params.set('page', String(filters.page))
+    const query = params.toString()
+    return api<LibraryLoansPage>(`${lib(libraryId)}/loans/${query ? `?${query}` : ''}`)
+  },
   overview: (libraryId: number) =>
     api<{ pickups: StaffLoan[]; overdue: StaffLoan[] }>(`${lib(libraryId)}/circulation/`),
   findMembers: (libraryId: number, q: string) =>

@@ -12,6 +12,7 @@ import { LibrariesPage } from './pages/LibrariesPage'
 import { LibraryInfoPage } from './pages/LibraryInfoPage'
 import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { CirculationPage } from './pages/CirculationPage'
+import { LibraryLoansPage } from './pages/LibraryLoansPage'
 import { LibrarySettingsPage } from './pages/LibrarySettingsPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyLoansPage } from './pages/MyLoansPage'
@@ -44,6 +45,7 @@ export default function App() {
           <Route element={<RequireLibraryRole roles={['owner', 'manager', 'worker']} />}>
             <Route path="library/:libraryId/approvals" element={<ApprovalsPage />} />
             <Route path="library/:libraryId/circulation" element={<CirculationPage />} />
+            <Route path="library/:libraryId/loans" element={<LibraryLoansPage />} />
             <Route path="library/:libraryId/catalog/new" element={<BookFormPage />} />
             <Route path="library/:libraryId/catalog/:bookId/edit" element={<BookFormPage />} />
             <Route path="library/:libraryId/magazines/new" element={<MagazineFormPage />} />

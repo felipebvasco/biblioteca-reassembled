@@ -12,6 +12,7 @@ urlpatterns = [
     path(f"{lib}issues/<int:issue_id>/loan/", views.RequestIssueLoan.as_view(), name="issue-loan"),
     path(f"{lib}loan-settings/", views.LoanRules.as_view(), name="loan-settings"),
     path(f"{lib}circulation/", views.CirculationOverview.as_view(), name="circulation"),
+    path(f"{lib}loans/", views.LibraryLoans.as_view(), name="library-loans"),
     path(
         f"{lib}circulation/members/",
         views.CirculationMembers.as_view(),

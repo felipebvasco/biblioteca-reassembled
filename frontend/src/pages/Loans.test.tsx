@@ -203,4 +203,57 @@ describe('loans', () => {
       loan_days: 14,
     })
   })
+  it('the loans page lists everything out, filters, and registers a return', async () => {
+    const user = userEvent.setup()
+    const member = { id: 5, full_name: 'Carla Teste', cpf: '01311054693' }
+    const late = loan({ id: 41, due_date: isoIn(-3), member, condition: 'good' })
+    const waiting = loan({
+      id: 42,
+      status: 'requested',
+      due_date: null,
+      registration_number: 2,
+      member: { id: 6, full_name: 'Bruno Teste', cpf: '35852250473' },
+      condition: 'good',
+    })
+    const counts = { all: 2, active: 1, requested: 1, soon: 0, overdue: 1 }
+    let returned = false
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': { body: WORKER },
+      'GET /api/libraries/2/loans/': () => ({
+        body: {
+          count: returned ? 1 : 2,
+          next: null,
+          previous: null,
+          results: returned ? [waiting] : [late, waiting],
+          counts: returned ? { ...counts, all: 1, active: 0, overdue: 0 } : counts,
+        },
+      }),
+      'GET /api/libraries/2/loans/?status=overdue': {
+        body: { count: 1, next: null, previous: null, results: [late], counts },
+      },
+      'POST /api/libraries/2/loans/41/return/': () => {
+        returned = true
+        return { body: { ...late, status: 'returned' } }
+      },
+    })
+    renderWithProviders(<App />, { route: '/library/2/loans' })
+    expect(await screen.findByText('1 atrasado')).toBeInTheDocument()
+    expect(screen.getByText('Atrasado há 3 dias')).toBeInTheDocument()
+    expect(screen.getByText('Bruno Teste')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: 'Atrasados (1)' }))
+    await screen.findByText('Atrasado há 3 dias')
+    expect(screen.queryByText('Bruno Teste')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: 'Todos (2)' }))
+    await user.click(await screen.findByRole('button', { name: 'Registrar devolução' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar devolução' }))
+    expect(await screen.findByText('Devolução de Carla Teste registrada.')).toBeInTheDocument()
+    expect(requestBody(fetchMock, 'POST /api/libraries/2/loans/41/return/')).toEqual({
+      condition: 'good',
+      notes: '',
+    })
+    expect(await screen.findByText('Nenhum emprestado')).toBeInTheDocument()
+  })
 })

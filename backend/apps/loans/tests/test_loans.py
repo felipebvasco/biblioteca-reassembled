@@ -283,3 +283,41 @@ def test_circulation_desk(library, worker, member, book) -> None:
     copy = staff.get(reverse("circulation-copy", args=[library.pk, 1])).json()
     assert copy["loan"]["id"] == loan_id
     assert staff.get(reverse("circulation-copy", args=[library.pk, 99])).status_code == 404
+
+
+def test_library_loans_list(library, worker, member, book) -> None:
+    other = make_person(2, full_name="Zélia Leitora")
+    make_member(other, library)
+    second = Book.objects.create(library=library, title="Memórias", age_rating="L")
+    catalog.add_copies(second, 1)
+    staff = client_for(worker)
+    waiting = request_book(client_for(member), library, book).json()["id"]
+    late = request_book(client_for(other), library, second).json()["id"]
+    soon = request_book(client_for(other), library, book).json()["id"]
+    for loan_id in (late, soon):
+        pickup(staff, library, loan_id)
+    today = timezone.localdate()
+    Loan.objects.filter(pk=late).update(due_date=today - timedelta(days=3))
+    Loan.objects.filter(pk=soon).update(due_date=today + timedelta(days=1))
+    Loan.objects.filter(pk=waiting).update(hold_until=today + timedelta(days=5))
+
+    url = reverse("library-loans", args=[library.pk])
+    body = staff.get(url).json()
+    assert body["counts"] == {"all": 3, "active": 2, "requested": 1, "soon": 1, "overdue": 1}
+    # Most urgent first: by due date (loans) or pickup deadline (requests).
+    assert [entry["id"] for entry in body["results"]] == [late, soon, waiting]
+    assert body["results"][0]["member"]["full_name"] == "Zélia Leitora"
+
+    def ids(**params):
+        return [entry["id"] for entry in staff.get(url, params).json()["results"]]
+
+    assert ids(status="overdue") == [late]
+    assert ids(status="soon") == [soon]
+    assert ids(status="requested") == [waiting]
+    assert ids(status="active") == [late, soon]
+    assert ids(q="zélia") == [late, soon]
+    assert ids(q="memórias") == [late]
+    number = Loan.objects.get(pk=waiting).copy.registration_number
+    assert ids(q=f"{number:06d}") == [waiting]
+    assert ids(q=member.cpf[:5]) == [waiting]
+    assert client_for(member).get(url).status_code == 403

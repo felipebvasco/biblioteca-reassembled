@@ -118,7 +118,8 @@
       "catalog": "Busque os livros e veja o que está disponível.",
       "circulation": "Entregue pedidos, registre devoluções e veja o que está atrasado.",
       "settings": "Prazo, renovações e limites de empréstimo desta biblioteca.",
-      "myLoans": "Seus empréstimos, pedidos e prazos."
+      "myLoans": "Seus empréstimos, pedidos e prazos.",
+      "libraryLoans": "Tudo o que está emprestado ou aguardando retirada, do mais urgente ao menos."
     },
     "loansTitle": "Seus empréstimos",
     "loansActive_one": "{{count}} emprestado",
@@ -170,7 +171,8 @@
     "catalog": "Acervo",
     "circulation": "Balcão",
     "settings": "Configurações",
-    "myLoans": "Meus empréstimos"
+    "myLoans": "Meus empréstimos",
+    "libraryLoans": "Empréstimos"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -602,5 +604,39 @@
       "pickup": "Conferido na retirada",
       "return": "Conferido na devolução"
     }
+  },
+  "libraryLoans": {
+    "title": "Empréstimos",
+    "summaryActive_one": "{{count}} emprestado",
+    "summaryActive_other": "{{count}} emprestados",
+    "summaryOverdue_one": "{{count}} atrasado",
+    "summaryOverdue_other": "{{count}} atrasados",
+    "summaryRequested_one": "{{count}} aguardando retirada",
+    "summaryRequested_other": "{{count}} aguardando retirada",
+    "filter": {
+      "all": "Todos",
+      "active": "Emprestados",
+      "requested": "Aguardando retirada",
+      "soon": "Vencem em breve",
+      "overdue": "Atrasados"
+    },
+    "filterLabel": "Mostrar",
+    "searchPlaceholder": "Busque por membro, CPF, título ou nº de tombo",
+    "noResults": "Nenhum empréstimo encontrado para esta busca.",
+    "empty": {
+      "all": "Nada fora da biblioteca agora.",
+      "active": "Nenhum item emprestado agora.",
+      "requested": "Nenhum pedido aguardando retirada.",
+      "soon": "Nada vence nos próximos 2 dias.",
+      "overdue": "Nada atrasado."
+    },
+    "member": "Membro",
+    "item": "Item",
+    "since": "Retirado em",
+    "deadline": "Prazo",
+    "renewals": "Renovações",
+    "summaryActive_zero": "Nenhum emprestado",
+    "summaryOverdue_zero": "Nenhum atrasado",
+    "summaryRequested_zero": "Nenhum aguardando retirada"
   }
 }
