@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.libraries",
     "apps.audit",
     "apps.legal",
+    "apps.catalog",
 ]
 
 MIDDLEWARE = [
@@ -120,7 +121,7 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # Django REST Framework: session authentication (secure cookies + CSRF),
@@ -143,6 +144,7 @@ REST_FRAMEWORK = {
         "auth_login": "30/minute",
         "auth_email": "10/hour",
         "cep": "60/minute",
+        "isbn": "60/minute",
     },
 }
 
@@ -184,6 +186,9 @@ CNPJ_VALIDATE_CHECK_DIGITS = env("CNPJ_VALIDATE_CHECK_DIGITS")
 # Security
 # Audit log retention (Marco Civil da Internet, Art. 15, requires at least 6 months).
 AUDIT_RETENTION_DAYS = 365
+
+# Optional: Google Books works without a key up to a daily limit.
+GOOGLE_BOOKS_API_KEY = env("GOOGLE_BOOKS_API_KEY", default="")
 
 SESSION_COOKIE_HTTPONLY = True
 # Staff (worker and above) are logged out after this much inactivity.

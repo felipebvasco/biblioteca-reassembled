@@ -53,6 +53,15 @@ export const CONSENT_REQUIRED_EVENT = 'consent-required'
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export async function api<T>(path: string, method: Method = 'GET', body?: unknown): Promise<T> {
+  return send<T>(path, method, body === undefined ? undefined : JSON.stringify(body))
+}
+
+/** Sends a file (multipart form). The browser sets the content type and boundary. */
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  return send<T>(path, 'POST', form)
+}
+
+async function send<T>(path: string, method: Method, body?: string | FormData): Promise<T> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
     // The API answers (messages, emails) in the language chosen in the interface.
@@ -61,7 +70,7 @@ export async function api<T>(path: string, method: Method = 'GET', body?: unknow
   if (method !== 'GET') {
     headers['X-CSRFToken'] = await ensureCsrfToken()
   }
-  if (body !== undefined) {
+  if (typeof body === 'string') {
     headers['Content-Type'] = 'application/json'
   }
 
@@ -69,7 +78,7 @@ export async function api<T>(path: string, method: Method = 'GET', body?: unknow
     method,
     headers,
     credentials: 'same-origin',
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body,
   })
 
   if (response.status === 204) return undefined as T

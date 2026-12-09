@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import App from '../App'
 import type { User } from '../api/auth'
 import { MARIA, mockApi, renderWithProviders } from '../test/render'
+import { activeItemFor, navItemsFor } from './navigation'
 
 const HEALTH = { body: { status: 'ok', database: 'ok' } }
 
@@ -31,7 +32,7 @@ describe('role-based navigation', () => {
     renderAs({
       staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 2 }],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Aprovações2'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Aprovações2'])
     const nav = screen.getByRole('navigation', { name: 'Menu' })
     expect(within(nav).getByLabelText('2 pendentes')).toBeInTheDocument()
     // The home page shortcut shows the same count.
@@ -45,12 +46,12 @@ describe('role-based navigation', () => {
         { library_id: 2, library_name: 'Bairro', role: 'worker', pending_requests: 0 },
       ],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Aprovações', 'Equipe'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Aprovações', 'Equipe'])
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Acessar como' }))
     await userEvent.click(await screen.findByText('Bairro · Funcionário'))
 
-    expect(await menuLinks()).toEqual(['Início', 'Aprovações'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Aprovações'])
     expect(localStorage.getItem('activeContext')).toBe('staff:2')
   })
 
@@ -65,7 +66,7 @@ describe('role-based navigation', () => {
       staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 0 }],
       memberships: [{ library_id: 3, library_name: 'Leitura' }],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Minha biblioteca', 'Bibliotecas'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Minha biblioteca', 'Bibliotecas'])
   })
 
   it('blocks the staff page for someone who is not owner there', async () => {
@@ -74,5 +75,16 @@ describe('role-based navigation', () => {
       '/library/1/staff',
     )
     expect(await screen.findByText('Página não encontrada')).toBeInTheDocument()
+  })
+})
+
+describe('activeItemFor', () => {
+  const items = navItemsFor({ kind: 'member', id: 'member:2', libraryId: 2, libraryName: 'Central' })
+
+  it('lights up the deepest matching item', () => {
+    expect(activeItemFor(items, '/libraries/2/catalog/7')).toBe('/libraries/2/catalog')
+    expect(activeItemFor(items, '/libraries/2')).toBe('/libraries/2')
+    expect(activeItemFor(items, '/library/2/catalog/new')).toBe('/libraries/2/catalog')
+    expect(activeItemFor(items, '/')).toBe('/')
   })
 })

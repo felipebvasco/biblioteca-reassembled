@@ -1,0 +1,131 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+
+import App from '../App'
+import { MARIA, mockApi, renderWithProviders, requestBody } from '../test/render'
+
+const WORKER = {
+  ...MARIA,
+  staff_roles: [{ library_id: 2, library_name: 'Central', role: 'worker', pending_requests: 0 }],
+}
+const MINOR = {
+  ...MARIA,
+  birth_date: '2010-03-15',
+  is_minor: true,
+  memberships: [{ library_id: 2, library_name: 'Central' }],
+}
+
+const GENRES = [
+  { id: 3, name: 'Policial', is_standard: true },
+  { id: 5, name: 'Terror', is_standard: true },
+]
+
+const BOOK = {
+  id: 7,
+  title: 'O Cemitério',
+  subtitle: '',
+  authors: 'Stephen King',
+  year: 2013,
+  cover_url: '',
+  age_rating: '18',
+  age_rating_display: '18+',
+  genres: [{ id: 5, name: 'Terror' }],
+  copies_total: 2,
+  copies_available: 1,
+  age_restricted: false,
+  is_active: true,
+}
+
+function page(results: unknown[], isStaff = false) {
+  return {
+    body: {
+      count: results.length,
+      next: null,
+      previous: null,
+      results,
+      library: { id: 2, name: 'Biblioteca Central', is_staff: isStaff },
+    },
+  }
+}
+
+describe('catalog', () => {
+  it('lists books with availability and lets staff register new ones', async () => {
+    mockApi({
+      'GET /api/auth/me/': { body: WORKER },
+      'GET /api/libraries/2/books/': page([BOOK], true),
+      'GET /api/libraries/2/genres/': { body: GENRES },
+    })
+    renderWithProviders(<App />, { route: '/libraries/2/catalog' })
+    const card = await screen.findByRole('link', { name: /O Cemitério/ })
+    expect(within(card).getByText('1 de 2 disponíveis')).toBeInTheDocument()
+    expect(screen.getByText('Biblioteca Central')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Cadastrar livro' })).toHaveAttribute(
+      'href',
+      '/library/2/catalog/new',
+    )
+  })
+
+  it('marks books above a minor’s age and hides staff tools', async () => {
+    mockApi({
+      'GET /api/auth/me/': { body: MINOR },
+      'GET /api/libraries/2/books/': page([{ ...BOOK, age_restricted: true }]),
+      'GET /api/libraries/2/genres/': { body: GENRES },
+    })
+    renderWithProviders(<App />, { route: '/libraries/2/catalog' })
+    expect(await screen.findByText('Não disponível para a sua idade')).toBeInTheDocument()
+    expect(screen.queryByText('1 de 2 disponíveis')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cadastrar livro' })).not.toBeInTheDocument()
+  })
+
+  it('fills the form from the ISBN lookup and requires the age rating', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': { body: WORKER },
+      'GET /api/libraries/2/genres/': { body: GENRES },
+      'GET /api/libraries/2/catalog/isbn/8581050395/': {
+        body: {
+          isbn: '9788581050393',
+          found: true,
+          existing_book_id: null,
+          title: 'O Cemitério',
+          authors: 'Stephen King',
+          publisher: 'Suma',
+          year: 2013,
+          sources: { title: 'BrasilAPI', authors: 'BrasilAPI', publisher: 'BrasilAPI', year: 'BrasilAPI' },
+          cover_token: 'tok',
+          suggested_genre_ids: [5],
+          age_rating_hint: '18',
+        },
+      },
+      'POST /api/libraries/2/books/': { status: 201, body: { ...BOOK, id: 9 } },
+      'GET /api/libraries/2/books/9/': { body: { ...BOOK, id: 9, isbn: '9788581050393', publisher: 'Suma', edition: '', pages: null, language: '', synopsis: '', shelf_location: '', classification: '' } },
+      'GET /api/libraries/2/books/9/copies/': { body: [] },
+    })
+    renderWithProviders(<App />, { route: '/library/2/catalog/new' })
+
+    await user.type(await screen.findByRole('textbox', { name: 'ISBN' }), '8581050395')
+    await user.click(screen.getByRole('button', { name: 'Buscar' }))
+
+    expect(await screen.findByDisplayValue('O Cemitério')).toBeInTheDocument()
+    expect(screen.getByText(/Dados de: BrasilAPI/)).toBeInTheDocument()
+    expect(screen.getByText(/considere 18 anos/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Cadastrar livro' }))
+    expect(await screen.findByText('Escolha a classificação indicativa')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('combobox', { name: /Classificação indicativa/ }))
+    await user.click(await screen.findByText('Não recomendado para menores de 18 anos'))
+    await user.click(screen.getByRole('button', { name: 'Cadastrar livro' }))
+
+    expect(await screen.findByRole('heading', { name: 'O Cemitério' })).toBeInTheDocument()
+    expect(requestBody(fetchMock, 'POST /api/libraries/2/books/')).toMatchObject({
+      isbn: '9788581050393',
+      title: 'O Cemitério',
+      age_rating: '18',
+      genres: [5],
+      cover_token: 'tok',
+      copies: 1,
+    })
+  }, 20000)
+})

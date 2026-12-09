@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -7,4 +9,9 @@ urlpatterns = [
     path("api/auth/", include("apps.accounts.urls")),
     path("api/", include("apps.libraries.urls")),
     path("api/", include("apps.legal.urls")),
+    path("api/", include("apps.catalog.urls")),
 ]
+
+# Uploaded files (book covers) in development. In production the web server serves them.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

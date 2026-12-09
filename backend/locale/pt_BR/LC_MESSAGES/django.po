@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 22:34-0300\n"
+"POT-Creation-Date: 2026-12-09 00:24-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -43,7 +43,7 @@ msgstr "Redefina sua senha - Hub dos Livros"
 msgid "You have been invited to %(library)s - Hub dos Livros"
 msgstr "Você foi convidado(a) para %(library)s - Hub dos Livros"
 
-#: apps/accounts/emails.py:76
+#: apps/accounts/emails.py:75
 #, python-format
 msgid "New role at %(library)s - Hub dos Livros"
 msgstr "Nova função em %(library)s - Hub dos Livros"
@@ -109,8 +109,10 @@ msgstr "UF"
 msgid "email verified at"
 msgstr "e-mail confirmado em"
 
-#: apps/accounts/models.py:81 apps/libraries/models.py:25
-#: apps/libraries/models.py:52 apps/libraries/models.py:74
+#: apps/accounts/models.py:81 apps/catalog/models.py:34
+#: apps/catalog/models.py:68 apps/catalog/models.py:120
+#: apps/libraries/models.py:25 apps/libraries/models.py:52
+#: apps/libraries/models.py:74
 msgid "active"
 msgstr "ativo"
 
@@ -148,7 +150,7 @@ msgstr "Mãe"
 msgid "Legal guardian"
 msgstr "Tutor(a) legal"
 
-#: apps/accounts/models.py:130
+#: apps/accounts/models.py:130 apps/catalog/models.py:101
 msgid "Other"
 msgstr "Outro"
 
@@ -337,56 +339,287 @@ msgid "Membership refused"
 msgstr "Entrada recusada"
 
 #: apps/audit/models.py:33
+#
+msgid "Book registered"
+msgstr "Livro cadastrado"
+
+#: apps/audit/models.py:34
+#
+msgid "Book updated"
+msgstr "Livro atualizado"
+
+#: apps/audit/models.py:35
+#
+msgid "Book deactivated"
+msgstr "Livro desativado"
+
+#: apps/audit/models.py:36
+#
+msgid "Book reactivated"
+msgstr "Livro reativado"
+
+#: apps/audit/models.py:37
+msgid "Copies added"
+msgstr "Exemplares adicionados"
+
+#: apps/audit/models.py:38
+#
+msgid "Copy updated"
+msgstr "Exemplar atualizado"
+
+#: apps/audit/models.py:39
+#
+msgid "Genre created"
+msgstr "Gênero criado"
+
+#: apps/audit/models.py:41
 msgid "Personal data viewed"
 msgstr "Dados pessoais visualizados"
 
-#: apps/audit/models.py:34
+#: apps/audit/models.py:42
 msgid "Guardian data deleted (turned 18)"
 msgstr "Dados do responsável excluídos (completou 18 anos)"
 
-#: apps/audit/models.py:44
+#: apps/audit/models.py:52
 msgid "date and time"
 msgstr "data e hora"
 
-#: apps/audit/models.py:47
+#: apps/audit/models.py:55
 msgid "actor"
 msgstr "autor"
 
-#: apps/audit/models.py:53
+#: apps/audit/models.py:61
 msgid "action"
 msgstr "ação"
 
-#: apps/audit/models.py:56 apps/libraries/models.py:30
+#: apps/audit/models.py:64 apps/libraries/models.py:30
 msgid "library"
 msgstr "biblioteca"
 
-#: apps/audit/models.py:62
+#: apps/audit/models.py:70
 msgid "target type"
 msgstr "tipo do alvo"
 
-#: apps/audit/models.py:63
+#: apps/audit/models.py:71
 msgid "target id"
 msgstr "id do alvo"
 
-#: apps/audit/models.py:65 apps/legal/models.py:69
+#: apps/audit/models.py:73 apps/legal/models.py:69
 msgid "IP address"
 msgstr "endereço IP"
 
-#: apps/audit/models.py:66 apps/legal/models.py:70
+#: apps/audit/models.py:74 apps/legal/models.py:70
 msgid "user agent"
 msgstr "navegador"
 
-#: apps/audit/models.py:67
+#: apps/audit/models.py:75
 msgid "details"
 msgstr "detalhes"
 
-#: apps/audit/models.py:70
+#: apps/audit/models.py:78
 msgid "audit event"
 msgstr "evento de auditoria"
 
-#: apps/audit/models.py:71
+#: apps/audit/models.py:79
 msgid "audit events"
 msgstr "eventos de auditoria"
+
+#: apps/catalog/models.py:10
+msgid "All ages"
+msgstr "Livre"
+
+#: apps/catalog/models.py:11
+msgid "10+"
+msgstr "10 anos"
+
+#: apps/catalog/models.py:12
+msgid "12+"
+msgstr "12 anos"
+
+#: apps/catalog/models.py:13
+msgid "14+"
+msgstr "14 anos"
+
+#: apps/catalog/models.py:14
+msgid "16+"
+msgstr "16 anos"
+
+#: apps/catalog/models.py:15
+msgid "18+"
+msgstr "18 anos"
+
+#: apps/catalog/models.py:32
+#
+msgid "name (Portuguese)"
+msgstr "nome (português)"
+
+#: apps/catalog/models.py:33
+#
+msgid "name (English)"
+msgstr "nome (inglês)"
+
+#: apps/catalog/models.py:37
+msgid "genre"
+msgstr "gênero"
+
+#: apps/catalog/models.py:38
+msgid "genres"
+msgstr "gêneros"
+
+#: apps/catalog/models.py:53
+msgid "ISBN"
+msgstr "ISBN"
+
+#: apps/catalog/models.py:54
+msgid "title"
+msgstr "título"
+
+#: apps/catalog/models.py:55
+msgid "subtitle"
+msgstr "subtítulo"
+
+#: apps/catalog/models.py:56
+msgid "authors"
+msgstr "autores"
+
+#: apps/catalog/models.py:57
+#
+msgid "publisher"
+msgstr "editora"
+
+#: apps/catalog/models.py:58
+msgid "year"
+msgstr "ano"
+
+#: apps/catalog/models.py:59
+#
+msgid "edition"
+msgstr "edição"
+
+#: apps/catalog/models.py:60
+msgid "pages"
+msgstr "páginas"
+
+#: apps/catalog/models.py:61
+msgid "language"
+msgstr "idioma"
+
+#: apps/catalog/models.py:62
+msgid "synopsis"
+msgstr "sinopse"
+
+#: apps/catalog/models.py:63
+msgid "cover"
+msgstr "capa"
+
+#: apps/catalog/models.py:64
+msgid "age rating"
+msgstr "classificação indicativa"
+
+#: apps/catalog/models.py:66
+msgid "shelf location"
+msgstr "localização na estante"
+
+#: apps/catalog/models.py:67
+msgid "classification (CDD/CDU)"
+msgstr "classificação (CDD/CDU)"
+
+#: apps/catalog/models.py:76
+msgid "book"
+msgstr "livro"
+
+#: apps/catalog/models.py:77
+msgid "books"
+msgstr "livros"
+
+#: apps/catalog/models.py:92
+msgid "Good"
+msgstr "Bom"
+
+#: apps/catalog/models.py:93
+msgid "Damaged"
+msgstr "Danificado"
+
+#: apps/catalog/models.py:94
+msgid "Under repair"
+msgstr "Em reparo"
+
+#: apps/catalog/models.py:95
+msgid "Lost"
+msgstr "Extraviado"
+
+#: apps/catalog/models.py:99
+msgid "Purchase"
+msgstr "Compra"
+
+#: apps/catalog/models.py:100
+#
+msgid "Donation"
+msgstr "Doação"
+
+#: apps/catalog/models.py:111
+msgid "registration number"
+msgstr "número de tombo"
+
+#: apps/catalog/models.py:113
+#
+msgid "condition"
+msgstr "estado de conservação"
+
+#: apps/catalog/models.py:116
+#
+msgid "acquisition"
+msgstr "forma de aquisição"
+
+#: apps/catalog/models.py:118
+msgid "acquired on"
+msgstr "adquirido em"
+
+#: apps/catalog/models.py:119
+msgid "notes"
+msgstr "observações"
+
+#: apps/catalog/models.py:124
+msgid "copy"
+msgstr "exemplar"
+
+#: apps/catalog/models.py:125
+msgid "copies"
+msgstr "exemplares"
+
+#: apps/catalog/serializers.py:127 apps/catalog/views.py:69
+msgid "Enter a valid ISBN (10 or 13 digits)."
+msgstr "Informe um ISBN válido (10 ou 13 dígitos)."
+
+#: apps/catalog/serializers.py:133
+msgid "This library already has a book with this ISBN."
+msgstr "Esta biblioteca já tem um livro com este ISBN."
+
+#: apps/catalog/serializers.py:139
+#
+msgid "Choose genres from this library's list."
+msgstr "Escolha gêneros da lista desta biblioteca."
+
+#: apps/catalog/views.py:76
+msgid "The book lookup services are not responding. Fill in the data by hand."
+msgstr "Os serviços de busca de livros não estão respondendo. Preencha os dados manualmente."
+
+#: apps/catalog/views.py:85
+msgid "No service knows this ISBN. Fill in the data by hand."
+msgstr "Nenhum serviço conhece este ISBN. Preencha os dados manualmente."
+
+#: apps/catalog/views.py:250
+msgid "Choose an image file."
+msgstr "Escolha um arquivo de imagem."
+
+#: apps/catalog/views.py:254
+msgid "Use a JPEG, PNG or WebP image up to 5 MB."
+msgstr "Use uma imagem JPEG, PNG ou WebP de até 5 MB."
+
+#: apps/catalog/views.py:347
+#
+msgid "This genre already exists."
+msgstr "Este gênero já existe."
 
 #: apps/core/br.py:68
 msgid "Enter a valid CPF."
@@ -503,7 +736,7 @@ msgstr "Os documentos foram atualizados. Recarregue a página e revise-os."
 msgid "Membership approved at %(library)s - Hub dos Livros"
 msgstr "Entrada aprovada em %(library)s - Hub dos Livros"
 
-#: apps/libraries/emails.py:49
+#: apps/libraries/emails.py:47
 #, python-format
 msgid "Membership request at %(library)s - Hub dos Livros"
 msgstr "Pedido de entrada em %(library)s - Hub dos Livros"
