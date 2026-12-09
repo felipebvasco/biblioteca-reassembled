@@ -31,3 +31,6 @@ coverage/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Compiled translations (built by compilemessages)
+*.mo
