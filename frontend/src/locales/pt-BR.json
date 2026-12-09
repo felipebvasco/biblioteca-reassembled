@@ -115,8 +115,20 @@
       "staff": "Funcionários, gerentes e convites.",
       "platformLibraries": "Cadastre e gerencie as bibliotecas.",
       "platformLegal": "Publique novas versões dos termos.",
-      "catalog": "Busque os livros e veja o que está disponível."
-    }
+      "catalog": "Busque os livros e veja o que está disponível.",
+      "circulation": "Entregue pedidos, registre devoluções e veja o que está atrasado.",
+      "settings": "Prazo, renovações e limites de empréstimo desta biblioteca.",
+      "myLoans": "Seus empréstimos, pedidos e prazos.",
+      "libraryLoans": "Tudo o que está emprestado ou aguardando retirada, do mais urgente ao menos."
+    },
+    "loansTitle": "Seus empréstimos",
+    "loansActive_one": "{{count}} emprestado",
+    "loansActive_other": "{{count}} emprestados",
+    "loansRequested_one": "{{count}} aguardando retirada",
+    "loansRequested_other": "{{count}} aguardando retirada",
+    "loansSoon_one": "{{count}} vence em breve",
+    "loansSoon_other": "{{count}} vencem em breve",
+    "loansSeeAll": "Ver todos"
   },
   "notFound": {
     "title": "Página não encontrada",
@@ -127,7 +139,8 @@
     "cancel": "Cancelar",
     "save": "Salvar",
     "edit": "Editar",
-    "actions": "Ações"
+    "actions": "Ações",
+    "back": "Voltar"
   },
   "address": {
     "cepNotFound": "CEP não encontrado. Preencha o endereço manualmente.",
@@ -155,7 +168,11 @@
     "approvals": "Aprovações",
     "pending_one": "{{count}} pendente",
     "pending_other": "{{count}} pendentes",
-    "catalog": "Acervo"
+    "catalog": "Acervo",
+    "circulation": "Balcão",
+    "settings": "Configurações",
+    "myLoans": "Meus empréstimos",
+    "libraryLoans": "Empréstimos"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -472,5 +489,154 @@
     "classificationHint": "Opcional.",
     "create": "Cadastrar revista",
     "created": "\"{{title}}\" cadastrada. Agora adicione as edições."
+  },
+  "countdown": {
+    "dueLate_one": "Atrasado há {{count}} dia",
+    "dueLate_other": "Atrasado há {{count}} dias",
+    "dueToday": "Vence hoje",
+    "dueTomorrow": "Vence amanhã",
+    "dueInDays_one": "Vence em {{count}} dia",
+    "dueInDays_other": "Vence em {{count}} dias",
+    "pickupLate_one": "Prazo de retirada encerrado",
+    "pickupLate_other": "Prazo de retirada encerrado",
+    "pickupToday": "Retire hoje",
+    "pickupTomorrow": "Retire até amanhã",
+    "pickupInDays_one": "Retire em até {{count}} dia",
+    "pickupInDays_other": "Retire em até {{count}} dias",
+    "dueOn": "Devolva até {{date}}",
+    "pickupBy": "No balcão até {{date}}"
+  },
+  "borrow": {
+    "request": "Pedir empréstimo",
+    "confirm": "Pedir",
+    "noneAvailable": "Nenhum exemplar disponível",
+    "requested": "Você pediu este item.",
+    "onLoan": "Este item está emprestado para você.",
+    "seeMyLoans": "Ver meus empréstimos",
+    "joinFirst": "Entre nesta biblioteca para pegar itens emprestados.",
+    "seeLibraries": "Ver bibliotecas",
+    "done": "Pedido feito! Retire no balcão até {{date}}.",
+    "explain_one": "Separamos um exemplar para você retirar no balcão até o fim do próximo dia útil. O empréstimo dura {{days}} dias. Renovações pelo app: {{renewals}}.",
+    "explain_other": "Separamos um exemplar para você retirar no balcão em até {{count}} dias úteis. O empréstimo dura {{days}} dias. Renovações pelo app: {{renewals}}."
+  },
+  "myLoans": {
+    "title": "Meus empréstimos",
+    "current": "Atuais",
+    "history": "Histórico",
+    "empty": "Você não tem empréstimos nem pedidos agora. Encontre algo no acervo de uma biblioteca.",
+    "emptyHistory": "Nada por aqui ainda.",
+    "renewed": "Renovado! Devolva até {{date}}.",
+    "cancelled": "Pedido cancelado.",
+    "copy": "exemplar {{number}}",
+    "waitingPickup": "Aguardando retirada",
+    "pickupHint": "Informe seu nome ou CPF no balcão. Se não retirar no prazo, o exemplar é liberado.",
+    "lateHint": "O prazo já passou: devolva na biblioteca. Não é mais possível renovar.",
+    "renewalsLeft_one": "Você ainda pode renovar {{count}} vez pelo app.",
+    "renewalsLeft_other": "Você ainda pode renovar {{count}} vezes pelo app.",
+    "noRenewals": "Sem renovações restantes: devolva até o prazo.",
+    "renew": "Renovar",
+    "cancel": "Cancelar pedido",
+    "renewConfirm": "Renovar \"{{title}}\"? O prazo de devolução avança.",
+    "cancelConfirm": "Cancelar seu pedido de \"{{title}}\"? O exemplar fica livre para outras pessoas.",
+    "item": "Item",
+    "library": "Biblioteca",
+    "pickedUp": "Retirado",
+    "returned": "Devolvido",
+    "status": "Situação"
+  },
+  "loanStatus": {
+    "requested": "Aguardando retirada",
+    "active": "Emprestado",
+    "returned": "Devolvido",
+    "cancelled": "Cancelado",
+    "expired": "Não retirado"
+  },
+  "circulation": {
+    "title": "Balcão",
+    "minor": "Menor de idade",
+    "itemsOf": "{{count}} de {{max}} itens",
+    "close": "Fechar",
+    "memberOverdue": "Este membro tem itens atrasados: não pode pedir nem renovar até devolvê-los.",
+    "memberNothing": "Nenhum empréstimo ou pedido no momento.",
+    "copyFree": "Não está emprestado nem pedido.",
+    "pickups": "Aguardando retirada",
+    "noPickups": "Nenhum pedido aguardando.",
+    "overdue": "Atrasados",
+    "noOverdue": "Nada atrasado.",
+    "cancelled": "Pedido cancelado; o exemplar está livre de novo.",
+    "findMember": "Buscar membro",
+    "findMemberPlaceholder": "Nome ou CPF",
+    "noMember": "Nenhum membro desta biblioteca encontrado.",
+    "findCopy": "Buscar exemplar pelo nº de tombo",
+    "copyNotFound": "Nenhum exemplar com este número nesta biblioteca.",
+    "confirmPickup": "Confirmar retirada",
+    "cancelRequest": "Cancelar pedido",
+    "registerReturn": "Registrar devolução",
+    "pickedUp": "Entregue para {{name}}.",
+    "returned": "Devolução de {{name}} registrada.",
+    "conditionNow": "Estado do exemplar agora",
+    "conditionHint": "Começa com o último estado registrado. Altere se algo mudou.",
+    "notesPlaceholder": "ex.: capa solta, página 40 rasgada"
+  },
+  "settings": {
+    "title": "Configurações",
+    "loans": "Empréstimos",
+    "range": "Entre {{min}} e {{max}}",
+    "saved": "Configurações salvas. Valem para novos empréstimos e renovações.",
+    "loan_days": "Prazo do empréstimo (dias)",
+    "loan_daysHint": "Também é o prazo de cada renovação.",
+    "renewals_allowed": "Renovações pelo app",
+    "renewals_allowedHint": "Quantas vezes o membro pode renovar pelo app (0 = nenhuma).",
+    "max_active": "Itens por membro",
+    "max_activeHint": "Empréstimos mais pedidos aguardando retirada.",
+    "pickup_days": "Dias para retirar um pedido",
+    "pickup_daysHint": "Depois disso o pedido expira e o exemplar é liberado.",
+    "weekendHint": "Prazos de devolução e de retirada que caem no sábado ou domingo passam para segunda-feira."
+  },
+  "copyHistory": {
+    "button": "Histórico",
+    "title": "Histórico de estado · exemplar {{number}}",
+    "changed": "Mudou",
+    "loanOf": "Empréstimo de {{name}}",
+    "source": {
+      "registered": "Cadastrado",
+      "manual": "Alterado pela equipe",
+      "pickup": "Conferido na retirada",
+      "return": "Conferido na devolução"
+    }
+  },
+  "libraryLoans": {
+    "title": "Empréstimos",
+    "summaryActive_one": "{{count}} emprestado",
+    "summaryActive_other": "{{count}} emprestados",
+    "summaryOverdue_one": "{{count}} atrasado",
+    "summaryOverdue_other": "{{count}} atrasados",
+    "summaryRequested_one": "{{count}} aguardando retirada",
+    "summaryRequested_other": "{{count}} aguardando retirada",
+    "filter": {
+      "all": "Todos",
+      "active": "Emprestados",
+      "requested": "Aguardando retirada",
+      "soon": "Vencem em breve",
+      "overdue": "Atrasados"
+    },
+    "filterLabel": "Mostrar",
+    "searchPlaceholder": "Busque por membro, CPF, título ou nº de tombo",
+    "noResults": "Nenhum empréstimo encontrado para esta busca.",
+    "empty": {
+      "all": "Nada fora da biblioteca agora.",
+      "active": "Nenhum item emprestado agora.",
+      "requested": "Nenhum pedido aguardando retirada.",
+      "soon": "Nada vence nos próximos 2 dias.",
+      "overdue": "Nada atrasado."
+    },
+    "member": "Membro",
+    "item": "Item",
+    "since": "Retirado em",
+    "deadline": "Prazo",
+    "renewals": "Renovações",
+    "summaryActive_zero": "Nenhum emprestado",
+    "summaryOverdue_zero": "Nenhum atrasado",
+    "summaryRequested_zero": "Nenhum aguardando retirada"
   }
 }

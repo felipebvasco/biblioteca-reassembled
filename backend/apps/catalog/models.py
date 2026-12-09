@@ -214,3 +214,38 @@ class Copy(models.Model):
 
     def __str__(self) -> str:
         return f"{self.registration_number:06d} - {self.book or self.issue}"
+
+
+class ConditionSource(models.TextChoices):
+    REGISTERED = "registered", _("Registered")
+    MANUAL = "manual", _("Changed by staff")
+    PICKUP = "pickup", _("Checked at pickup")
+    RETURN = "return", _("Checked at return")
+
+
+class CopyConditionLog(models.Model):
+    """Every condition a copy was found in: at registration, each pickup and return, and
+    each change by staff. Shows when a copy got damaged, and on whose loan."""
+
+    copy = models.ForeignKey(Copy, on_delete=models.CASCADE, related_name="condition_log")
+    condition = models.CharField(_("condition"), max_length=10, choices=CopyCondition.choices)
+    previous = models.CharField(
+        _("previous condition"), max_length=10, choices=CopyCondition.choices, blank=True
+    )
+    source = models.CharField(_("source"), max_length=10, choices=ConditionSource.choices)
+    loan = models.ForeignKey(
+        "loans.Loan", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    notes = models.CharField(_("notes"), max_length=300, blank=True)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("copy condition record")
+        verbose_name_plural = _("copy condition history")
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.copy}: {self.condition}"

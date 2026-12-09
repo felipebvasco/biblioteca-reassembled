@@ -115,8 +115,20 @@
       "staff": "Workers, managers and invitations.",
       "platformLibraries": "Register and manage libraries.",
       "platformLegal": "Publish new versions of the terms.",
-      "catalog": "Search the books and see what is available."
-    }
+      "catalog": "Search the books and see what is available.",
+      "circulation": "Hand over requested items, register returns, see what is late.",
+      "settings": "Loan length, renewals and limits for this library.",
+      "myLoans": "Your loans, requests and their due dates.",
+      "libraryLoans": "Everything on loan or waiting for pickup, most urgent first."
+    },
+    "loansTitle": "Your loans",
+    "loansActive_one": "{{count}} on loan",
+    "loansActive_other": "{{count}} on loan",
+    "loansRequested_one": "{{count}} waiting for pickup",
+    "loansRequested_other": "{{count}} waiting for pickup",
+    "loansSoon_one": "{{count}} due soon",
+    "loansSoon_other": "{{count}} due soon",
+    "loansSeeAll": "See all"
   },
   "notFound": {
     "title": "Page not found",
@@ -127,7 +139,8 @@
     "cancel": "Cancel",
     "save": "Save",
     "edit": "Edit",
-    "actions": "Actions"
+    "actions": "Actions",
+    "back": "Back"
   },
   "address": {
     "cepNotFound": "CEP not found. Fill in the address manually.",
@@ -155,7 +168,11 @@
     "approvals": "Approvals",
     "pending_one": "{{count}} pending",
     "pending_other": "{{count}} pending",
-    "catalog": "Catalog"
+    "catalog": "Catalog",
+    "circulation": "Circulation desk",
+    "settings": "Settings",
+    "myLoans": "My loans",
+    "libraryLoans": "Loans"
   },
   "libraries": {
     "title": "Libraries",
@@ -472,5 +489,154 @@
     "classificationHint": "Optional.",
     "create": "Register magazine",
     "created": "\"{{title}}\" registered. Now add its issues."
+  },
+  "countdown": {
+    "dueLate_one": "Overdue by {{count}} day",
+    "dueLate_other": "Overdue by {{count}} days",
+    "dueToday": "Due today",
+    "dueTomorrow": "Due tomorrow",
+    "dueInDays_one": "Due in {{count}} day",
+    "dueInDays_other": "Due in {{count}} days",
+    "pickupLate_one": "Pickup window ended",
+    "pickupLate_other": "Pickup window ended",
+    "pickupToday": "Pick up today",
+    "pickupTomorrow": "Pick up by tomorrow",
+    "pickupInDays_one": "Pick up within {{count}} day",
+    "pickupInDays_other": "Pick up within {{count}} days",
+    "dueOn": "Return by {{date}}",
+    "pickupBy": "At the counter by {{date}}"
+  },
+  "borrow": {
+    "request": "Request loan",
+    "confirm": "Request",
+    "noneAvailable": "No copy available",
+    "requested": "You requested this item.",
+    "onLoan": "This item is on loan to you.",
+    "seeMyLoans": "See my loans",
+    "joinFirst": "Join this library to borrow from it.",
+    "seeLibraries": "See libraries",
+    "done": "Requested! Pick it up at the counter by {{date}}.",
+    "explain_one": "We set a copy aside for you to pick up at the counter by the end of the next business day. The loan lasts {{days}} days. Online renewals: {{renewals}}.",
+    "explain_other": "We set a copy aside for you to pick up at the counter within {{count}} business days. The loan lasts {{days}} days. Online renewals: {{renewals}}."
+  },
+  "myLoans": {
+    "title": "My loans",
+    "current": "Current",
+    "history": "History",
+    "empty": "You have no loans or requests right now. Find something in a library's catalog.",
+    "emptyHistory": "Nothing here yet.",
+    "renewed": "Renewed! Return by {{date}}.",
+    "cancelled": "Request cancelled.",
+    "copy": "copy {{number}}",
+    "waitingPickup": "Waiting for pickup",
+    "pickupHint": "Show your name or CPF at the counter. If you do not pick it up in time, the copy is released.",
+    "lateHint": "The due date has passed: return it to the library. It cannot be renewed anymore.",
+    "renewalsLeft_one": "You can renew {{count}} more time in the app.",
+    "renewalsLeft_other": "You can renew {{count}} more times in the app.",
+    "noRenewals": "No renewals left: return it by the due date.",
+    "renew": "Renew",
+    "cancel": "Cancel request",
+    "renewConfirm": "Renew \"{{title}}\"? The due date moves forward.",
+    "cancelConfirm": "Cancel your request for \"{{title}}\"? The copy is released for others.",
+    "item": "Item",
+    "library": "Library",
+    "pickedUp": "Picked up",
+    "returned": "Returned",
+    "status": "Status"
+  },
+  "loanStatus": {
+    "requested": "Waiting for pickup",
+    "active": "On loan",
+    "returned": "Returned",
+    "cancelled": "Cancelled",
+    "expired": "Not picked up"
+  },
+  "circulation": {
+    "title": "Circulation desk",
+    "minor": "Minor",
+    "itemsOf": "{{count}} of {{max}} items",
+    "close": "Close",
+    "memberOverdue": "This member has overdue items: they cannot request or renew until those are returned.",
+    "memberNothing": "No loans or requests at the moment.",
+    "copyFree": "Not on loan or requested.",
+    "pickups": "Waiting for pickup",
+    "noPickups": "No requests waiting.",
+    "overdue": "Overdue",
+    "noOverdue": "Nothing overdue.",
+    "cancelled": "Request cancelled; the copy is free again.",
+    "findMember": "Find member",
+    "findMemberPlaceholder": "Name or CPF",
+    "noMember": "No member of this library found.",
+    "findCopy": "Find copy by registration number",
+    "copyNotFound": "No copy with this number in this library.",
+    "confirmPickup": "Confirm pickup",
+    "cancelRequest": "Cancel request",
+    "registerReturn": "Register return",
+    "pickedUp": "Handed over to {{name}}.",
+    "returned": "Return from {{name}} registered.",
+    "conditionNow": "Condition of the copy now",
+    "conditionHint": "Starts with the last condition found. Change it if something is different.",
+    "notesPlaceholder": "e.g. loose cover, page 40 torn"
+  },
+  "settings": {
+    "title": "Settings",
+    "loans": "Loans",
+    "range": "Between {{min}} and {{max}}",
+    "saved": "Settings saved. They apply to new loans and renewals.",
+    "loan_days": "Loan length (days)",
+    "loan_daysHint": "Also the length of each renewal.",
+    "renewals_allowed": "Online renewals",
+    "renewals_allowedHint": "How many times a member can renew in the app (0 = none).",
+    "max_active": "Items per member",
+    "max_activeHint": "Loans plus requests waiting for pickup.",
+    "pickup_days": "Days to pick up a request",
+    "pickup_daysHint": "After that, the request expires and the copy is released.",
+    "weekendHint": "Due dates and pickup deadlines that fall on a Saturday or Sunday move to Monday."
+  },
+  "copyHistory": {
+    "button": "History",
+    "title": "Condition history · copy {{number}}",
+    "changed": "Changed",
+    "loanOf": "Loan of {{name}}",
+    "source": {
+      "registered": "Registered",
+      "manual": "Changed by staff",
+      "pickup": "Checked at pickup",
+      "return": "Checked at return"
+    }
+  },
+  "libraryLoans": {
+    "title": "Loans",
+    "summaryActive_one": "{{count}} on loan",
+    "summaryActive_other": "{{count}} on loan",
+    "summaryOverdue_one": "{{count}} overdue",
+    "summaryOverdue_other": "{{count}} overdue",
+    "summaryRequested_one": "{{count}} waiting for pickup",
+    "summaryRequested_other": "{{count}} waiting for pickup",
+    "filter": {
+      "all": "All",
+      "active": "On loan",
+      "requested": "Waiting for pickup",
+      "soon": "Due soon",
+      "overdue": "Overdue"
+    },
+    "filterLabel": "Show",
+    "searchPlaceholder": "Search by member, CPF, title or registration number",
+    "noResults": "No loan matches this search.",
+    "empty": {
+      "all": "Nothing is out of the library right now.",
+      "active": "No items on loan right now.",
+      "requested": "No requests waiting for pickup.",
+      "soon": "Nothing due in the next 2 days.",
+      "overdue": "Nothing overdue."
+    },
+    "member": "Member",
+    "item": "Item",
+    "since": "Picked up",
+    "deadline": "Deadline",
+    "renewals": "Renewals",
+    "summaryActive_zero": "None on loan",
+    "summaryOverdue_zero": "None overdue",
+    "summaryRequested_zero": "None waiting for pickup"
   }
 }

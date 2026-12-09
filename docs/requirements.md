@@ -181,8 +181,9 @@ Members edit their **own** personal data; staff cannot edit it.
 - The catalog has two sides, **Livros | Revistas**, each listing only its own type. Search by title, author, publisher, ISBN/ISSN, cover headline and genre; filter by genre, age rating and "available now". A magazine's page lists its issues, newest first, each with its availability; loans are per issue.
 - **Book page:** full details plus the number of copies available.
 - Books rated above a minor's age stay visible with the label **"Não disponível para a sua idade"** and no borrow or reserve button.
-- **Current loans** with a due-date countdown that goes **green → yellow → red** as the deadline approaches.
-- **Renew online, only before the due date.** After the due date the book must be returned and borrowed again.
+- **Borrowing starts in the app:** "Pedir empréstimo" on a book or magazine issue holds the first available copy until the end of the pickup window (default: the next day). Staff confirm the pickup at the counter; a request not picked up in time expires and the copy is free again. Members see why they cannot borrow (not a member, no copy free, age rating).
+- **Meus empréstimos:** current requests and loans with a due-date countdown (sage 3+ days, honey 1–2 days, brick due today or late, with a pulsing icon), and a history tab. A summary on the home page shows the counts and the most urgent item.
+- **Renew online, up to and including the due date.** After the due date the book must be returned and borrowed again. Members with an overdue item cannot request or renew anything until they return it.
 - **Reserve** a book that is checked out, or join its waiting list.
 - Loan history.
 - View fines and **pay online** (simulated at first — see §6.5).
@@ -203,7 +204,9 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Shelf location** (typed by staff) and optional **classification** (CDD/CDU).
 - **Covers** are downloaded once and stored by the platform, never loaded from third-party servers in visitors' browsers (their IPs would leak). Staff can upload their own photo; every image is re-encoded (JPEG, max. 600×900), which also strips metadata such as GPS location.
 - **Copies:** each gets a **registration number** (*número de tombo*) assigned automatically, **in sequence per library without gaps** (000001, 000002…), one sequence for books and magazines alike, plus condition, acquisition (purchase, donation, other) and date.
-- Check out loans and register returns (through on-screen buttons; no barcode scanner).
+- **Circulation desk (Balcão):** requests waiting for pickup and overdue loans; find a member by name or CPF (their open loans and requests) or a copy by registration number; confirm pickups, cancel requests and register returns with on-screen buttons (no barcode scanner). Opening a member's panel is recorded as a personal-data view.
+- **Empréstimos page:** every open loan and request of the library in one table, most urgent first (by due date, or pickup deadline for requests), with filters (all, on loan, waiting for pickup, due within 2 days, overdue) and their counts, search by member, CPF, title or registration number, and the pickup/return buttons in each row. Exports (CSV/PDF) come with the Phase 3 reports.
+- **Condition check at every pickup and return:** the form starts with the last condition found; each copy keeps a **condition history** (registration, each pickup and return, staff changes) showing when it changed, who recorded it and on whose loan.
 - **Cannot renew loans on behalf of members.**
 - Manage reservations; confirm when a member **picks up** a reserved book (checkbox).
 - Register fine payments at the counter; confirm simulated online payments; waive fines.
@@ -216,9 +219,10 @@ Members edit their **own** personal data; staff cannot edit it.
 
 ### 6.1 Loan rules
 
-- Configured per library in its **settings page**, and overridable **per book** on the book page.
-- If a book has no override, the library's default applies.
-- Configurable at least: loan duration (days) and number of renewals allowed.
+- Configured per library on its **settings page** by owners and managers: **loan length** (default 7 days; each renewal adds the same), **online renewals** (default 1), **items per member** (loans plus requests waiting for pickup; default 5) and **days to pick up a request** (default 1).
+- Due dates and pickup deadlines that fall on a Saturday or Sunday move to Monday (holidays come with the opening-hours settings).
+- Per-book overrides on the book page (Phase 2); if a book has no override, the library's default applies.
+- A member cannot leave a library, and a copy cannot be deactivated, while loans or requests are open.
 
 ### 6.2 Reservations
 

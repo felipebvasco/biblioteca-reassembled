@@ -202,7 +202,14 @@ def leave_library(user: User, library: Library) -> LibraryMember:
     membership = LibraryMember.objects.filter(library=library, user=user, is_active=True).first()
     if membership is None:
         raise RuleViolation("not_member", str(_("You are not a member of this library.")))
-    # When loans and fines exist (Phase 1/2), leaving will be refused while any are open.
+    from apps.loans.models import Loan, open_loan_q
+
+    if Loan.objects.filter(member=user, library=library).filter(open_loan_q()).exists():
+        raise RuleViolation(
+            "open_loans",
+            str(_("Return your borrowed items and cancel your requests before leaving.")),
+        )
+    # Unpaid fines (Phase 2) will also prevent leaving.
     membership.is_active = False
     membership.left_at = timezone.now()
     membership.save(update_fields=["is_active", "left_at"])

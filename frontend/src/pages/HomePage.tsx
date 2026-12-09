@@ -6,6 +6,7 @@ import { useActiveContext } from '../auth/useActiveContext'
 import { useAuth } from '../auth/useAuth'
 import { useContextLabel } from '../components/contextLabel'
 import { HealthStatus } from '../components/HealthStatus'
+import { LoansSummary } from '../components/LoansSummary'
 import { navItemsFor } from '../layout/navigation'
 
 export function HomePage() {
@@ -34,6 +35,8 @@ export function HomePage() {
           </Anchor>
         </Alert>
       )}
+
+      {active.kind === 'member' && <LoansSummary />}
 
       {shortcuts.length > 0 && (
         <section aria-labelledby="shortcuts-title">

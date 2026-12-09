@@ -39,6 +39,8 @@ export function navItemsFor(context: AppContext): NavItem[] {
       const items: NavItem[] = [
         home,
         { to: `/libraries/${context.libraryId}/catalog`, labelKey: 'nav.catalog' },
+        { to: `/library/${context.libraryId}/circulation`, labelKey: 'nav.circulation' },
+        { to: `/library/${context.libraryId}/loans`, labelKey: 'nav.libraryLoans' },
         {
           to: `/library/${context.libraryId}/approvals`,
           labelKey: 'nav.approvals',
@@ -48,12 +50,16 @@ export function navItemsFor(context: AppContext): NavItem[] {
       if (context.role === 'owner') {
         items.push({ to: `/library/${context.libraryId}/staff`, labelKey: 'nav.staff' })
       }
+      if (context.role === 'owner' || context.role === 'manager') {
+        items.push({ to: `/library/${context.libraryId}/settings`, labelKey: 'nav.settings' })
+      }
       return items
     }
     case 'member':
       return [
         home,
         { to: `/libraries/${context.libraryId}/catalog`, labelKey: 'nav.catalog' },
+        { to: '/loans', labelKey: 'nav.myLoans' },
         { to: `/libraries/${context.libraryId}`, labelKey: 'nav.myLibrary' },
         { to: '/libraries', labelKey: 'nav.libraries' },
       ]

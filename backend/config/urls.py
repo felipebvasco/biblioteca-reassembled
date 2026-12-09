@@ -10,6 +10,7 @@ urlpatterns = [
     path("api/", include("apps.libraries.urls")),
     path("api/", include("apps.legal.urls")),
     path("api/", include("apps.catalog.urls")),
+    path("api/", include("apps.loans.urls")),
 ]
 
 # Uploaded files (book covers) in development. In production the web server serves them.

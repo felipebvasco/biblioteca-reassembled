@@ -25,7 +25,14 @@ from .serializers import (
     MagazineListSerializer,
     MagazineWriteSerializer,
 )
-from .views import BookPagination, StaffMixin, error
+from .views import (
+    BookPagination,
+    StaffMixin,
+    error,
+    held_copy_ids,
+    loan_summary,
+    my_open_loans,
+)
 
 GOOD = CopyCondition.GOOD
 
@@ -44,7 +51,9 @@ def with_magazine_counts(queryset):
         copies_total=Count("issues__copies", filter=active_copy, distinct=True),
         copies_available=Count(
             "issues__copies",
-            filter=active_copy & Q(issues__copies__condition=GOOD),
+            filter=active_copy
+            & Q(issues__copies__condition=GOOD)
+            & ~Q(issues__copies__id__in=held_copy_ids()),
             distinct=True,
         ),
         latest_cover=Coalesce(Subquery(newest_cover), Value(""), output_field=CharField()),
@@ -55,7 +64,11 @@ def with_issue_counts(queryset):
     active = Q(copies__is_active=True)
     return queryset.annotate(
         copies_total=Count("copies", filter=active, distinct=True),
-        copies_available=Count("copies", filter=active & Q(copies__condition=GOOD), distinct=True),
+        copies_available=Count(
+            "copies",
+            filter=active & Q(copies__condition=GOOD) & ~Q(copies__id__in=held_copy_ids()),
+            distinct=True,
+        ),
     )
 
 
@@ -138,6 +151,12 @@ class MagazineDetail(LibraryScopedMixin, APIView):
         issues = magazine.issues.all() if is_staff else magazine.issues.filter(is_active=True)
         data = MagazineDetailSerializer(magazine, context={"request": request}).data
         data["issues"] = IssueSerializer(with_issue_counts(issues), many=True).data
+        mine = {
+            loan["copy__issue_id"]: loan
+            for loan in my_open_loans(request.user, copy__issue__magazine=magazine)
+        }
+        for issue in data["issues"]:
+            issue["my_loan"] = loan_summary(mine.get(issue["id"]))
         return data
 
     def get(self, request: Request, library_id: int, magazine_id: int) -> Response:
