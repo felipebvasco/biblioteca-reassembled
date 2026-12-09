@@ -182,12 +182,12 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Book page:** full details plus the number of copies available.
 - Books rated above a minor's age stay visible with the label **"Não disponível para a sua idade"** and no borrow or reserve button.
 - **Borrowing starts in the app:** "Pedir empréstimo" on a book or magazine issue holds the first available copy until the end of the pickup window (default: the next day). Staff confirm the pickup at the counter; a request not picked up in time expires and the copy is free again. Members see why they cannot borrow (not a member, no copy free, age rating).
-- **Meus empréstimos:** current requests and loans with a due-date countdown (sage 3+ days, honey 1–2 days, brick due today or late, with a pulsing icon), and a history tab. A summary on the home page shows the counts and the most urgent item.
+- **Meus empréstimos:** tabs **Atuais | Na fila | Histórico**; current requests and loans with a due-date countdown (sage 3+ days, honey 1–2 days, brick due today or late, with a pulsing icon), and a history tab. A summary on the home page shows the counts and the most urgent item.
 - **Renew online, up to and including the due date.** After the due date the book must be returned and borrowed again. Members with an overdue item cannot request or renew anything until they return it.
-- **Reserve** a book that is checked out, or join its waiting list.
+- **Join the waiting line** for a book or magazine issue with no copy free, see their **own place in line** ("Você é o 2º da fila") and why they would be skipped right now, and leave the line at any time (see §6.2).
 - Loan history.
 - View fines and **pay online** (simulated at first — see §6.5).
-- Notifications by **email** (due-date warnings, reservation available).
+- Notifications by **email** (due-date warnings, reservation available). Until email exists, a copy set aside from a line is announced in the app (home page and Meus empréstimos).
 - Profile: edit data; export data; request deletion (LGPD).
 - **Digital library card**, generated automatically after registration.
 
@@ -208,7 +208,7 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Empréstimos page:** every open loan and request of the library in one table, most urgent first (by due date, or pickup deadline for requests), with filters (all, on loan, waiting for pickup, due within 2 days, overdue) and their counts, search by member, CPF, title or registration number, and the pickup/return buttons in each row. Exports (CSV/PDF) come with the Phase 3 reports.
 - **Condition check at every pickup and return:** the form starts with the last condition found; each copy keeps a **condition history** (registration, each pickup and return, staff changes) showing when it changed, who recorded it and on whose loan.
 - **Cannot renew loans on behalf of members.**
-- Manage reservations; confirm when a member **picks up** a reserved book (checkbox).
+- See the **whole waiting line** of a book or issue (in order, with who would be skipped and why) and remove someone from it. A copy set aside from a line is picked up like any request, marked "Da fila".
 - Register fine payments at the counter; confirm simulated online payments; waive fines.
 - Mark copies as damaged, lost or under repair.
 - Regenerate a member's digital card if automatic generation failed.
@@ -222,12 +222,19 @@ Members edit their **own** personal data; staff cannot edit it.
 - Configured per library on its **settings page** by owners and managers: **loan length** (default 7 days; each renewal adds the same), **online renewals** (default 1), **items per member** (loans plus requests waiting for pickup; default 5) and **days to pick up a request** (default 1).
 - Due dates and pickup deadlines that fall on a Saturday or Sunday move to Monday (holidays come with the opening-hours settings).
 - Per-book overrides on the book page (Phase 2); if a book has no override, the library's default applies.
-- A member cannot leave a library, and a copy cannot be deactivated, while loans or requests are open.
+- A copy cannot be deactivated while it is on loan or held for someone.
+- **Leaving a library:** items on loan block it (and, once fines exist, unpaid fines). Requests waiting for pickup and places in line are cancelled after the member confirms; the leave dialog says what will be cancelled.
 
 ### 6.2 Reservations
 
-- When a reserved copy returns, the member has **1 day** to pick it up, then it passes to the next person on the waiting list.
-- A worker confirms the pickup.
+- A member joins the **waiting line** for a title (a book or a magazine issue, not a specific copy) only when no copy is free; otherwise they request it directly.
+- **Limit:** reservations have their own limit per library (**default 3**, configurable on the settings page, 0 = no reservations); they do not count toward the items-per-member limit. Members with an overdue item cannot join a line.
+- **When a copy becomes free** (a return, a cancelled or expired request, copies added or repaired) it is **held automatically for the first person in line who can borrow it**, as a normal pickup request with the usual pickup window (default 1 day). If it is not picked up in time, it goes to the next person.
+- **Whoever cannot borrow at that moment** (at the item limit, an overdue item, the age rating) is **skipped but keeps their place**, and gets the next copy once they can borrow again. Members who left the library lose their place; reservations for items removed from the catalog are cancelled.
+- **Nobody jumps the line:** a direct request first serves the people in line.
+- **No online renewal while someone is waiting** for the title.
+- Members see only their own position; staff see the whole line and can remove someone from it.
+- A worker confirms the pickup, as for any request.
 
 ### 6.3 Fines
 

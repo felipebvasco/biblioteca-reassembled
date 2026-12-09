@@ -17,7 +17,13 @@ const WORKER = {
   ...MARIA,
   staff_roles: [{ library_id: 2, library_name: 'Central', role: 'worker', pending_requests: 0 }],
 }
-const RULES = { loan_days: 7, renewals_allowed: 1, max_active: 5, pickup_days: 1 }
+const RULES = {
+  loan_days: 7,
+  renewals_allowed: 1,
+  max_active: 5,
+  pickup_days: 1,
+  max_reservations: 3,
+}
 
 const BOOK = {
   id: 7,
@@ -121,6 +127,7 @@ describe('loans', () => {
     const user = userEvent.setup()
     const fetchMock = mockApi({
       'GET /api/auth/me/': { body: MEMBER },
+      'GET /api/reservations/': { body: [] },
       'GET /api/loans/': { body: [loan()] },
       'POST /api/loans/30/renew/': { body: loan({ due_date: isoIn(8), renewals_left: 0 }) },
     })
@@ -129,7 +136,9 @@ describe('loans', () => {
     expect(strip.closest('[data-level]')).toHaveAttribute('data-level', 'soon')
     expect(screen.getByText('Você ainda pode renovar 1 vez pelo app.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Renovar' }))
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Renovar' }))
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Renovar' }),
+    )
     expect(await screen.findByText(/Renovado! Devolva até/)).toBeInTheDocument()
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/loans/30/renew/')).toBe(true)
   })
@@ -137,6 +146,7 @@ describe('loans', () => {
   it('overdue loans are urgent and cannot be renewed', async () => {
     mockApi({
       'GET /api/auth/me/': { body: MEMBER },
+      'GET /api/reservations/': { body: [] },
       'GET /api/loans/': { body: [loan({ due_date: isoIn(-2), can_renew: false })] },
     })
     renderWithProviders(<App />, { route: '/loans' })
@@ -187,7 +197,9 @@ describe('loans', () => {
       'GET /api/auth/me/': {
         body: {
           ...MARIA,
-          staff_roles: [{ library_id: 2, library_name: 'Central', role: 'manager', pending_requests: 0 }],
+          staff_roles: [
+            { library_id: 2, library_name: 'Central', role: 'manager', pending_requests: 0 },
+          ],
         },
       },
       'GET /api/libraries/2/loan-settings/': { body: RULES },

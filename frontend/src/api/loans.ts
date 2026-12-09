@@ -26,6 +26,10 @@ export interface Loan {
   renewals: number
   renewals_left: number
   can_renew: boolean
+  /** The copy was set aside for the person from a waiting line. */
+  from_reservation: boolean
+  /** Someone is in line for this title: no online renewal. */
+  someone_waiting: boolean
   returned_at: string | null
   closed_at: string | null
 }
@@ -43,6 +47,33 @@ export interface MyLoan {
   due_date: string | null
 }
 
+/** Why a person in line would be skipped right now (they keep their place). */
+export interface LineBlock {
+  code: string
+  message: string
+}
+
+/** The person's own place in line for a book or issue, shown on its page. */
+export interface MyReservation {
+  id: number
+  position: number
+  blocked: LineBlock | null
+}
+
+export interface Reservation {
+  id: number
+  status: 'waiting' | 'fulfilled' | 'cancelled'
+  library: { id: number; name: string }
+  item: Loan['item']
+  created_at: string
+  position: number
+  blocked: LineBlock | null
+}
+
+export interface StaffReservation extends Reservation {
+  member: { id: number; full_name: string; cpf: string }
+}
+
 export type LoanFilter = 'all' | 'active' | 'requested' | 'soon' | 'overdue'
 
 export interface LibraryLoansPage {
@@ -58,6 +89,7 @@ export interface LoanSettings {
   renewals_allowed: number
   max_active: number
   pickup_days: number
+  max_reservations: number
 }
 
 export interface MemberPanel {
@@ -101,6 +133,19 @@ export const loansApi = {
     api<Loan>(`${lib(libraryId)}/issues/${issueId}/loan/`, 'POST'),
   renew: (loanId: number) => api<Loan>(`/loans/${loanId}/renew/`, 'POST'),
   cancel: (loanId: number) => api<void>(`/loans/${loanId}/cancel/`, 'POST'),
+  // Waiting lines
+  myReservations: () => api<Reservation[]>('/reservations/'),
+  reserveBook: (libraryId: number, bookId: number) =>
+    api<Reservation>(`${lib(libraryId)}/books/${bookId}/reserve/`, 'POST'),
+  reserveIssue: (libraryId: number, issueId: number) =>
+    api<Reservation>(`${lib(libraryId)}/issues/${issueId}/reserve/`, 'POST'),
+  leaveLine: (reservationId: number) => api<void>(`/reservations/${reservationId}/cancel/`, 'POST'),
+  queue: (libraryId: number, kind: 'book' | 'issue', itemId: number) =>
+    api<StaffReservation[]>(
+      `${lib(libraryId)}/${kind === 'book' ? 'books' : 'issues'}/${itemId}/queue/`,
+    ),
+  removeFromLine: (libraryId: number, reservationId: number) =>
+    api<void>(`${lib(libraryId)}/reservations/${reservationId}/remove/`, 'POST'),
   settings: (libraryId: number) => api<LoanSettings>(`${lib(libraryId)}/loan-settings/`),
   updateSettings: (libraryId: number, data: Partial<LoanSettings>) =>
     api<LoanSettings>(`${lib(libraryId)}/loan-settings/`, 'PATCH', data),
@@ -125,8 +170,11 @@ export const loansApi = {
     api<CopyLookup>(`${lib(libraryId)}/circulation/copies/${number}/`),
   pickup: (libraryId: number, loanId: number, data: { condition: CopyCondition; notes: string }) =>
     api<StaffLoan>(`${lib(libraryId)}/loans/${loanId}/pickup/`, 'POST', data),
-  giveBack: (libraryId: number, loanId: number, data: { condition: CopyCondition; notes: string }) =>
-    api<StaffLoan>(`${lib(libraryId)}/loans/${loanId}/return/`, 'POST', data),
+  giveBack: (
+    libraryId: number,
+    loanId: number,
+    data: { condition: CopyCondition; notes: string },
+  ) => api<StaffLoan>(`${lib(libraryId)}/loans/${loanId}/return/`, 'POST', data),
   staffCancel: (libraryId: number, loanId: number) =>
     api<StaffLoan>(`${lib(libraryId)}/loans/${loanId}/staff-cancel/`, 'POST'),
   copyHistory: (libraryId: number, copyId: number) =>

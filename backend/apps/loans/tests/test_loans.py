@@ -17,32 +17,6 @@ from apps.loans.models import Loan, LoanSettings, LoanStatus
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture
-def library():
-    return make_library()
-
-
-@pytest.fixture
-def worker(library):
-    person = make_person(0)
-    give_role(person, library, StaffRole.WORKER)
-    return person
-
-
-@pytest.fixture
-def member(library):
-    person = make_person(1)
-    make_member(person, library)
-    return person
-
-
-@pytest.fixture
-def book(library):
-    book = Book.objects.create(library=library, title="Dom Casmurro", age_rating="L")
-    catalog.add_copies(book, 2)
-    return book
-
-
 def client_for(user) -> APIClient:
     client = APIClient()
     client.force_authenticate(user)
@@ -228,6 +202,7 @@ def test_settings_permissions(library, worker) -> None:
         "renewals_allowed": 1,
         "max_active": 5,
         "pickup_days": 1,
+        "max_reservations": 3,
     }
     assert client_for(worker).patch(url, {"loan_days": 14}, format="json").status_code == 403
     manager = make_person(2)
@@ -239,7 +214,8 @@ def test_settings_permissions(library, worker) -> None:
 
 
 def test_cannot_leave_or_deactivate_copy_with_open_loan(library, worker, member, book) -> None:
-    request_book(client_for(member), library, book)
+    loan_id = request_book(client_for(member), library, book).json()["id"]
+    pickup(client_for(worker), library, loan_id)
     leave = client_for(member).post(reverse("library-leave", args=[library.pk]))
     assert leave.json()["code"] == "open_loans"
     copy = Copy.objects.get(registration_number=1)

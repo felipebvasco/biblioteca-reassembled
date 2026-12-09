@@ -1,4 +1,17 @@
-import { Alert, Badge, Button, Card, Group, Loader, Modal, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Group,
+  Loader,
+  Modal,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
@@ -7,6 +20,7 @@ import { Link } from 'react-router'
 
 import { ApiError } from '../api/client'
 import { librariesApi, type LibrarySummary } from '../api/libraries'
+import { loansApi } from '../api/loans'
 import { useActiveContext } from '../auth/useActiveContext'
 import { useAuth } from '../auth/useAuth'
 import { useApiData } from '../hooks/useApiData'
@@ -22,6 +36,19 @@ export function LibrariesPage() {
   const [error, setError] = useState<string | null>(null)
   const [leaving, setLeaving] = useState<LibrarySummary | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
+  const { data: open } = useApiData(
+    () =>
+      leaving
+        ? Promise.all([loansApi.mine(), loansApi.myReservations()]).then(([loans, lines]) => ({
+            onLoan: loans.filter((l) => l.library.id === leaving.id && l.status === 'active')
+              .length,
+            requests: loans.filter((l) => l.library.id === leaving.id && l.status === 'requested')
+              .length,
+            lines: lines.filter((r) => r.library.id === leaving.id).length,
+          }))
+        : Promise.resolve(null),
+    `leave/${leaving?.id ?? ''}`,
+  )
 
   async function run(library: LibrarySummary, action: 'join' | 'leave') {
     setBusyId(library.id)
@@ -31,7 +58,11 @@ export function LibrariesPage() {
       reload()
       if (result?.status === 'pending') {
         // Members aged 15-17: the library approves after meeting the guardian.
-        notifications.show({ color: 'blue', message: result.detail, autoClose: 10000 })
+        notifications.show({
+          color: 'blue',
+          message: result.detail,
+          autoClose: 10000,
+        })
         return
       }
       await refresh()
@@ -94,7 +125,9 @@ export function LibrariesPage() {
                   )}
                   {!library.is_member && library.request_status === 'rejected' && (
                     <Alert color="red" mt="xs" p="xs">
-                      {t('libraries.rejected', { reason: library.rejection_reason })}
+                      {t('libraries.rejected', {
+                        reason: library.rejection_reason,
+                      })}
                     </Alert>
                   )}
                 </div>
@@ -139,11 +172,28 @@ export function LibrariesPage() {
       >
         <Stack>
           <Text>{t('libraries.leaveConfirm', { name: leaving?.name })}</Text>
+          {open && open.onLoan > 0 && (
+            <Alert color="red">{t('libraries.leaveOnLoan', { count: open.onLoan })}</Alert>
+          )}
+          {open && open.onLoan === 0 && open.requests + open.lines > 0 && (
+            <Alert color="yellow">
+              {[
+                open.requests > 0 && t('libraries.leaveRequests', { count: open.requests }),
+                open.lines > 0 && t('libraries.leaveLines', { count: open.lines }),
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </Alert>
+          )}
           <Group justify="flex-end">
             <Button variant="default" onClick={() => setLeaving(null)}>
               {t('common.cancel')}
             </Button>
-            <Button color="red" onClick={() => leaving && void run(leaving, 'leave')}>
+            <Button
+              color="red"
+              disabled={!open || open.onLoan > 0}
+              onClick={() => leaving && void run(leaving, 'leave')}
+            >
               {t('libraries.leave')}
             </Button>
           </Group>

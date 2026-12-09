@@ -30,6 +30,7 @@ import { BookCover } from '../components/BookCover'
 import { BorrowPanel } from '../components/BorrowPanel'
 import { CopiesSection } from '../components/CopiesSection'
 import { CoverActions } from '../components/CoverActions'
+import { QueueButton } from '../components/QueueButton'
 import { ArrowLeftIcon, LockIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
 
@@ -121,11 +122,22 @@ export function BookDetailPage() {
               libraryId={libraryId}
               request={() => loansApi.requestBook(libraryId, book.id)}
               myLoan={book.my_loan}
+              reserve={() => loansApi.reserveBook(libraryId, book.id)}
+              myReservation={book.my_reservation}
               available={book.copies_available}
               restricted={book.age_restricted}
               active={book.is_active}
               onChange={reload}
             />
+            {isStaff && (
+              <QueueButton
+                libraryId={libraryId}
+                kind="book"
+                itemId={book.id}
+                length={book.queue_length ?? 0}
+                onChange={reload}
+              />
+            )}
 
             <Card>
               <Table variant="vertical" withRowBorders={false} layout="fixed">
