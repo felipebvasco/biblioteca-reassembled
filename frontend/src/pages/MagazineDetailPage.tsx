@@ -330,7 +330,6 @@ function IssueCard({
               itemId={issue.id}
               length={issue.queue_length ?? 0}
               onChange={onChange}
-              compact
             />
           )}
           {isStaff && issue.notes && (

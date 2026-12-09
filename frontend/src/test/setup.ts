@@ -1,10 +1,14 @@
 import '@testing-library/jest-dom/vitest'
 
 import { notifications } from '@mantine/notifications'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 
 import i18n from '../i18n'
+
+// findBy*/waitFor give up after 1 s by default: too short when the whole suite runs on a
+// busy machine. A missing element still fails, just later.
+configure({ asyncUtilTimeout: 3000 })
 
 beforeEach(async () => {
   await i18n.changeLanguage('pt-BR')

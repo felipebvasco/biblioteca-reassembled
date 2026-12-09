@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Q
+from django.db.models import Min, Q
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 
 from apps.audit.log import record
 from apps.audit.models import Action
-from apps.catalog.models import Book, Copy, Issue
+from apps.catalog.models import Book, Copy, CopyCondition, Issue
 from apps.libraries.access import STAFF_ROLES, HasLibraryRole
 from apps.libraries.models import LibraryMember, StaffRole
 from apps.libraries.services import RuleViolation
@@ -29,6 +29,7 @@ from .serializers import (
     ReservationSerializer,
     StaffLoanSerializer,
     StaffReservationSerializer,
+    item_dict,
 )
 
 
@@ -390,6 +391,59 @@ class ItemQueue(StaffMixin, APIView):
             .order_by("created_at", "id")
         )
         return Response(StaffReservationSerializer(line, many=True).data)
+
+
+class LibraryQueues(StaffMixin, APIView):
+    """Every book and magazine issue with people in line, longest wait first (staff)."""
+
+    def get(self, request: Request, library_id: int) -> Response:
+        library = self.get_library()
+        waiting = Reservation.objects.filter(
+            library=library, status=ReservationStatus.WAITING
+        ).select_related("book", "issue__magazine")
+        query = request.query_params.get("q", "").strip()
+        if query:
+            waiting = waiting.filter(
+                Q(book__title__icontains=query) | Q(issue__magazine__title__icontains=query)
+            )
+        lines: dict = {}
+        for reservation in waiting:
+            key = (
+                ("book", reservation.book_id)
+                if reservation.book_id
+                else ("issue", reservation.issue_id)
+            )
+            line = lines.setdefault(
+                key,
+                {"book": reservation.book, "issue": reservation.issue, "waiting": 0, "since": None},
+            )
+            line["waiting"] += 1
+            if line["since"] is None or reservation.created_at < line["since"]:
+                line["since"] = reservation.created_at
+        results = []
+        for line in lines.values():
+            book, issue = line["book"], line["issue"]
+            copies = Copy.objects.filter(**({"book": book} if book else {"issue": issue}))
+            active = copies.filter(is_active=True)
+            held = Loan.objects.filter(copy__in=active).filter(open_loan_q())
+            on_loan = held.filter(status=LoanStatus.ACTIVE)
+            results.append(
+                {
+                    "item": item_dict(book, issue),
+                    "waiting": line["waiting"],
+                    "waiting_since": line["since"],
+                    "copies": {
+                        "total": active.count(),
+                        "free": services.free_copies(copies).count(),
+                        "on_loan": on_loan.count(),
+                        "awaiting_pickup": held.filter(status=LoanStatus.REQUESTED).count(),
+                        "unavailable": active.exclude(condition=CopyCondition.GOOD).count(),
+                    },
+                    "next_due": on_loan.aggregate(next=Min("due_date"))["next"],
+                }
+            )
+        results.sort(key=lambda entry: entry["waiting_since"])
+        return Response(results)
 
 
 class StaffRemoveFromLine(StaffMixin, APIView):
