@@ -148,7 +148,9 @@ export interface LoanSettings {
 }
 
 export interface MemberPanel {
-  member: { id: number; full_name: string; cpf: string; is_minor: boolean }
+  member: { id: number; full_name: string; cpf: string; is_minor: boolean; has_photo: boolean }
+  /** The member's current digital card at this library. */
+  card: { number: string }
   loans: StaffLoan[]
   max_active: number
   has_overdue: boolean
@@ -248,7 +250,7 @@ export const loansApi = {
   overview: (libraryId: number) =>
     api<{ pickups: StaffLoan[]; overdue: StaffLoan[] }>(`${lib(libraryId)}/circulation/`),
   findMembers: (libraryId: number, q: string) =>
-    api<{ id: number; full_name: string; cpf: string }[]>(
+    api<{ id: number; full_name: string; cpf: string; card_match?: boolean }[]>(
       `${lib(libraryId)}/circulation/members/?q=${encodeURIComponent(q)}`,
     ),
   member: (libraryId: number, userId: number) =>

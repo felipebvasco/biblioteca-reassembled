@@ -51,7 +51,14 @@ describe('members page', () => {
       'GET /api/libraries/2/members/?filter=inactive&sort=-loans': page([ELISA]),
       'GET /api/libraries/2/circulation/members/6/': {
         body: {
-          member: { id: 6, full_name: 'Elisa Moura', cpf: '28594031762', is_minor: false },
+          member: {
+            id: 6,
+            full_name: 'Elisa Moura',
+            cpf: '28594031762',
+            is_minor: false,
+            has_photo: false,
+          },
+          card: { number: '2291 4060' },
           loans: [],
           max_active: 5,
           has_overdue: false,

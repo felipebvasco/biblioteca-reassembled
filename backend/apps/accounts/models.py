@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.br import UF_CHOICES, only_digits, validate_cep, validate_cpf, validate_phone
+from apps.core.storage import private_storage
 
 MINIMUM_AGE = 15
 ADULT_AGE = 18
@@ -85,6 +86,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     # Off: no due-date reminders, return receipts or request notices. Line arrivals and
     # fine emails are always sent.
     email_reminders = models.BooleanField(_("email reminders"), default=True)
+    # Optional photo for the digital library cards, added by the person with consent.
+    # Kept in private storage and only served to them and to staff of their libraries.
+    photo = models.ImageField(_("photo"), upload_to="photos/", storage=private_storage, blank=True)
+    photo_consent_at = models.DateTimeField(_("photo consent given at"), null=True, blank=True)
     is_active = models.BooleanField(_("active"), default=True)
     is_staff = models.BooleanField(
         _("platform admin site access"),

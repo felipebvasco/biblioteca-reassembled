@@ -23,7 +23,8 @@ const BLOCK = {
 
 function panel(block: typeof BLOCK | null) {
   return {
-    member: { ...CARLA, is_minor: false },
+    member: { ...CARLA, is_minor: false, has_photo: false },
+    card: { number: '2291 4060' },
     loans: [],
     max_active: 5,
     has_overdue: false,

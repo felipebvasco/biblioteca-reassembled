@@ -9,6 +9,7 @@ import { itemTitle } from '../utils/loans'
 import { brl } from '../utils/money'
 import { DueCountdown } from './DueCountdown'
 import { MemberBlockSection } from './MemberBlockSection'
+import { MemberAvatar, MemberCardSection } from './MemberCardSection'
 import { StaffFineRow } from './StaffFineRow'
 
 export interface LoanRowActions {
@@ -34,21 +35,25 @@ export function MemberPanel({
   const { t } = useTranslation()
   return (
     <Stack gap="sm">
-      <Group justify="space-between">
-        <div>
-          <Group gap="xs">
-            <Title order={4}>{panel.member.full_name}</Title>
-            {panel.member.is_minor && <Badge color="lilac">{t('circulation.minor')}</Badge>}
-            {panel.block && <Badge color="red">{t('blocks.badge')}</Badge>}
-          </Group>
-          <Text size="sm" c="dimmed">
-            CPF {formatCpf(panel.member.cpf)} ·{' '}
-            {t('circulation.itemsOf', {
-              count: panel.loans.length,
-              max: panel.max_active,
-            })}
-          </Text>
-        </div>
+      <Group justify="space-between" wrap="nowrap" align="flex-start">
+        <Group gap="sm" wrap="nowrap">
+          <MemberAvatar libraryId={libraryId} member={panel.member} />
+          <div>
+            <Group gap="xs">
+              <Title order={4}>{panel.member.full_name}</Title>
+              {panel.member.is_minor && <Badge color="lilac">{t('circulation.minor')}</Badge>}
+              {panel.block && <Badge color="red">{t('blocks.badge')}</Badge>}
+            </Group>
+            <Text size="sm" c="dimmed">
+              CPF {formatCpf(panel.member.cpf)} ·{' '}
+              {t('card.numberShort', { number: panel.card.number })} ·{' '}
+              {t('circulation.itemsOf', {
+                count: panel.loans.length,
+                max: panel.max_active,
+              })}
+            </Text>
+          </div>
+        </Group>
         <Button variant="subtle" size="xs" onClick={onClose}>
           {t('circulation.close')}
         </Button>
@@ -86,6 +91,12 @@ export function MemberPanel({
           <LoanRow key={loan.id} loan={loan} showMember={false} {...rowProps} />
         ))
       )}
+      <MemberCardSection
+        libraryId={libraryId}
+        member={panel.member}
+        number={panel.card.number}
+        onChange={onChange}
+      />
     </Stack>
   )
 }

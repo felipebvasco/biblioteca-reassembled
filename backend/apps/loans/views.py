@@ -15,6 +15,7 @@ from apps.audit.models import Action
 from apps.catalog.models import Book, Copy, CopyCondition, Issue
 from apps.fines.serializers import FINE_RELATED, StaffFineSerializer
 from apps.fines.services import unsettled_fines
+from apps.libraries import cards
 from apps.libraries.access import STAFF_ROLES, HasLibraryRole
 from apps.libraries.models import LibraryMember, MemberBlock, StaffRole
 from apps.libraries.serializers import MemberBlockSerializer
@@ -297,16 +298,24 @@ class LibraryLoans(StaffMixin, APIView):
 
 
 class CirculationMembers(StaffMixin, APIView):
-    """Find a member of this library by name or CPF."""
+    """Find a member of this library by name, CPF or card number."""
 
     def get(self, request: Request, library_id: int) -> Response:
         query = request.query_params.get("q", "").strip()
         digits = "".join(c for c in query if c.isdigit())
         if len(query) < 2:
             return Response([])
-        members = LibraryMember.objects.filter(
-            library=self.get_library(), is_active=True
-        ).select_related("user")
+        library = self.get_library()
+        # A card number (typed, or read by a barcode reader or the camera) finds one member.
+        by_card = cards.find_member_by_card(library, query)
+        if by_card:
+            user = by_card.user
+            return Response(
+                [{"id": user.id, "full_name": user.full_name, "cpf": user.cpf, "card_match": True}]
+            )
+        members = LibraryMember.objects.filter(library=library, is_active=True).select_related(
+            "user"
+        )
         match = Q(user__full_name__icontains=query)
         if len(digits) >= 3:
             match |= Q(user__cpf__startswith=digits)
@@ -349,7 +358,9 @@ class CirculationMember(StaffMixin, APIView):
                     "full_name": member.full_name,
                     "cpf": member.cpf,
                     "is_minor": member.is_minor(),
+                    "has_photo": bool(member.photo),
                 },
+                "card": {"number": cards.ensure_card(member, library).display_number},
                 "loans": StaffLoanSerializer(loans.order_by("status", "due_date"), many=True).data,
                 "max_active": rules.max_active,
                 "has_overdue": services.overdue_loans(member, library).exists(),
@@ -630,6 +641,9 @@ class LibraryMembers(StaffMixin, APIView):
             digits = "".join(c for c in query if c.isdigit())
             if len(digits) >= 3:
                 match |= Q(user__cpf__startswith=digits)
+            by_card = cards.find_member_by_card(library, query)
+            if by_card:
+                match |= Q(pk=by_card.pk)
             members = members.filter(match)
         sort = params.get("sort", "name")
         field = self.SORTS.get(sort.lstrip("-"), "user__full_name")

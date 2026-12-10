@@ -71,7 +71,7 @@ describe('role-based navigation', () => {
       staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 0 }],
       memberships: [{ library_id: 3, library_name: 'Leitura' }],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Meus empréstimos', 'Minha biblioteca', 'Bibliotecas', 'Preferências'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Meus empréstimos', 'Carteirinha', 'Minha biblioteca', 'Bibliotecas', 'Preferências'])
   })
 
   it('blocks the staff page for someone who is not owner there', async () => {

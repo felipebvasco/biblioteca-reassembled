@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import Library, LibraryMember, LibraryStaff, MemberBlock, MembershipRequest
+from .models import (
+    Library,
+    LibraryCard,
+    LibraryMember,
+    LibraryStaff,
+    MemberBlock,
+    MembershipRequest,
+)
 
 
 @admin.register(Library)
@@ -39,3 +46,11 @@ class MemberBlockAdmin(admin.ModelAdmin):
     list_display = ["user", "library", "ends_on", "created_at", "lifted_at"]
     search_fields = ["user__full_name", "user__cpf", "library__name"]
     raw_id_fields = ["user", "library", "created_by", "lifted_by"]
+
+
+@admin.register(LibraryCard)
+class LibraryCardAdmin(admin.ModelAdmin):
+    list_display = ["number", "user", "library", "created_at", "revoked_at"]
+    search_fields = ["number", "user__full_name", "library__name"]
+    raw_id_fields = ["user", "library", "created_by"]
+    list_filter = ["library"]

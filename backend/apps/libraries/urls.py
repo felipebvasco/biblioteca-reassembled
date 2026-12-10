@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import card_views, views
 
 urlpatterns = [
     # Platform admin
@@ -24,6 +24,11 @@ urlpatterns = [
         name="library-membership",
     ),
     path("blocks/", views.MyBlocks.as_view(), name="my-blocks"),
+    # Digital library cards
+    path("cards/", card_views.MyCards.as_view(), name="my-cards"),
+    path("cards/photo/", card_views.MyPhoto.as_view(), name="my-photo"),
+    path("cards/<int:library_id>/qr.svg", card_views.MyCardQr.as_view(), name="my-card-qr"),
+    path("cards/<int:library_id>/pdf/", card_views.MyCardPdf.as_view(), name="my-card-pdf"),
     path("libraries/<int:library_id>/leave/", views.LeaveLibrary.as_view(), name="library-leave"),
     # Staff management (owner)
     path(
@@ -67,5 +72,31 @@ urlpatterns = [
         "libraries/<int:library_id>/blocks/<int:block_id>/lift/",
         views.LiftBlock.as_view(),
         name="library-block-lift",
+    ),
+    # Members' cards and photos (any staff role)
+    path(
+        "libraries/<int:library_id>/members/<int:user_id>/photo/",
+        card_views.MemberPhoto.as_view(),
+        name="library-member-photo",
+    ),
+    path(
+        "libraries/<int:library_id>/members/<int:user_id>/card/",
+        card_views.MemberCard.as_view(),
+        name="library-member-card",
+    ),
+    path(
+        "libraries/<int:library_id>/members/<int:user_id>/card/qr.svg",
+        card_views.MemberCardQr.as_view(),
+        name="library-member-card-qr",
+    ),
+    path(
+        "libraries/<int:library_id>/members/<int:user_id>/card/pdf/",
+        card_views.MemberCardPdf.as_view(),
+        name="library-member-card-pdf",
+    ),
+    path(
+        "libraries/<int:library_id>/members/<int:user_id>/card/regenerate/",
+        card_views.RegenerateCard.as_view(),
+        name="library-member-card-regenerate",
     ),
 ]
