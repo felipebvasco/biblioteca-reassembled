@@ -39,6 +39,7 @@ urlpatterns = [
     ),
     path(f"{lib}circulation/", views.CirculationOverview.as_view(), name="circulation"),
     path(f"{lib}loans/", views.LibraryLoans.as_view(), name="library-loans"),
+    path(f"{lib}members/", views.LibraryMembers.as_view(), name="library-members"),
     path(
         f"{lib}circulation/members/",
         views.CirculationMembers.as_view(),

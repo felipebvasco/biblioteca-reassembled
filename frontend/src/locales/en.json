@@ -120,7 +120,8 @@
       "settings": "Loan length, renewals and limits for this library.",
       "myLoans": "Your loans, requests and their due dates.",
       "libraryLoans": "Everything on loan or waiting for pickup, most urgent first.",
-      "queues": "Books and magazines with people waiting, longest wait first."
+      "queues": "Books and magazines with people waiting, longest wait first.",
+      "members": "Every member, with who is late, owes a fine or is blocked."
     },
     "loansTitle": "Your loans",
     "loansActive_one": "{{count}} on loan",
@@ -178,7 +179,8 @@
     "libraryLoans": "Loans",
     "queues": "Lines",
     "fines": "Fines",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "members": "Members"
   },
   "libraries": {
     "title": "Libraries",
@@ -863,5 +865,39 @@
     "myTitle": "{{library}} blocked your account",
     "myTitleUntil": "{{library}} blocked your account until {{date}}",
     "myEffect": "Meanwhile you cannot request or renew loans or join waiting lines there. You can still return items, and your places in line are kept. Questions? Contact the library."
+  },
+  "members": {
+    "title": "Members",
+    "total_one": "{{count}} member",
+    "total_other": "{{count}} members",
+    "search": "Search",
+    "period": "Active and inactive: a loan in the last",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "filters": "Filters",
+    "filter": {
+      "all": "All",
+      "active": "Active",
+      "late": "Late",
+      "fines": "Unpaid fines",
+      "blocked": "Blocked",
+      "minor": "Minors",
+      "inactive": "Inactive"
+    },
+    "member": "Member",
+    "status": "Status",
+    "loans": "Loans",
+    "reservations": "Reservations",
+    "lastLoan": "Last loan",
+    "joined": "Member since",
+    "tag": {
+      "late": "Late",
+      "owed": "Fine {{amount}}",
+      "inactive": "Inactive"
+    },
+    "empty": "No members match this filter.",
+    "hint_one": "Active members borrowed something in the last month; inactive ones did not. Totals count their whole history at this library. Click a name to open their Balcão panel.",
+    "hint_other": "Active members borrowed something in the last {{count}} months; inactive ones did not. Totals count their whole history at this library. Click a name to open their Balcão panel.",
+    "panelTitle": "Member panel"
   }
 }

@@ -220,6 +220,12 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Filas page:** every book and magazine issue with people waiting, in one list, longest wait first, with search. Each shows how many are waiting, since when, its copies (free, on loan, waiting for pickup, unavailable) and the next expected return. Clicking one opens its line in a pop-up (full screen on phones).
 - See the **whole waiting line** of a book or issue (in order, with who can't take a copy right now and why) and remove someone from it. A copy set aside from a line is picked up like any other request; staff see no difference.
 - **Blocking members** from their Balcão panel (see §6.4).
+- **Membros page** (all staff roles): every active member of the library with search by name or CPF, and filter chips with counts:
+  - **Todos**, **Ativos** (a loan picked up within the chosen period), **Inativos** (none in that period), **Atrasados**, **Multas em aberto** (unpaid or awaiting confirmation), **Bloqueados** and **Menores**.
+  - One box sets the period for both Ativos and Inativos: 3 months by default, or 6 or 12.
+  - Sortable columns: all-time loans and reservations at this library, last loan and member since.
+  - Clicking a name opens the Balcão panel in a pop-up.
+  - Viewing a page of members is recorded in the audit log as a personal-data view.
 - **Fines at the desk:** the member's panel in the Balcão lists their unsettled fines, with **Registrar pagamento** (cash, Pix or card), **Confirmar pagamento** for simulated online payments, and **Perdoar** (waive, with a required reason kept in the audit log). No partial payments.
 - **Multas page:** the library's fines with filters and counts: awaiting confirmation, unpaid, unpaid **+4 weeks**, unpaid **+8 weeks**, and paid/waived; search by member or CPF; the total owed. The +4 and +8 weeks lists show the phone and email to contact (the guardian's for fines from a minor's account); showing them is recorded as a personal-data view. The 4- and 8-week emails go out automatically; calls are made manually.
 - Mark copies as damaged, lost or under repair.

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Min, Q
+from django.db.models import F, Min, Q
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -523,3 +523,152 @@ class StaffLoanAction(StaffMixin, APIView):
                 reason=fine.reason,
             )
         return Response(StaffLoanSerializer(loan).data)
+
+
+def months_ago(today, months: int):
+    """The same day `months` months back (the last day of the month when it is shorter)."""
+    import calendar
+
+    month = today.month - months
+    year = today.year + (month - 1) // 12
+    month = (month - 1) % 12 + 1
+    return today.replace(
+        year=year, month=month, day=min(today.day, calendar.monthrange(year, month)[1])
+    )
+
+
+class LibraryMembers(StaffMixin, APIView):
+    """Every member of the library with all-time totals and what needs attention, with
+    filters, search and sorting (the staff Membros page)."""
+
+    PERIODS = (3, 6, 12)
+    SORTS = {
+        "name": "user__full_name",
+        "loans": "loans_total",
+        "reservations": "reservations_total",
+        "last_loan": "last_loan",
+        "joined": "joined_at",
+    }
+
+    def get(self, request: Request, library_id: int) -> Response:
+        from django.db.models import Count, Exists, IntegerField, Max, OuterRef, Subquery, Sum
+        from django.db.models.functions import Coalesce as C
+
+        from apps.accounts.models import ADULT_AGE
+        from apps.catalog.views import BookPagination
+        from apps.fines.models import Fine, FineStatus
+
+        library = self.get_library()
+        today = timezone.localdate()
+        params = request.query_params
+        try:
+            period = int(params.get("period", 3))
+        except ValueError:
+            period = 3
+        if period not in self.PERIODS:
+            period = 3
+        since = months_ago(today, period)
+
+        def per_member(queryset, value):
+            return Subquery(
+                queryset.filter(library=library, member=OuterRef("user"))
+                .order_by()
+                .values("member")
+                .annotate(v=value)
+                .values("v")[:1]
+            )
+
+        picked_up = Loan.objects.filter(picked_up_at__isnull=False)
+        members = (
+            LibraryMember.objects.filter(library=library, is_active=True)
+            .select_related("user")
+            .annotate(
+                loans_total=C(per_member(picked_up, Count("id")), 0, output_field=IntegerField()),
+                reservations_total=C(
+                    per_member(Reservation.objects.all(), Count("id")),
+                    0,
+                    output_field=IntegerField(),
+                ),
+                last_loan=per_member(picked_up, Max("picked_up_at")),
+                owed=per_member(
+                    Fine.objects.filter(status__in=[FineStatus.OPEN, FineStatus.PENDING]),
+                    Sum("amount"),
+                ),
+                is_late=Exists(
+                    Loan.objects.filter(
+                        library=library,
+                        member=OuterRef("user"),
+                        status=LoanStatus.ACTIVE,
+                        due_date__lt=today,
+                    )
+                ),
+                is_blocked=Exists(
+                    MemberBlock.objects.filter(library=library, user=OuterRef("user")).filter(
+                        MemberBlock.active_q(today)
+                    )
+                ),
+            )
+        )
+        adult_born_by = months_ago(today, ADULT_AGE * 12)
+        active = Q(last_loan__date__gte=since)
+        groups = {
+            "all": Q(),
+            "active": active,
+            "late": Q(is_late=True),
+            "fines": Q(owed__gt=0),
+            "blocked": Q(is_blocked=True),
+            "minor": Q(user__birth_date__gt=adult_born_by),
+            "inactive": ~active | Q(last_loan__isnull=True),
+        }
+        counts = {key: members.filter(match).count() for key, match in groups.items()}
+
+        chosen = params.get("filter", "all")
+        members = members.filter(groups.get(chosen, Q()))
+        query = params.get("q", "").strip()
+        if query:
+            match = Q(user__full_name__icontains=query)
+            digits = "".join(c for c in query if c.isdigit())
+            if len(digits) >= 3:
+                match |= Q(user__cpf__startswith=digits)
+            members = members.filter(match)
+        sort = params.get("sort", "name")
+        field = self.SORTS.get(sort.lstrip("-"), "user__full_name")
+        order = (
+            F(field).desc(nulls_last=True)
+            if sort.startswith("-")
+            else F(field).asc(nulls_first=True)
+        )
+        members = members.order_by(order, "user__full_name", "id")
+
+        paginator = BookPagination()
+        paginator.page_size = 50
+        page = paginator.paginate_queryset(members, request, view=self)
+        rows = [
+            {
+                "id": m.user_id,
+                "full_name": m.user.full_name,
+                "cpf": m.user.cpf,
+                "is_minor": m.user.is_minor(today),
+                "is_late": m.is_late,
+                "is_blocked": m.is_blocked,
+                "owed": str(m.owed) if m.owed else None,
+                "is_active": bool(m.last_loan and timezone.localtime(m.last_loan).date() >= since),
+                "loans_total": m.loans_total,
+                "reservations_total": m.reservations_total,
+                "last_loan": timezone.localtime(m.last_loan).date() if m.last_loan else None,
+                "joined_at": timezone.localtime(m.joined_at).date(),
+            }
+            for m in page
+        ]
+        if rows:
+            record(
+                Action.PERSONAL_DATA_VIEWED,
+                request=request._request,
+                library=library,
+                screen="members",
+                user_ids=[row["id"] for row in rows],
+            )
+        response = paginator.get_paginated_response(rows)
+        response.data["counts"] = counts
+        response.data["period"] = period
+        return response
