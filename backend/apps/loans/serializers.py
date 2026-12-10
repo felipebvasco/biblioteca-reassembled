@@ -9,7 +9,14 @@ from .models import Loan, LoanSettings, LoanStatus, Reservation
 class LoanSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = LoanSettings
-        fields = ["loan_days", "renewals_allowed", "max_active", "pickup_days", "max_reservations"]
+        fields = [
+            "loan_days",
+            "renewals_allowed",
+            "max_active",
+            "pickup_days",
+            "max_reservations",
+            "default_replacement_value",
+        ]
 
 
 def renewals_allowed(loan: Loan) -> int:
@@ -55,6 +62,8 @@ class LoanSerializer(serializers.ModelSerializer):
     can_renew = serializers.SerializerMethodField()
     from_reservation = serializers.SerializerMethodField()
     someone_waiting = serializers.SerializerMethodField()
+    accrued_fee = serializers.SerializerMethodField()
+    fine = serializers.SerializerMethodField()
 
     class Meta:
         model = Loan
@@ -74,6 +83,8 @@ class LoanSerializer(serializers.ModelSerializer):
             "can_renew",
             "from_reservation",
             "someone_waiting",
+            "accrued_fee",
+            "fine",
             "returned_at",
             "closed_at",
         ]
@@ -99,6 +110,20 @@ class LoanSerializer(serializers.ModelSerializer):
     def get_renewals_left(self, loan: Loan) -> int:
         return max(0, renewals_allowed(loan) - loan.renewals)
 
+    def get_accrued_fee(self, loan: Loan) -> str | None:
+        """While an item is late: the fine so far, payable once it is back."""
+        if not loan.is_overdue:
+            return None
+        from apps.fines.services import late_fee
+
+        return str(late_fee(loan)[1])
+
+    def get_fine(self, loan: Loan) -> dict | None:
+        fine = getattr(loan, "fine", None)
+        if fine is None:
+            return None
+        return {"id": fine.id, "amount": str(fine.amount), "status": fine.status}
+
     def get_from_reservation(self, loan: Loan) -> bool:
         return hasattr(loan, "reservation")
 
@@ -122,9 +147,15 @@ class LoanSerializer(serializers.ModelSerializer):
 class StaffLoanSerializer(LoanSerializer):
     member = serializers.SerializerMethodField()
     condition = serializers.CharField(source="copy.condition")
+    replacement_value = serializers.SerializerMethodField()
 
     class Meta(LoanSerializer.Meta):
-        fields = [*LoanSerializer.Meta.fields, "member", "condition"]
+        fields = [*LoanSerializer.Meta.fields, "member", "condition", "replacement_value"]
+
+    def get_replacement_value(self, loan: Loan) -> str:
+        from apps.fines.services import replacement_value
+
+        return str(replacement_value(loan.copy))
 
     def get_member(self, loan: Loan) -> dict:
         return {"id": loan.member_id, "full_name": loan.member.full_name, "cpf": loan.member.cpf}
@@ -135,6 +166,11 @@ class CheckSerializer(serializers.Serializer):
 
     condition = serializers.ChoiceField(choices=CopyCondition.choices)
     notes = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
+    # Damage or loss fee set by staff at the return (empty: none for damage, the
+    # replacement value for a loss).
+    charge = serializers.DecimalField(
+        max_digits=9, decimal_places=2, min_value=0, required=False, allow_null=True
+    )
 
 
 class ReservationSerializer(serializers.ModelSerializer):
@@ -186,6 +222,10 @@ RESERVATION_RELATED = [
 
 LOAN_RELATED = [
     "reservation",
+    "fine",
+    "copy__book",
+    "copy__issue__magazine",
+    "copy__library__loan_settings",
     "library__loan_settings",
     "member",
     "copy__book",

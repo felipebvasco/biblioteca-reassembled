@@ -23,8 +23,17 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options) -> None:
         cutoff = eighteenth_birthday_cutoff(timezone.localdate())
-        # When fines exist (Phase 2), guardians with fines from the member's minority are kept.
-        guardians = Guardian.objects.filter(minor__birth_date__lte=cutoff).select_related("minor")
+        # Guardians are kept while fines from the member's minority are unpaid.
+        from apps.fines.models import Fine, FineStatus
+
+        owing = Fine.objects.filter(
+            billed_to_guardian=True, status__in=[FineStatus.OPEN, FineStatus.PENDING]
+        ).values("member_id")
+        guardians = (
+            Guardian.objects.filter(minor__birth_date__lte=cutoff)
+            .exclude(minor_id__in=owing)
+            .select_related("minor")
+        )
         count = 0
         for guardian in guardians:
             with transaction.atomic():

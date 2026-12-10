@@ -42,6 +42,7 @@ export interface Book extends BookSummary {
   synopsis: string
   shelf_location: string
   classification: string
+  replacement_value: string | null
   /** The logged-in person's open request or loan of this book. */
   my_loan?: MyLoan | null
   my_reservation?: MyReservation | null
@@ -112,6 +113,7 @@ export interface BookInput {
   genres: number[]
   shelf_location: string
   classification: string
+  replacement_value: number | null
   cover_token?: string
   copies?: number
   acquisition?: Acquisition
@@ -224,6 +226,7 @@ export interface Magazine extends MagazineSummary {
   description: string
   shelf_location: string
   classification: string
+  replacement_value: string | null
   issues: Issue[]
 }
 
@@ -241,6 +244,7 @@ export interface MagazineInput {
   genres: number[]
   shelf_location: string
   classification: string
+  replacement_value: number | null
 }
 
 export interface IssueInput {

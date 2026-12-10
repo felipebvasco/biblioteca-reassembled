@@ -210,7 +210,15 @@ def leave_library(user: User, library: Library) -> LibraryMember:
             "open_loans",
             str(_("Return your borrowed items before leaving.")),
         )
-    # Unpaid fines (Phase 2) will also prevent leaving.
+    from apps.fines.services import unsettled_fines
+
+    if unsettled_fines(user, library).exists():
+        raise RuleViolation(
+            "unpaid_fines",
+            str(
+                _("Pay your fines before leaving (or wait for the online payment to be confirmed).")
+            ),
+        )
     # Requests waiting for pickup and places in line are cancelled (the person confirmed).
     release_member(user, library)
     membership.is_active = False

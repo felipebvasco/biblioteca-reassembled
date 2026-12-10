@@ -53,6 +53,12 @@ class Action(models.TextChoices):
     RESERVATION_CREATED = "reservations.created", _("Joined a waiting line")
     RESERVATION_CANCELLED = "reservations.cancelled", _("Left a waiting line")
     RESERVATION_FULFILLED = "reservations.fulfilled", _("Copy set aside from a waiting line")
+    LOAN_LOST = "loans.lost", _("Loan registered as lost")
+    FINE_CHARGED = "fines.charged", _("Fine charged")
+    FINE_PAID_ONLINE = "fines.paid_online", _("Fine paid online (simulated)")
+    FINE_CONFIRMED = "fines.confirmed", _("Online payment confirmed")
+    FINE_PAID_COUNTER = "fines.paid_counter", _("Fine paid at the counter")
+    FINE_WAIVED = "fines.waived", _("Fine waived")
     # Privacy
     PERSONAL_DATA_VIEWED = "privacy.personal_data_viewed", _("Personal data viewed")
     GUARDIAN_REMOVED = "privacy.guardian_removed", _("Guardian data deleted (turned 18)")

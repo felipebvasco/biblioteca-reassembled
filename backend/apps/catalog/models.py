@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
@@ -65,6 +66,15 @@ class Book(models.Model):
     genres = models.ManyToManyField(Genre, blank=True, related_name="books")
     shelf_location = models.CharField(_("shelf location"), max_length=100, blank=True)
     classification = models.CharField(_("classification (CDD/CDU)"), max_length=50, blank=True)
+    replacement_value = models.DecimalField(
+        _("replacement value"),
+        max_digits=9,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+        help_text=_("Used for late fees and damage or loss. Empty: the library's default."),
+    )
     is_active = models.BooleanField(_("active"), default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -103,6 +113,15 @@ class Magazine(models.Model):
     genres = models.ManyToManyField(Genre, blank=True, related_name="magazines")
     shelf_location = models.CharField(_("shelf location"), max_length=100, blank=True)
     classification = models.CharField(_("classification (CDD/CDU)"), max_length=50, blank=True)
+    replacement_value = models.DecimalField(
+        _("replacement value"),
+        max_digits=9,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+        help_text=_("Used for late fees and damage or loss. Empty: the library's default."),
+    )
     is_active = models.BooleanField(_("active"), default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

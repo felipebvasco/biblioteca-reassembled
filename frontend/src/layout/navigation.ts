@@ -42,6 +42,7 @@ export function navItemsFor(context: AppContext): NavItem[] {
         { to: `/library/${context.libraryId}/circulation`, labelKey: 'nav.circulation' },
         { to: `/library/${context.libraryId}/loans`, labelKey: 'nav.libraryLoans' },
         { to: `/library/${context.libraryId}/queues`, labelKey: 'nav.queues' },
+        { to: `/library/${context.libraryId}/fines`, labelKey: 'nav.fines' },
         {
           to: `/library/${context.libraryId}/approvals`,
           labelKey: 'nav.approvals',

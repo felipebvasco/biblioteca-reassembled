@@ -25,6 +25,13 @@ class LoanSettings(models.Model):
         default=1,
         validators=[MinValueValidator(1), MaxValueValidator(7)],
     )
+    default_replacement_value = models.DecimalField(
+        _("default replacement value"),
+        max_digits=9,
+        decimal_places=2,
+        default=50,
+        validators=[MinValueValidator(1), MaxValueValidator(10000)],
+    )
     max_reservations = models.PositiveSmallIntegerField(
         _("reservations per member"), default=3, validators=[MaxValueValidator(10)]
     )
@@ -44,6 +51,7 @@ class LoanStatus(models.TextChoices):
     RETURNED = "returned", _("Returned")
     CANCELLED = "cancelled", _("Cancelled")
     EXPIRED = "expired", _("Not picked up")
+    LOST = "lost", _("Lost")
 
 
 def open_loan_q(prefix: str = "") -> models.Q:

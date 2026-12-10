@@ -2,10 +2,13 @@ import { Alert, Anchor, Box, Card, Group, Stack, Text, Title } from '@mantine/co
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import { finesApi } from '../api/fines'
 import { loansApi, type Loan } from '../api/loans'
 import { useApiData } from '../hooks/useApiData'
 import { daysUntil, shortDate } from '../utils/dates'
 import { itemTitle } from '../utils/loans'
+import { owedTotal } from '../utils/fines'
+import { brl } from '../utils/money'
 import { BookCover } from './BookCover'
 import { DueCountdown } from './DueCountdown'
 
@@ -19,7 +22,10 @@ export function LoansSummary() {
   const { t, i18n } = useTranslation()
   const { data: loans } = useApiData(() => loansApi.mine(), 'home')
   const { data: lines } = useApiData(() => loansApi.myReservations(), 'home-lines')
-  if (!loans || !lines || (loans.length === 0 && lines.length === 0)) return null
+  const { data: fines } = useApiData(() => finesApi.mine(), 'home-fines')
+  if (!loans || !lines || !fines) return null
+  const owed = owedTotal(fines)
+  if (loans.length === 0 && lines.length === 0 && owed === 0) return null
 
   const language = i18n.resolvedLanguage ?? 'pt-BR'
   const active = loans.filter((l) => l.status === 'active').length
@@ -52,6 +58,14 @@ export function LoansSummary() {
             {t('home.loansSeeAll')}
           </Anchor>
         </Group>
+        {owed > 0 && (
+          <Alert color="red" title={t('fines.owedTitle', { amount: brl(owed, language) })}>
+            {t('fines.homeHint')}{' '}
+            <Anchor component={Link} to="/loans?tab=fines" size="sm" fw={700}>
+              {t('fines.seeFines')}
+            </Anchor>
+          </Alert>
+        )}
         {arrived.map((loan) => (
           <Alert key={loan.id} color="green" title={t('line.arrivedTitle')}>
             {t('line.arrivedText', {

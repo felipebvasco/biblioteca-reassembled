@@ -23,6 +23,7 @@ const RULES = {
   max_active: 5,
   pickup_days: 1,
   max_reservations: 3,
+  default_replacement_value: '50.00',
 }
 
 const BOOK = {
@@ -153,6 +154,7 @@ describe('loans', () => {
     const user = userEvent.setup()
     const fetchMock = mockApi({
       'GET /api/auth/me/': { body: MEMBER },
+      'GET /api/fines/': { body: [] },
       'GET /api/reservations/': { body: [] },
       'GET /api/loans/': { body: [loan()] },
       'POST /api/loans/30/renew/': { body: loan({ due_date: isoIn(8), renewals_left: 0 }) },
@@ -172,6 +174,7 @@ describe('loans', () => {
   it('overdue loans are urgent and cannot be renewed', async () => {
     mockApi({
       'GET /api/auth/me/': { body: MEMBER },
+      'GET /api/fines/': { body: [] },
       'GET /api/reservations/': { body: [] },
       'GET /api/loans/': { body: [loan({ due_date: isoIn(-2), can_renew: false })] },
     })
@@ -291,6 +294,7 @@ describe('loans', () => {
     expect(requestBody(fetchMock, 'POST /api/libraries/2/loans/41/return/')).toEqual({
       condition: 'good',
       notes: '',
+      charge: null,
     })
     expect(await screen.findByText('Nenhum emprestado')).toBeInTheDocument()
   })

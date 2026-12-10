@@ -176,7 +176,8 @@
     "settings": "Configurações",
     "myLoans": "Meus empréstimos",
     "libraryLoans": "Empréstimos",
-    "queues": "Filas"
+    "queues": "Filas",
+    "fines": "Multas"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -388,7 +389,8 @@
       "acquiredOn": "Adquirido em",
       "active": "Ativo",
       "copyCount": "Exemplares",
-      "notes": "Observações"
+      "notes": "Observações",
+      "replacement_value": "Valor de reposição"
     },
     "condition": {
       "good": "Bom",
@@ -448,7 +450,9 @@
     "saved": "Alterações salvas.",
     "books": "Livros",
     "magazines": "Revistas",
-    "kind": "Tipo de item"
+    "kind": "Tipo de item",
+    "replacementHint": "Base das multas por atraso, dano ou perda. Vazio: usa o valor padrão da biblioteca.",
+    "replacementPlaceholder": "Padrão da biblioteca"
   },
   "magazines": {
     "add": "Cadastrar revista",
@@ -498,7 +502,8 @@
     "ageHint": "Obrigatória. Vale para todas as edições.",
     "classificationHint": "Opcional.",
     "create": "Cadastrar revista",
-    "created": "\"{{title}}\" cadastrada. Agora adicione as edições."
+    "created": "\"{{title}}\" cadastrada. Agora adicione as edições.",
+    "replacementHint": "Valor de reposição de cada edição. Vazio: usa o valor padrão da biblioteca."
   },
   "countdown": {
     "dueLate_one": "Atrasado há {{count}} dia",
@@ -558,7 +563,8 @@
     "active": "Emprestado",
     "returned": "Devolvido",
     "cancelled": "Cancelado",
-    "expired": "Não retirado"
+    "expired": "Não retirado",
+    "lost": "Perdido"
   },
   "circulation": {
     "title": "Balcão",
@@ -602,7 +608,11 @@
     "pickup_daysHint": "Depois disso o pedido expira e o exemplar é liberado.",
     "weekendHint": "Prazos de devolução e de retirada que caem no sábado ou domingo passam para segunda-feira.",
     "max_reservations": "Filas por membro",
-    "max_reservationsHint": "Em quantas filas de espera um membro pode estar ao mesmo tempo (0 = sem reservas)."
+    "max_reservationsHint": "Em quantas filas de espera um membro pode estar ao mesmo tempo (0 = sem reservas).",
+    "fines": "Multas",
+    "default_replacement_value": "Valor de reposição padrão",
+    "default_replacement_valueHint": "Usado quando o livro ou revista não tem valor próprio",
+    "finesHint": "Atraso: 1/30 do valor de reposição por dia corrido, até o valor de reposição (30 dias). Dano ou perda: a taxa definida na devolução. Cada empréstimo gera uma só cobrança, com o maior valor."
   },
   "copyHistory": {
     "button": "Histórico",
@@ -709,5 +719,101 @@
     "nextDue": "Próxima devolução prevista: {{date}}",
     "freeButBlocked": "Há exemplar livre, mas ninguém da fila pode pegá-lo agora.",
     "open": "Ver a fila de {{title}}"
+  },
+  "fines": {
+    "myTitle": "Multas",
+    "myEmpty": "Você não tem multas.",
+    "pageTitle": "Multas",
+    "charged": "Multa cobrada: {{amount}}.",
+    "askCharge": "Cobrar taxa de reposição?",
+    "chargeAmount": "Taxa de reposição",
+    "chargeHint": "Valor de reposição do item: {{value}}. Pode ser alterado.",
+    "lostHint": "O empréstimo será encerrado como perdido e o exemplar marcado como Perdido. A multa por atraso para de contar.",
+    "willCharge": "Será cobrada uma multa de {{amount}}",
+    "lateLine": "Atraso: {{amount}}",
+    "damageLine": "Dano: {{amount}}",
+    "lostLine": "Perda: {{amount}}",
+    "highestOnly": "Só o maior valor é cobrado, não a soma.",
+    "owedTitle": "Você tem {{amount}} em multas em aberto",
+    "owedHint": "Enquanto houver multas em aberto, você não pode pegar livros emprestados, renovar ou entrar em filas.",
+    "homeHint": "Enquanto não forem pagas, você não pode pegar livros emprestados.",
+    "seeFines": "Ver multas",
+    "paidOnline": "Pagamento enviado. Aguardando a confirmação da biblioteca.",
+    "chargedOn": "Cobrada em {{date}}",
+    "guardianBilled": "Cobrada do responsável",
+    "pendingHint": "Pagamento online aguardando a confirmação da biblioteca. Você já pode pegar livros emprestados.",
+    "waivedBecause": "Perdoada: {{reason}}",
+    "status": {
+      "open": "Em aberto",
+      "pending": "Aguardando confirmação",
+      "paid": "Paga",
+      "waived": "Perdoada"
+    },
+    "payOnline": "Pagar online",
+    "payOnlineConfirm": "Pagar a multa de {{amount}} online?",
+    "simulated": "Pagamento simulado: nenhum valor é cobrado de verdade. A biblioteca confirma o pagamento em seguida.",
+    "pay": "Pagar {{amount}}",
+    "reason": {
+      "late_one": "Devolvido com {{count}} dia de atraso",
+      "late_other": "Devolvido com {{count}} dias de atraso",
+      "damage": "Item danificado",
+      "lost": "Item perdido"
+    },
+    "alsoLate_one": "{{count}} dia de atraso",
+    "alsoLate_other": "{{count}} dias de atraso",
+    "accrued": "Multa até agora: {{amount}} (paga após a devolução)",
+    "badge": "Multa {{amount}}",
+    "done": {
+      "confirm": "Pagamento confirmado.",
+      "pay": "Pagamento registrado.",
+      "waive": "Multa perdoada."
+    },
+    "weeksOpen_one": "em aberto há {{count}} semana",
+    "weeksOpen_other": "em aberto há {{count}} semanas",
+    "contactGuardian": "Responsável: {{name}}",
+    "contactMember": "Contato: {{name}}",
+    "method": {
+      "cash": "Dinheiro",
+      "pix": "Pix",
+      "card": "Cartão",
+      "online": "Online"
+    },
+    "methodLabel": "Forma de pagamento",
+    "paidBy": "Paga ({{method}}) em {{date}} · {{name}}",
+    "waivedBy": "Perdoada em {{date}} por {{name}}: {{reason}}",
+    "confirm": "Confirmar pagamento",
+    "registerPayment": "Registrar pagamento",
+    "waive": "Perdoar",
+    "title": {
+      "confirm": "Confirmar pagamento online",
+      "pay": "Registrar pagamento",
+      "waive": "Perdoar multa"
+    },
+    "confirmHint": "Confirme só depois de conferir que o valor entrou.",
+    "waiveReason": "Motivo",
+    "waiveHint": "Obrigatório. Fica registrado no histórico de auditoria.",
+    "panelTitle": "Multas ({{amount}} em aberto)",
+    "summaryOwed": "{{amount}} em aberto",
+    "summaryPending_one": "{{count}} pagamento para confirmar",
+    "summaryPending_other": "{{count}} pagamentos para confirmar",
+    "filter": {
+      "pending": "Aguardando confirmação",
+      "open": "Em aberto",
+      "weeks4": "+4 semanas",
+      "weeks8": "+8 semanas",
+      "closed": "Pagas/Perdoadas"
+    },
+    "filterLabel": "Situação das multas",
+    "agingHint": {
+      "weeks4": "Multas em aberto há mais de 1 mês. Entre em contato para lembrar a pessoa (ou o responsável, se for menor de idade).",
+      "weeks8": "Multas em aberto há mais de 8 semanas. Avise que a biblioteca poderá adotar as medidas legais cabíveis."
+    },
+    "empty": {
+      "pending": "Nenhum pagamento online para confirmar.",
+      "open": "Nenhuma multa em aberto.",
+      "weeks4": "Nenhuma multa em aberto há mais de 4 semanas.",
+      "weeks8": "Nenhuma multa em aberto há mais de 8 semanas.",
+      "closed": "Nenhuma multa paga ou perdoada ainda."
+    }
   }
 }

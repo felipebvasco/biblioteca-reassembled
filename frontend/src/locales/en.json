@@ -176,7 +176,8 @@
     "settings": "Settings",
     "myLoans": "My loans",
     "libraryLoans": "Loans",
-    "queues": "Lines"
+    "queues": "Lines",
+    "fines": "Fines"
   },
   "libraries": {
     "title": "Libraries",
@@ -388,7 +389,8 @@
       "acquiredOn": "Acquired on",
       "active": "Active",
       "copyCount": "Copies",
-      "notes": "Notes"
+      "notes": "Notes",
+      "replacement_value": "Replacement value"
     },
     "condition": {
       "good": "Good",
@@ -448,7 +450,9 @@
     "saved": "Changes saved.",
     "books": "Books",
     "magazines": "Magazines",
-    "kind": "Type of item"
+    "kind": "Type of item",
+    "replacementHint": "Base for late, damage and loss fees. Empty: the library's default value.",
+    "replacementPlaceholder": "Library default"
   },
   "magazines": {
     "add": "Register magazine",
@@ -498,7 +502,8 @@
     "ageHint": "Required. Applies to every issue.",
     "classificationHint": "Optional.",
     "create": "Register magazine",
-    "created": "\"{{title}}\" registered. Now add its issues."
+    "created": "\"{{title}}\" registered. Now add its issues.",
+    "replacementHint": "Replacement value of each issue. Empty: the library's default value."
   },
   "countdown": {
     "dueLate_one": "Overdue by {{count}} day",
@@ -558,7 +563,8 @@
     "active": "On loan",
     "returned": "Returned",
     "cancelled": "Cancelled",
-    "expired": "Not picked up"
+    "expired": "Not picked up",
+    "lost": "Lost"
   },
   "circulation": {
     "title": "Circulation desk",
@@ -602,7 +608,11 @@
     "pickup_daysHint": "After that, the request expires and the copy is released.",
     "weekendHint": "Due dates and pickup deadlines that fall on a Saturday or Sunday move to Monday.",
     "max_reservations": "Waiting lines per member",
-    "max_reservationsHint": "How many lines a member can be in at once (0 = no reservations)."
+    "max_reservationsHint": "How many lines a member can be in at once (0 = no reservations).",
+    "fines": "Fines",
+    "default_replacement_value": "Default replacement value",
+    "default_replacement_valueHint": "Used when a book or magazine has no value of its own",
+    "finesHint": "Late: 1/30 of the replacement value per calendar day, up to the replacement value (30 days). Damage or loss: the fee set at the return. Each loan gets one charge, the highest amount."
   },
   "copyHistory": {
     "button": "History",
@@ -713,5 +723,101 @@
     "nextDue": "Next expected return: {{date}}",
     "freeButBlocked": "A copy is free, but nobody in line can take it right now.",
     "open": "See the line for {{title}}"
+  },
+  "fines": {
+    "myTitle": "Fines",
+    "myEmpty": "You have no fines.",
+    "pageTitle": "Fines",
+    "charged": "Fine charged: {{amount}}.",
+    "askCharge": "Charge a replacement fee?",
+    "chargeAmount": "Replacement fee",
+    "chargeHint": "The item's replacement value: {{value}}. You can change it.",
+    "lostHint": "The loan will end as lost and the copy will be marked Lost. The late fee stops.",
+    "willCharge": "A fine of {{amount}} will be charged",
+    "lateLine": "Late: {{amount}}",
+    "damageLine": "Damage: {{amount}}",
+    "lostLine": "Loss: {{amount}}",
+    "highestOnly": "Only the highest amount is charged, not the sum.",
+    "owedTitle": "You have {{amount}} in unpaid fines",
+    "owedHint": "While you have unpaid fines, you can't borrow, renew or join waiting lines.",
+    "homeHint": "Until they're paid, you can't borrow.",
+    "seeFines": "See fines",
+    "paidOnline": "Payment sent. Waiting for the library to confirm it.",
+    "chargedOn": "Charged on {{date}}",
+    "guardianBilled": "Billed to the guardian",
+    "pendingHint": "Online payment waiting for the library to confirm it. You can already borrow.",
+    "waivedBecause": "Waived: {{reason}}",
+    "status": {
+      "open": "Unpaid",
+      "pending": "Awaiting confirmation",
+      "paid": "Paid",
+      "waived": "Waived"
+    },
+    "payOnline": "Pay online",
+    "payOnlineConfirm": "Pay the {{amount}} fine online?",
+    "simulated": "Simulated payment: no money is actually charged. The library confirms the payment afterwards.",
+    "pay": "Pay {{amount}}",
+    "reason": {
+      "late_one": "Returned {{count}} day late",
+      "late_other": "Returned {{count}} days late",
+      "damage": "Damaged item",
+      "lost": "Lost item"
+    },
+    "alsoLate_one": "{{count}} day late",
+    "alsoLate_other": "{{count}} days late",
+    "accrued": "Fine so far: {{amount}} (payable after the return)",
+    "badge": "Fine {{amount}}",
+    "done": {
+      "confirm": "Payment confirmed.",
+      "pay": "Payment registered.",
+      "waive": "Fine waived."
+    },
+    "weeksOpen_one": "unpaid for {{count}} week",
+    "weeksOpen_other": "unpaid for {{count}} weeks",
+    "contactGuardian": "Guardian: {{name}}",
+    "contactMember": "Contact: {{name}}",
+    "method": {
+      "cash": "Cash",
+      "pix": "Pix",
+      "card": "Card",
+      "online": "Online"
+    },
+    "methodLabel": "Payment method",
+    "paidBy": "Paid ({{method}}) on {{date}} · {{name}}",
+    "waivedBy": "Waived on {{date}} by {{name}}: {{reason}}",
+    "confirm": "Confirm payment",
+    "registerPayment": "Register payment",
+    "waive": "Waive",
+    "title": {
+      "confirm": "Confirm online payment",
+      "pay": "Register payment",
+      "waive": "Waive fine"
+    },
+    "confirmHint": "Confirm only after checking that the money arrived.",
+    "waiveReason": "Reason",
+    "waiveHint": "Required. Kept in the audit log.",
+    "panelTitle": "Fines ({{amount}} unpaid)",
+    "summaryOwed": "{{amount}} unpaid",
+    "summaryPending_one": "{{count}} payment to confirm",
+    "summaryPending_other": "{{count}} payments to confirm",
+    "filter": {
+      "pending": "Awaiting confirmation",
+      "open": "Unpaid",
+      "weeks4": "4+ weeks",
+      "weeks8": "8+ weeks",
+      "closed": "Paid/Waived"
+    },
+    "filterLabel": "Fine status",
+    "agingHint": {
+      "weeks4": "Fines unpaid for more than a month. Contact the person to remind them (or the guardian, for minors).",
+      "weeks8": "Fines unpaid for more than 8 weeks. Tell them the library may take the appropriate legal measures."
+    },
+    "empty": {
+      "pending": "No online payments to confirm.",
+      "open": "No unpaid fines.",
+      "weeks4": "No fines unpaid for more than 4 weeks.",
+      "weeks8": "No fines unpaid for more than 8 weeks.",
+      "closed": "No paid or waived fines yet."
+    }
   }
 }

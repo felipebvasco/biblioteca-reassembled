@@ -27,7 +27,10 @@ import { DueCountdown } from '../components/DueCountdown'
 import { LoanCheckModal as CheckModal, type Check } from '../components/LoanCheckModal'
 import { BarcodeIcon, SearchIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
+import { StaffFineRow } from '../components/StaffFineRow'
 import { formatCpf } from '../utils/br'
+import { owedTotal } from '../utils/fines'
+import { brl } from '../utils/money'
 import { itemTitle } from '../utils/loans'
 
 /** The counter: hand over requested items, register returns, see what is late. */
@@ -111,6 +114,24 @@ export function CirculationPage() {
               </Button>
             </Group>
             {panel.has_overdue && <Alert color="red">{t('circulation.memberOverdue')}</Alert>}
+            {panel.fines.length > 0 && (
+              <Stack gap="xs">
+                <Text fw={700} size="sm">
+                  {t('fines.panelTitle', {
+                    amount: brl(owedTotal(panel.fines)),
+                  })}
+                </Text>
+                {panel.fines.map((fine) => (
+                  <StaffFineRow
+                    key={fine.id}
+                    libraryId={libraryId}
+                    fine={fine}
+                    showMember={false}
+                    onDone={() => void refresh()}
+                  />
+                ))}
+              </Stack>
+            )}
             {panel.loans.length === 0 ? (
               <Text c="dimmed">{t('circulation.memberNothing')}</Text>
             ) : (

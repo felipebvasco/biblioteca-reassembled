@@ -1,7 +1,8 @@
 import { api } from './client'
 import type { CopyCondition } from './catalog'
+import type { FineStatus, StaffFine } from './fines'
 
-export type LoanStatus = 'requested' | 'active' | 'returned' | 'cancelled' | 'expired'
+export type LoanStatus = 'requested' | 'active' | 'returned' | 'cancelled' | 'expired' | 'lost'
 
 export interface Loan {
   id: number
@@ -30,6 +31,10 @@ export interface Loan {
   from_reservation: boolean
   /** Someone is in line for this title: no online renewal. */
   someone_waiting: boolean
+  /** While the item is late: the fine so far, payable once it is back. */
+  accrued_fee: string | null
+  /** The fine charged when the loan ended, if any. */
+  fine: { id: number; amount: string; status: FineStatus } | null
   returned_at: string | null
   closed_at: string | null
 }
@@ -37,6 +42,8 @@ export interface Loan {
 export interface StaffLoan extends Loan {
   member: { id: number; full_name: string; cpf: string }
   condition: CopyCondition
+  /** The item's replacement value (or the library's default): base for damage and loss. */
+  replacement_value: string
 }
 
 /** The person's own open loan of a book or issue, shown on its page. */
@@ -107,6 +114,7 @@ export interface LoanSettings {
   max_active: number
   pickup_days: number
   max_reservations: number
+  default_replacement_value: string | number
 }
 
 export interface MemberPanel {
@@ -114,6 +122,7 @@ export interface MemberPanel {
   loans: StaffLoan[]
   max_active: number
   has_overdue: boolean
+  fines: StaffFine[]
 }
 
 export interface CopyLookup {
@@ -192,7 +201,7 @@ export const loansApi = {
   giveBack: (
     libraryId: number,
     loanId: number,
-    data: { condition: CopyCondition; notes: string },
+    data: { condition: CopyCondition; notes: string; charge?: number | null },
   ) => api<StaffLoan>(`${lib(libraryId)}/loans/${loanId}/return/`, 'POST', data),
   staffCancel: (libraryId: number, loanId: number) =>
     api<StaffLoan>(`${lib(libraryId)}/loans/${loanId}/staff-cancel/`, 'POST'),
