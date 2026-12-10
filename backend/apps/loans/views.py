@@ -13,6 +13,8 @@ from rest_framework.views import APIView
 from apps.audit.log import record
 from apps.audit.models import Action
 from apps.catalog.models import Book, Copy, CopyCondition, Issue
+from apps.fines.serializers import FINE_RELATED, StaffFineSerializer
+from apps.fines.services import unsettled_fines
 from apps.libraries.access import STAFF_ROLES, HasLibraryRole
 from apps.libraries.models import LibraryMember, StaffRole
 from apps.libraries.services import RuleViolation
@@ -345,6 +347,9 @@ class CirculationMember(StaffMixin, APIView):
                 "loans": StaffLoanSerializer(loans.order_by("status", "due_date"), many=True).data,
                 "max_active": rules.max_active,
                 "has_overdue": services.overdue_loans(member, library).exists(),
+                "fines": StaffFineSerializer(
+                    unsettled_fines(member, library).select_related(*FINE_RELATED), many=True
+                ).data,
             }
         )
 
@@ -481,16 +486,32 @@ class StaffLoanAction(StaffMixin, APIView):
                 serializer = CheckSerializer(data=request.data)
                 serializer.is_valid(raise_exception=True)
                 data = serializer.validated_data
+                charge = data.pop("charge", None)
                 if self.action == "pickup":
                     loan = services.confirm_pickup(loan_id, library, by=request.user, **data)
                     audit = Action.LOAN_PICKED_UP
                 else:
-                    loan = services.register_return(loan_id, library, by=request.user, **data)
-                    audit = Action.LOAN_RETURNED
+                    loan = services.register_return(
+                        loan_id, library, by=request.user, charge=charge, **data
+                    )
+                    audit = (
+                        Action.LOAN_LOST if loan.status == LoanStatus.LOST else Action.LOAN_RETURNED
+                    )
                 extra = {"condition": data["condition"]}
         except Loan.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
         except RuleViolation as exc:
             return rule_error(exc)
         record(audit, request=request._request, library=library, target=loan, **extra)
-        return Response(StaffLoanSerializer(loans_qs().get(pk=loan.pk)).data)
+        loan = loans_qs().get(pk=loan.pk)
+        fine = getattr(loan, "fine", None)
+        if self.action == "return" and fine is not None:
+            record(
+                Action.FINE_CHARGED,
+                request=request._request,
+                library=library,
+                target=fine,
+                amount=str(fine.amount),
+                reason=fine.reason,
+            )
+        return Response(StaffLoanSerializer(loan).data)

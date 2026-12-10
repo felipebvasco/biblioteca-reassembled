@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.legal",
     "apps.catalog",
     "apps.loans",
+    "apps.fines",
 ]
 
 MIDDLEWARE = [

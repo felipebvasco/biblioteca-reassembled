@@ -76,6 +76,7 @@ class BookDetailSerializer(BookListSerializer):
             "synopsis",
             "shelf_location",
             "classification",
+            "replacement_value",
         ]
 
 
@@ -113,6 +114,7 @@ class BookWriteSerializer(serializers.ModelSerializer):
             "genres",
             "shelf_location",
             "classification",
+            "replacement_value",
             "is_active",
             "cover_token",
             "copies",
@@ -262,6 +264,7 @@ class MagazineDetailSerializer(MagazineListSerializer):
             "description",
             "shelf_location",
             "classification",
+            "replacement_value",
         ]
 
     def get_issn(self, magazine: Magazine) -> str:
@@ -287,6 +290,7 @@ class MagazineWriteSerializer(serializers.ModelSerializer):
             "genres",
             "shelf_location",
             "classification",
+            "replacement_value",
             "is_active",
         ]
 

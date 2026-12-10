@@ -63,6 +63,9 @@ def _check_member_can_borrow(member, library: Library, rules: LoanSettings) -> N
             "overdue",
             _("Return your overdue items first. Then you can borrow and renew again."),
         )
+    from apps.fines.services import check_no_open_fines
+
+    check_no_open_fines(member, library)
     if open_loans(member, library).count() >= rules.max_active:
         raise RuleViolation(
             "limit_reached",
@@ -254,6 +257,9 @@ def reserve(member, item: Book | Issue) -> Reservation:
             "overdue",
             _("Return your overdue items first. Then you can borrow and renew again."),
         )
+    from apps.fines.services import check_no_open_fines
+
+    check_no_open_fines(member, library)
     if open_loans(member, library).filter(copy__in=copies).exists():
         raise RuleViolation(
             "already_borrowed", _("You already have this item borrowed or waiting for pickup.")
@@ -356,6 +362,9 @@ def renew(loan_id: int, member) -> Loan:
             "overdue",
             _("Return your overdue items first. Then you can borrow and renew again."),
         )
+    from apps.fines.services import check_no_open_fines
+
+    check_no_open_fines(member, loan.library)
     if waiting_line(item_of_copy(loan.copy)).exists():
         raise RuleViolation(
             "reserved",
@@ -375,16 +384,31 @@ def renew(loan_id: int, member) -> Loan:
 
 
 @transaction.atomic
-def register_return(loan_id: int, library: Library, *, by, condition: str, notes: str = "") -> Loan:
+def register_return(
+    loan_id: int,
+    library: Library,
+    *,
+    by,
+    condition: str,
+    notes: str = "",
+    charge=None,
+) -> Loan:
+    """The item came back, or is registered as lost (condition "lost"). Charges the fine:
+    the highest of the late fee and the damage or loss fee (`charge`, set by staff)."""
+    from apps.fines.services import charge_on_return
+
     lock_library(library)
     loan = _get_open(loan_id, library, LoanStatus.ACTIVE)
-    loan.status = LoanStatus.RETURNED
+    lost = condition == CopyCondition.LOST
+    loan.status = LoanStatus.LOST if lost else LoanStatus.RETURNED
     loan.returned_at = timezone.now()
     loan.returned_by = by
     loan.save(update_fields=["status", "returned_at", "returned_by"])
     record_condition(
         loan.copy, condition, source=ConditionSource.RETURN, by=by, loan=loan, notes=notes
     )
+    damage_fee = charge if condition in (CopyCondition.DAMAGED, CopyCondition.LOST) else None
+    charge_on_return(loan, damage_fee=damage_fee, lost=lost)
     _after_release(loan.copy, loan.member, library)
     return loan
 

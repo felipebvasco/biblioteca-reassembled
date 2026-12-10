@@ -203,6 +203,7 @@ def test_settings_permissions(library, worker) -> None:
         "max_active": 5,
         "pickup_days": 1,
         "max_reservations": 3,
+        "default_replacement_value": "50.00",
     }
     assert client_for(worker).patch(url, {"loan_days": 14}, format="json").status_code == 403
     manager = make_person(2)
