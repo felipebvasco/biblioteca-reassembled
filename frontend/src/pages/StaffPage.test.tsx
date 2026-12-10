@@ -76,7 +76,7 @@ describe('StaffPage', () => {
     })
   })
 
-  it('shows the last-owner rule from the API', async () => {
+  it('shows the last-owner rule from the API', { timeout: 30_000 }, async () => {
     mockApi({
       'GET /api/auth/me/': { body: OWNER },
       'GET /api/libraries/1/staff/': { body: [ME_AS_STAFF] },
@@ -91,8 +91,12 @@ describe('StaffPage', () => {
     const user = userEvent.setup()
     renderWithProviders(<App />, { route: '/library/1/staff' })
 
-    await user.click(await screen.findByRole('button', { name: 'Ações para Maria da Silva' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Desativar' }))
+    // Generous waits: under a full parallel run the menu can take over 3 s to open.
+    const slow = { timeout: 10_000 }
+    await user.click(
+      await screen.findByRole('button', { name: 'Ações para Maria da Silva' }, slow),
+    )
+    await user.click(await screen.findByRole('menuitem', { name: 'Desativar' }, slow))
 
     expect(
       await screen.findByText('Uma biblioteca precisa ter sempre pelo menos um proprietário ativo.'),
