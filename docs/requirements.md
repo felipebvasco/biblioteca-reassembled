@@ -197,7 +197,8 @@ Members edit their **own** personal data; staff cannot edit it.
   - Each notice goes out once; a missed day is caught up. An email failure never undoes the action and is retried the next time.
 - **Preferências** (in every menu): language, and a switch that turns off **reminders and receipts** (due dates, late reminders, receipts, request ready/expired). Line arrivals, fine emails and account emails are always sent.
 - Profile: edit data; export data; request deletion (LGPD).
-- **Digital library card**, generated automatically after registration.
+- **Digital library card** (**Carteirinha**): one per library, created when the membership starts (for members aged 15–17, when staff approve). It shows the library, the name, an 8-digit member number, the member since date, a live status (Ativo / Bloqueado) and a QR code holding the number. Never the CPF. It can be downloaded as a PDF at real card size, to print.
+  - **Photo (optional):** added only by the member, after ticking a consent box; the same photo is used on all their cards, and they can remove it at any time. Without one, the card shows the initials. Photos are re-encoded (no location or other metadata) and kept in private storage, shown only to the member and to staff of their libraries. When a member aged 15–17 adds one, the guardian is emailed and can ask for its removal.
 
 ## 5. Worker
 
@@ -229,7 +230,7 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Fines at the desk:** the member's panel in the Balcão lists their unsettled fines, with **Registrar pagamento** (cash, Pix or card), **Confirmar pagamento** for simulated online payments, and **Perdoar** (waive, with a required reason kept in the audit log). No partial payments.
 - **Multas page:** the library's fines with filters and counts: awaiting confirmation, unpaid, unpaid **+4 weeks**, unpaid **+8 weeks**, and paid/waived; search by member or CPF; the total owed. The +4 and +8 weeks lists show the phone and email to contact (the guardian's for fines from a minor's account); showing them is recorded as a personal-data view. The 4- and 8-week emails go out automatically; calls are made manually.
 - Mark copies as damaged, lost or under repair.
-- Regenerate a member's digital card if automatic generation failed.
+- **Digital cards at the desk:** the Balcão search also finds a member by card number, typed, read by a USB barcode reader, or scanned with the camera (**Ler QR**; decoded in the browser). The member panel shows the photo and the card number, with **Gerar novo número** (for a lost phone or a leaked card: the old number and QR stop working at once) and **Remover foto** (for an unsuitable photo). Both are recorded in the audit log. Staff cannot add or change a photo.
 - Only sees their own library's data.
 - Cannot physically delete records (deactivate only).
 
