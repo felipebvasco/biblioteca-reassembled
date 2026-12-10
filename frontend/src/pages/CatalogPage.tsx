@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 
 import { JoinLibrary } from '../components/JoinLibrary'
+import { MyBlocks } from '../components/MyBlocks'
 
 import {
   AGE_RATINGS,
@@ -100,6 +101,7 @@ export function CatalogPage() {
       </Group>
 
       <JoinLibrary libraryId={libraryId} />
+      <MyBlocks libraryId={libraryId} />
 
       <SegmentedControl
         fullWidth

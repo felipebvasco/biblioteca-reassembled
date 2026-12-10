@@ -831,5 +831,33 @@
     "alwaysFines": "Multas: cobrança, lembretes de multas em aberto, pagamento e perdão",
     "alwaysAccount": "E-mails da conta (confirmação de e-mail, troca de senha)",
     "guardianHint": "Seu responsável também recebe os avisos de atraso e de multas."
+  },
+  "blocks": {
+    "badge": "Bloqueado",
+    "panelTitle": "Membro bloqueado nesta biblioteca",
+    "until": "Até {{date}} (inclusive).",
+    "untilLifted": "Até ser desbloqueado pela equipe.",
+    "reason": "Motivo: {{reason}}",
+    "by": "Bloqueado por {{name}} em {{date}}.",
+    "lift": "Desbloquear",
+    "lifted": "{{name}} foi desbloqueado(a).",
+    "block": "Bloquear membro",
+    "blocked": "{{name}} foi bloqueado(a).",
+    "past_one": "{{count}} bloqueio anterior",
+    "past_other": "{{count}} bloqueios anteriores",
+    "liftedBy": "desbloqueado por {{name}} em {{date}}",
+    "ended": "terminou em {{date}}",
+    "modalTitle": "Bloquear {{name}}",
+    "effect": "Enquanto estiver bloqueado, o membro não pode pedir nem renovar empréstimos, nem entrar em filas de espera nesta biblioteca. Ainda é possível devolver itens, e os lugares que já tem nas filas são mantidos.",
+    "reasonLabel": "Motivo",
+    "reasonHint": "O membro verá este texto no aplicativo e no e-mail.",
+    "endsOnLabel": "Bloqueado até (opcional)",
+    "endsOnHint": "Último dia do bloqueio. Deixe em branco para bloquear até desbloquear manualmente.",
+    "notice": "O membro será avisado no aplicativo e por e-mail.",
+    "noticeMinor": "O membro e o responsável serão avisados por e-mail; o membro também verá o aviso no aplicativo.",
+    "confirm": "Bloquear",
+    "myTitle": "A {{library}} bloqueou sua conta",
+    "myTitleUntil": "A {{library}} bloqueou sua conta até {{date}}",
+    "myEffect": "Enquanto isso, você não pode pedir nem renovar empréstimos, nem entrar em filas nessa biblioteca. Você ainda pode devolver itens, e seus lugares nas filas são mantidos. Dúvidas? Fale com a biblioteca."
   }
 }

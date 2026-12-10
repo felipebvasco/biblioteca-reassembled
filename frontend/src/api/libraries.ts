@@ -1,5 +1,6 @@
 import type { Guardian, StaffRole } from './auth'
 import { api } from './client'
+import type { MemberBlock } from './loans'
 
 export interface LibrarySummary {
   id: number
@@ -31,6 +32,16 @@ export interface MembershipRequest {
 export interface JoinResult {
   status: 'pending'
   detail: string
+}
+
+/** The member's own active block in one library. */
+export interface MyBlock {
+  id: number
+  library_id: number
+  library_name: string
+  reason: string
+  ends_on: string | null
+  created_at: string
 }
 
 export interface AddressData {
@@ -106,6 +117,12 @@ export const librariesApi = {
     api<void>(`/libraries/${libraryId}/membership-requests/${requestId}/reject/`, 'POST', {
       reason,
     }),
+
+  myBlocks: () => api<MyBlock[]>('/blocks/'),
+  block: (libraryId: number, userId: number, data: { reason: string; ends_on: string | null }) =>
+    api<MemberBlock>(`/libraries/${libraryId}/members/${userId}/block/`, 'POST', data),
+  liftBlock: (libraryId: number, blockId: number) =>
+    api<MemberBlock>(`/libraries/${libraryId}/blocks/${blockId}/lift/`, 'POST'),
 }
 
 export const platformApi = {

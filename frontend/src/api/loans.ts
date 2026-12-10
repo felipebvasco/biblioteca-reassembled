@@ -123,6 +123,22 @@ export interface MemberPanel {
   max_active: number
   has_overdue: boolean
   fines: StaffFine[]
+  /** The member's active block in this library, if any. */
+  block: MemberBlock | null
+  /** Earlier blocks (ended or lifted), newest first, at most 5. */
+  past_blocks: MemberBlock[]
+}
+
+/** A block by staff: no requesting, renewing or joining lines in this library. */
+export interface MemberBlock {
+  id: number
+  reason: string
+  /** The last blocked day; null = until lifted. */
+  ends_on: string | null
+  created_at: string
+  created_by: string
+  lifted_at: string | null
+  lifted_by: string | null
 }
 
 export interface CopyLookup {
