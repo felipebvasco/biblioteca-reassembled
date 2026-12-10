@@ -1,10 +1,12 @@
-import { Box, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { Box, Button, Group, Loader, Modal, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cardsApi, initials } from '../api/cards'
 import { ApiError } from '../api/client'
+import { useApiData } from '../hooks/useApiData'
+import { LibraryCardView } from './LibraryCardView'
 
 /** The member's photo (or initials) at the desk, so staff can check who they are. */
 export function MemberAvatar({
@@ -64,6 +66,7 @@ export function MemberCardSection({
 }) {
   const { t } = useTranslation()
   const [confirm, setConfirm] = useState<Confirm>(null)
+  const [viewing, setViewing] = useState(false)
   const [busy, setBusy] = useState(false)
 
   async function run() {
@@ -97,6 +100,9 @@ export function MemberCardSection({
         {t('card.staffTitle', { number })}
       </Text>
       <Group gap="xs">
+        <Button size="xs" variant="outline" onClick={() => setViewing(true)}>
+          {t('card.view')}
+        </Button>
         <Button size="xs" variant="outline" color="red" onClick={() => setConfirm('regenerate')}>
           {t('card.regenerate')}
         </Button>
@@ -106,6 +112,15 @@ export function MemberCardSection({
           </Button>
         )}
       </Group>
+      <Modal
+        opened={viewing}
+        onClose={() => setViewing(false)}
+        title={t('card.viewTitle', { name: member.full_name })}
+        size="auto"
+        centered
+      >
+        {viewing && <StaffCardView libraryId={libraryId} userId={member.id} />}
+      </Modal>
       <Modal
         opened={confirm !== null}
         onClose={() => setConfirm(null)}
@@ -128,6 +143,29 @@ export function MemberCardSection({
           </Group>
         </Stack>
       </Modal>
+    </Stack>
+  )
+}
+
+/** "Ver carteirinha": the member's card at this library, exactly as they see it. */
+function StaffCardView({ libraryId, userId }: { libraryId: number; userId: number }) {
+  const { t } = useTranslation()
+  const { data, error } = useApiData(() => cardsApi.memberCard(libraryId, userId))
+  if (error) return <Text c="red">{t('errors.unexpected')}</Text>
+  if (data === null) return <Loader size="sm" />
+  return (
+    <Stack>
+      <LibraryCardView
+        card={data.card}
+        fullName={data.full_name}
+        photoUrl={data.has_photo ? cardsApi.memberPhotoUrl(libraryId, userId) : null}
+        qrUrl={cardsApi.memberQrUrl(libraryId, userId, data.card.number)}
+      />
+      <Group>
+        <Button component="a" href={cardsApi.memberPdfUrl(libraryId, userId)} download>
+          {t('card.printPdf')}
+        </Button>
+      </Group>
     </Stack>
   )
 }

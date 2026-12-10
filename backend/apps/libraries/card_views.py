@@ -38,6 +38,33 @@ def _my_membership(request: Request, library_id: int) -> LibraryMember:
     )
 
 
+def card_data(membership: LibraryMember, card) -> dict:
+    """One card as the member sees it (also what staff see with "Ver carteirinha")."""
+    library = membership.library
+    block = blocks.active_block(membership.user, library)
+    return {
+        "library_id": library.id,
+        "library_name": library.name,
+        "number": card.display_number,
+        "member_since": membership.joined_at.date(),
+        "blocked": block is not None,
+        "block_ends_on": block.ends_on if block else None,
+    }
+
+
+def pdf_response(card) -> HttpResponse:
+    response = HttpResponse(card_render.card_pdf(card), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="carteirinha-{card.number}.pdf"'
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+def qr_response(card) -> HttpResponse:
+    response = HttpResponse(card_render.qr_svg(card), content_type="image/svg+xml")
+    response["Cache-Control"] = "private, no-cache"
+    return response
+
+
 class MyCards(APIView):
     """The logged-in member's cards, one per library they belong to."""
 
@@ -50,21 +77,10 @@ class MyCards(APIView):
             .select_related("library")
             .order_by("library__name")
         )
-        result = []
-        for membership in memberships:
-            library = membership.library
-            card = cards.ensure_card(user, library)
-            block = blocks.active_block(user, library)
-            result.append(
-                {
-                    "library_id": library.id,
-                    "library_name": library.name,
-                    "number": card.display_number,
-                    "member_since": membership.joined_at.date(),
-                    "blocked": block is not None,
-                    "block_ends_on": block.ends_on if block else None,
-                }
-            )
+        result = [
+            card_data(membership, cards.ensure_card(user, membership.library))
+            for membership in memberships
+        ]
         return Response(
             {
                 "full_name": user.full_name,
@@ -82,10 +98,7 @@ class MyCardQr(APIView):
 
     def get(self, request: Request, library_id: int) -> HttpResponse:
         membership = _my_membership(request, library_id)
-        card = cards.ensure_card(request.user, membership.library)
-        response = HttpResponse(card_render.qr_svg(card), content_type="image/svg+xml")
-        response["Cache-Control"] = "private, no-cache"
-        return response
+        return qr_response(cards.ensure_card(request.user, membership.library))
 
 
 class MyCardPdf(APIView):
@@ -93,11 +106,7 @@ class MyCardPdf(APIView):
 
     def get(self, request: Request, library_id: int) -> HttpResponse:
         membership = _my_membership(request, library_id)
-        card = cards.ensure_card(request.user, membership.library)
-        response = HttpResponse(card_render.card_pdf(card), content_type="application/pdf")
-        response["Content-Disposition"] = f'attachment; filename="carteirinha-{card.number}.pdf"'
-        response["Cache-Control"] = "private, no-store"
-        return response
+        return pdf_response(cards.ensure_card(request.user, membership.library))
 
 
 class MyPhoto(APIView):
@@ -176,3 +185,47 @@ class RegenerateCard(StaffMemberMixin, APIView):
             new_number=card.number,
         )
         return Response({"number": card.display_number}, status=status.HTTP_201_CREATED)
+
+
+class MemberCard(StaffMemberMixin, APIView):
+    """ "Ver carteirinha": the member's card at this library, as they see it."""
+
+    def get(self, request: Request, library_id: int, user_id: int) -> Response:
+        membership = self.get_membership()
+        user = membership.user
+        card = cards.ensure_card(user, membership.library)
+        record(
+            Action.PERSONAL_DATA_VIEWED,
+            request=request._request,
+            library=membership.library,
+            target=user,
+            view="card",
+        )
+        return Response(
+            {
+                "full_name": user.full_name,
+                "has_photo": bool(user.photo),
+                "card": card_data(membership, card),
+            }
+        )
+
+
+class MemberCardQr(StaffMemberMixin, APIView):
+    def get(self, request: Request, library_id: int, user_id: int) -> HttpResponse:
+        membership = self.get_membership()
+        return qr_response(cards.ensure_card(membership.user, membership.library))
+
+
+class MemberCardPdf(StaffMemberMixin, APIView):
+    """The card's PDF, for staff to print it for the member."""
+
+    def get(self, request: Request, library_id: int, user_id: int) -> HttpResponse:
+        membership = self.get_membership()
+        record(
+            Action.PERSONAL_DATA_VIEWED,
+            request=request._request,
+            library=membership.library,
+            target=membership.user,
+            view="card_pdf",
+        )
+        return pdf_response(cards.ensure_card(membership.user, membership.library))

@@ -186,3 +186,28 @@ def test_members_page_finds_a_card_number(library, worker, member):
     url = reverse("library-members", args=[library.pk])
     rows = client_for(worker).get(url, {"q": card.display_number}).json()["results"]
     assert [row["id"] for row in rows] == [member.id]
+
+
+def test_staff_see_and_print_a_members_card(library, worker, member):
+    card = cards.ensure_card(member, library)
+    data = client_for(worker).get(reverse("library-member-card", args=[library.pk, member.pk]))
+    assert data.status_code == 200
+    body = data.json()
+    assert body["card"]["number"] == card.display_number and body["has_photo"] is False
+    assert "cpf" not in body and "cpf" not in body["card"]
+    assert AuditEvent.objects.filter(
+        action=Action.PERSONAL_DATA_VIEWED, metadata__view="card"
+    ).exists()
+
+    qr = client_for(worker).get(reverse("library-member-card-qr", args=[library.pk, member.pk]))
+    assert qr.status_code == 200 and qr["Content-Type"] == "image/svg+xml"
+    pdf = client_for(worker).get(reverse("library-member-card-pdf", args=[library.pk, member.pk]))
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+
+    # Members can't open other people's cards through the staff routes.
+    other = make_person(3)
+    from apps.libraries.tests.factories import make_member
+
+    make_member(other, library)
+    url = reverse("library-member-card", args=[library.pk, member.pk])
+    assert client_for(other).get(url).status_code == 403

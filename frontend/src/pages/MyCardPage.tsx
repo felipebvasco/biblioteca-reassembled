@@ -52,7 +52,8 @@ export function MyCardPage() {
           <LibraryCardView
             card={card}
             fullName={data.full_name}
-            photoVersion={data.photo_version}
+            photoUrl={data.photo_version ? cardsApi.photoUrl(data.photo_version) : null}
+            qrUrl={cardsApi.qrUrl(card.library_id, card.number)}
           />
           <Group>
             <Button component="a" href={cardsApi.pdfUrl(card.library_id)} download>

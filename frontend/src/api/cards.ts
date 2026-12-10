@@ -37,6 +37,14 @@ export const cardsApi = {
     `/api/libraries/${libraryId}/members/${userId}/photo/`,
   removeMemberPhoto: (libraryId: number, userId: number) =>
     api<void>(`/libraries/${libraryId}/members/${userId}/photo/`, 'DELETE'),
+  memberCard: (libraryId: number, userId: number) =>
+    api<{ full_name: string; has_photo: boolean; card: MyCard }>(
+      `/libraries/${libraryId}/members/${userId}/card/`,
+    ),
+  memberQrUrl: (libraryId: number, userId: number, number: string) =>
+    `/api/libraries/${libraryId}/members/${userId}/card/qr.svg?n=${number.replace(' ', '')}`,
+  memberPdfUrl: (libraryId: number, userId: number) =>
+    `/api/libraries/${libraryId}/members/${userId}/card/pdf/`,
   regenerate: (libraryId: number, userId: number) =>
     api<{ number: string }>(`/libraries/${libraryId}/members/${userId}/card/regenerate/`, 'POST'),
 }

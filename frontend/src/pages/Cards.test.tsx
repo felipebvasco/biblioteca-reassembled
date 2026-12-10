@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -120,6 +120,9 @@ describe('library cards', () => {
           past_blocks: [],
         },
       }),
+      'GET /api/libraries/2/members/5/card/': () => ({
+        body: { full_name: 'Carla Teste', has_photo: false, card: { ...CARD, number } },
+      }),
       'POST /api/libraries/2/members/5/card/regenerate/': () => {
         number = '6307 2148'
         return { status: 201, body: { number } }
@@ -131,6 +134,23 @@ describe('library cards', () => {
 
     expect(await screen.findByText(/carteirinha 2291 4060/)).toBeInTheDocument()
     expect(search).toHaveValue('')
+
+    await user.click(screen.getByRole('button', { name: 'Ver carteirinha' }))
+    const view = await screen.findByRole('dialog', { name: 'Carteirinha de Carla Teste' })
+    const shown = await within(view).findByRole('region', { name: 'Carteirinha de Central' })
+    expect(within(shown).getByText('2291 4060')).toBeInTheDocument()
+    expect(within(shown).getByText('CT')).toBeInTheDocument()
+    expect(within(shown).getByRole('img', { name: /QR code/ })).toHaveAttribute(
+      'src',
+      '/api/libraries/2/members/5/card/qr.svg?n=22914060',
+    )
+    expect(within(view).getByRole('link', { name: 'Baixar PDF para imprimir' })).toHaveAttribute(
+      'href',
+      '/api/libraries/2/members/5/card/pdf/',
+    )
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
     await user.click(screen.getByRole('button', { name: 'Gerar novo número' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/param de funcionar na hora/)).toBeInTheDocument()

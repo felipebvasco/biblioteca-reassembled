@@ -940,6 +940,9 @@
     "scanHelp": "Aponte a câmera para o QR code da carteirinha. A imagem não sai deste computador.",
     "cameraPreview": "Imagem da câmera",
     "cameraDenied": "O navegador não deu acesso à câmera. Permita o acesso ou digite o número da carteirinha.",
-    "cameraUnavailable": "Nenhuma câmera disponível. Digite o número da carteirinha ou use um leitor USB."
+    "cameraUnavailable": "Nenhuma câmera disponível. Digite o número da carteirinha ou use um leitor USB.",
+    "view": "Ver carteirinha",
+    "viewTitle": "Carteirinha de {{name}}",
+    "printPdf": "Baixar PDF para imprimir"
   }
 }

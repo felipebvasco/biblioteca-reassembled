@@ -80,6 +80,21 @@ urlpatterns = [
         name="library-member-photo",
     ),
     path(
+        "libraries/<int:library_id>/members/<int:user_id>/card/",
+        card_views.MemberCard.as_view(),
+        name="library-member-card",
+    ),
+    path(
+        "libraries/<int:library_id>/members/<int:user_id>/card/qr.svg",
+        card_views.MemberCardQr.as_view(),
+        name="library-member-card-qr",
+    ),
+    path(
+        "libraries/<int:library_id>/members/<int:user_id>/card/pdf/",
+        card_views.MemberCardPdf.as_view(),
+        name="library-member-card-pdf",
+    ),
+    path(
         "libraries/<int:library_id>/members/<int:user_id>/card/regenerate/",
         card_views.RegenerateCard.as_view(),
         name="library-member-card-regenerate",

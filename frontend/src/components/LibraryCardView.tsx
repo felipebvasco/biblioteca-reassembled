@@ -1,7 +1,7 @@
 import { Badge, Box, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { cardsApi, initials, type MyCard } from '../api/cards'
+import { initials, type MyCard } from '../api/cards'
 import { fullDate } from '../utils/dates'
 
 /** Card colors stay the same in light and dark mode, like a real card. */
@@ -13,11 +13,14 @@ const CARD_LINE = 'rgba(255, 247, 247, 0.35)'
 export function LibraryCardView({
   card,
   fullName,
-  photoVersion,
+  photoUrl,
+  qrUrl,
 }: {
   card: MyCard
   fullName: string
-  photoVersion: number | null
+  /** null = no photo (the initials are shown). */
+  photoUrl: string | null
+  qrUrl: string
 }) {
   const { t, i18n } = useTranslation()
   return (
@@ -59,9 +62,9 @@ export function LibraryCardView({
         </Group>
 
         <Group gap="lg" wrap="nowrap" align="center">
-          {photoVersion ? (
+          {photoUrl ? (
             <img
-              src={cardsApi.photoUrl(photoVersion)}
+              src={photoUrl}
               alt={t('card.photoAlt', { name: fullName })}
               width={104}
               height={128}
@@ -120,7 +123,7 @@ export function LibraryCardView({
             style={{ background: '#FFFFFF', borderRadius: 12, flex: 'none', lineHeight: 0 }}
           >
             <img
-              src={cardsApi.qrUrl(card.library_id, card.number)}
+              src={qrUrl}
               alt={t('card.qrAlt', { number: card.number })}
               width={116}
               height={116}

@@ -944,6 +944,9 @@
     "scanHelp": "Point the camera at the card's QR code. The picture never leaves this computer.",
     "cameraPreview": "Camera picture",
     "cameraDenied": "The browser did not allow the camera. Allow it, or type the card number.",
-    "cameraUnavailable": "No camera available. Type the card number or use a USB reader."
+    "cameraUnavailable": "No camera available. Type the card number or use a USB reader.",
+    "view": "View card",
+    "viewTitle": "{{name}}'s card",
+    "printPdf": "Download PDF to print"
   }
 }
