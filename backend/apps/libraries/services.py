@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.accounts.emails import send_staff_added_email, send_staff_invitation_email
 from apps.accounts.models import Guardian, User
 
-from . import emails
+from . import cards, emails
 from .models import (
     Library,
     LibraryMember,
@@ -124,8 +124,11 @@ def _activate_membership(user: User, library: Library) -> LibraryMember:
         membership.is_active = True
         membership.left_at = None
         membership.save(update_fields=["is_active", "left_at"])
-        return membership
-    return LibraryMember.objects.create(library=library, user=user)
+    else:
+        membership = LibraryMember.objects.create(library=library, user=user)
+    # The digital card comes with the membership (kept when leaving and joining again).
+    cards.ensure_card(user, library)
+    return membership
 
 
 @transaction.atomic

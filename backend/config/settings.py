@@ -126,6 +126,9 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Personal files (member photos): never served as static files, only through views that
+# check who is asking (LGPD).
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
 
 # Django REST Framework: session authentication (secure cookies + CSRF),
 # and every endpoint requires login unless it explicitly opts out.
