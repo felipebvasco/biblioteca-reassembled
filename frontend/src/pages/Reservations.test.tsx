@@ -131,6 +131,7 @@ describe('waiting lines', () => {
       'GET /api/auth/me/': { body: MEMBER },
       'GET /api/health/': { body: { status: 'ok', database: 'ok' } },
       'GET /api/loans/': { body: [arrived] },
+      'GET /api/fines/': { body: [] },
       'GET /api/reservations/': () => ({ body: inLine ? [reservation()] : [] }),
       'POST /api/reservations/9/cancel/': () => {
         inLine = false
@@ -210,6 +211,7 @@ describe('waiting lines', () => {
         ],
       },
       'GET /api/loans/': { body: [] },
+      'GET /api/fines/': { body: [] },
       'GET /api/reservations/': { body: [reservation()] },
     })
     renderWithProviders(<App />, { route: '/libraries' })

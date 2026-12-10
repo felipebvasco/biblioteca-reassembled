@@ -28,6 +28,7 @@ import { LoanCheckModal, type Check } from '../components/LoanCheckModal'
 import { useApiData } from '../hooks/useApiData'
 import { formatCpf } from '../utils/br'
 import { itemTitle } from '../utils/loans'
+import { brl } from '../utils/money'
 
 const FILTERS: LoanFilter[] = ['all', 'active', 'requested', 'soon', 'overdue']
 const PAGE_SIZE = 50
@@ -171,7 +172,16 @@ export function LibraryLoansPage() {
                       {loan.status === 'requested' ? (
                         <DueCountdown date={loan.hold_until} kind="pickup" compact />
                       ) : (
-                        loan.due_date && <DueCountdown date={loan.due_date} compact />
+                        loan.due_date && (
+                          <>
+                            <DueCountdown date={loan.due_date} compact />
+                            {loan.accrued_fee && Number(loan.accrued_fee) > 0 && (
+                              <Text size="xs" c="red">
+                                {t('fines.accrued', { amount: brl(loan.accrued_fee, language) })}
+                              </Text>
+                            )}
+                          </>
+                        )
                       )}
                     </Table.Td>
                     <Table.Td>

@@ -9,16 +9,20 @@ import { ApiError } from '../api/client'
 import { loansApi, type LoanSettings } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { useApiData } from '../hooks/useApiData'
+import { MONEY_INPUT } from '../utils/money'
 
 /** Each library's own loan rules. Owners and managers. */
 export function LibrarySettingsPage() {
   const libraryId = Number(useParams().libraryId)
   const { data } = useApiData(() => loansApi.settings(libraryId), String(libraryId))
   if (!data) return <Loader />
-  return <SettingsForm key={libraryId} libraryId={libraryId} initial={data} />
+  const initial = { ...data, default_replacement_value: Number(data.default_replacement_value) }
+  return <SettingsForm key={libraryId} libraryId={libraryId} initial={initial} />
 }
 
-const FIELDS: { name: keyof LoanSettings; min: number; max: number }[] = [
+type RuleField = Exclude<keyof LoanSettings, 'default_replacement_value'>
+
+const FIELDS: { name: RuleField; min: number; max: number }[] = [
   { name: 'loan_days', min: 1, max: 90 },
   { name: 'renewals_allowed', min: 0, max: 10 },
   { name: 'max_active', min: 1, max: 50 },
@@ -35,13 +39,15 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
   const form = useForm<LoanSettings>({
     initialValues: initial,
     validate: Object.fromEntries(
-      FIELDS.map(({ name, min, max }) => [
-        name,
-        (value: number | string) =>
-          value === '' || Number(value) < min || Number(value) > max
-            ? t('settings.range', { min, max })
-            : null,
-      ]),
+      [...FIELDS, { name: 'default_replacement_value', min: 1, max: 10000 }].map(
+        ({ name, min, max }) => [
+          name,
+          (value: number | string) =>
+            value === '' || Number(value) < min || Number(value) > max
+              ? t('settings.range', { min, max })
+              : null,
+        ],
+      ),
     ),
   })
 
@@ -50,8 +56,9 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
     setError(null)
     try {
       const saved = await loansApi.updateSettings(libraryId, values)
-      form.setInitialValues(saved)
-      form.setValues(saved)
+      const next = { ...saved, default_replacement_value: Number(saved.default_replacement_value) }
+      form.setInitialValues(next)
+      form.setValues(next)
       notifications.show({ color: 'green', message: t('settings.saved') })
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length > 0) {
@@ -89,6 +96,22 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
             </SimpleGrid>
             <Text size="sm" c="dimmed">
               {t('settings.weekendHint')}
+            </Text>
+            <Title order={4} mt="sm">
+              {t('settings.fines')}
+            </Title>
+            <SimpleGrid cols={{ base: 1, sm: 2 }}>
+              <NumberInput
+                label={t('settings.default_replacement_value')}
+                description={t('settings.default_replacement_valueHint')}
+                {...MONEY_INPUT}
+                min={1}
+                max={10000}
+                {...form.getInputProps('default_replacement_value')}
+              />
+            </SimpleGrid>
+            <Text size="sm" c="dimmed">
+              {t('settings.finesHint')}
             </Text>
             {error && <Alert color="red">{error}</Alert>}
             <Group justify="flex-end">

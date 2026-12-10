@@ -17,37 +17,51 @@ import {
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 import { formatRegistration } from '../api/catalog'
 import { ApiError } from '../api/client'
+import { finesApi } from '../api/fines'
 import { loansApi, type Loan, type Reservation } from '../api/loans'
 import { BookCover } from '../components/BookCover'
 import { DueCountdown } from '../components/DueCountdown'
 import { ClockIcon } from '../components/icons'
+import { MyFines } from '../components/MyFines'
 import { useApiData } from '../hooks/useApiData'
 import { daysUntil, shortDate } from '../utils/dates'
 import { itemLink, itemTitle } from '../utils/loans'
+import { FINE_COLORS, isUnsettled } from '../utils/fines'
+import { brl } from '../utils/money'
 
-type Scope = 'current' | 'line' | 'history'
+type Scope = 'current' | 'line' | 'fines' | 'history'
 
-/** The member's requests and loans in every library, their places in line, and history. */
+/** The member's requests and loans in every library, places in line, fines and history. */
 export function MyLoansPage() {
   const { t } = useTranslation()
-  const [scope, setScope] = useState<Scope>('current')
+  const [params] = useSearchParams()
+  const [scope, setScope] = useState<Scope>(
+    (['current', 'line', 'fines', 'history'] as const).find((s) => s === params.get('tab')) ??
+      'current',
+  )
   const { data: loans, reload } = useApiData(
-    () => (scope === 'line' ? Promise.resolve([]) : loansApi.mine(scope)),
+    () =>
+      scope === 'line' || scope === 'fines' ? Promise.resolve([]) : loansApi.mine(scope),
     scope,
   )
   const { data: lines, reload: reloadLines } = useApiData(() => loansApi.myReservations(), 'lines')
+  const { data: fines, reload: reloadFines } = useApiData(() => finesApi.mine(), 'fines')
   const refresh = () => {
     reload()
     reloadLines()
+    reloadFines()
   }
   const lineCount = lines?.length ?? 0
+  const fineCount = fines?.filter(isUnsettled).length ?? 0
 
   let content
-  if (scope === 'line') {
+  if (scope === 'fines') {
+    content = fines === null ? <Loader /> : <MyFines fines={fines} onChange={refresh} />
+  } else if (scope === 'line') {
     content =
       lines === null ? (
         <Loader />
@@ -93,6 +107,10 @@ export function MyLoansPage() {
           {
             value: 'line',
             label: lineCount > 0 ? `${t('line.myTitle')} (${lineCount})` : t('line.myTitle'),
+          },
+          {
+            value: 'fines',
+            label: fineCount > 0 ? `${t('fines.myTitle')} (${fineCount})` : t('fines.myTitle'),
           },
           { value: 'history', label: t('myLoans.history') },
         ]}
@@ -180,6 +198,11 @@ function LoanCard({ loan, onChange }: { loan: Loan; onChange: () => void }) {
                 {late ? (
                   <Alert color="red" p="xs">
                     {t('myLoans.lateHint')}
+                    {loan.accrued_fee && Number(loan.accrued_fee) > 0 && (
+                      <Text size="sm" fw={700} mt={4}>
+                        {t('fines.accrued', { amount: brl(loan.accrued_fee, language) })}
+                      </Text>
+                    )}
                   </Alert>
                 ) : (
                   <Text size="xs" c="dimmed">
@@ -242,6 +265,7 @@ const STATUS_COLORS: Record<string, string> = {
   returned: 'green',
   cancelled: 'gray',
   expired: 'yellow',
+  lost: 'red',
 }
 
 function HistoryTable({ loans }: { loans: Loan[] }) {
@@ -273,9 +297,16 @@ function HistoryTable({ loans }: { loans: Loan[] }) {
                 <Table.Td>{when(loan.picked_up_at)}</Table.Td>
                 <Table.Td>{when(loan.returned_at)}</Table.Td>
                 <Table.Td>
-                  <Badge color={STATUS_COLORS[loan.status] ?? 'gray'} variant="light">
-                    {t(`loanStatus.${loan.status}`)}
-                  </Badge>
+                  <Group gap={6}>
+                    <Badge color={STATUS_COLORS[loan.status] ?? 'gray'} variant="light">
+                      {t(`loanStatus.${loan.status}`)}
+                    </Badge>
+                    {loan.fine && (
+                      <Badge color={FINE_COLORS[loan.fine.status]} variant="outline">
+                        {t('fines.badge', { amount: brl(loan.fine.amount, language) })}
+                      </Badge>
+                    )}
+                  </Group>
                 </Table.Td>
               </Table.Tr>
             ))}

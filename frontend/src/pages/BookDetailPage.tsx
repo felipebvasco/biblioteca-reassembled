@@ -33,6 +33,7 @@ import { CoverActions } from '../components/CoverActions'
 import { QueueButton } from '../components/QueueButton'
 import { ArrowLeftIcon, LockIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
+import { brl } from '../utils/money'
 
 export function BookDetailPage() {
   const { t } = useTranslation()
@@ -58,6 +59,10 @@ export function BookDetailPage() {
     ['catalog.fields.isbn', book.isbn],
     ['catalog.fields.classification', book.classification],
     ['catalog.fields.shelf_location', book.shelf_location],
+    [
+      'catalog.fields.replacement_value',
+      book.replacement_value === null ? null : brl(book.replacement_value),
+    ],
   ]
 
   return (

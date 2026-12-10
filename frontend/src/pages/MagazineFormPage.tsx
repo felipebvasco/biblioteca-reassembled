@@ -6,6 +6,7 @@ import {
   Group,
   Loader,
   MultiSelect,
+  NumberInput,
   Select,
   SimpleGrid,
   Stack,
@@ -21,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import { ApiError } from '../api/client'
+import { MONEY_INPUT } from '../utils/money'
 import { AGE_RATINGS, catalogApi, magazinesApi, type AgeRating, type Magazine } from '../api/catalog'
 import { useAuth } from '../auth/useAuth'
 import { ArrowLeftIcon } from '../components/icons'
@@ -37,6 +39,7 @@ interface FormValues {
   genres: string[]
   shelf_location: string
   classification: string
+  replacement_value: number | string
 }
 
 function initialValues(magazine: Magazine | null): FormValues {
@@ -50,6 +53,8 @@ function initialValues(magazine: Magazine | null): FormValues {
     genres: magazine?.genres.map((g) => String(g.id)) ?? [],
     shelf_location: magazine?.shelf_location ?? '',
     classification: magazine?.classification ?? '',
+    replacement_value:
+      magazine?.replacement_value == null ? '' : Number(magazine.replacement_value),
   }
 }
 
@@ -101,6 +106,7 @@ function MagazineForm({ libraryId, magazine }: { libraryId: number; magazine: Ma
       genres: values.genres.map(Number),
       shelf_location: values.shelf_location.trim(),
       classification: values.classification.trim(),
+      replacement_value: values.replacement_value === '' ? null : Number(values.replacement_value),
     }
     try {
       const saved = magazine
@@ -212,6 +218,14 @@ function MagazineForm({ libraryId, magazine }: { libraryId: number; magazine: Ma
                   label={t('catalog.fields.classification')}
                   description={t('magazines.classificationHint')}
                   {...form.getInputProps('classification')}
+                />
+                <NumberInput
+                  label={t('catalog.fields.replacement_value')}
+                  description={t('magazines.replacementHint')}
+                  placeholder={t('catalog.replacementPlaceholder')}
+                  {...MONEY_INPUT}
+                  min={0}
+                  {...form.getInputProps('replacement_value')}
                 />
               </SimpleGrid>
             </Stack>

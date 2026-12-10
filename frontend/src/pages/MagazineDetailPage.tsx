@@ -44,6 +44,7 @@ import { QueueButton } from '../components/QueueButton'
 import { ArrowLeftIcon, LockIcon, PlusIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
 import { currentYear, issueDate, monthOptions } from '../utils/issues'
+import { brl } from '../utils/money'
 
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback
@@ -71,6 +72,10 @@ export function MagazineDetailPage() {
     ['catalog.fields.language', magazine.language],
     ['catalog.fields.classification', magazine.classification],
     ['catalog.fields.shelf_location', magazine.shelf_location],
+    [
+      'catalog.fields.replacement_value',
+      magazine.replacement_value === null ? '' : brl(magazine.replacement_value),
+    ],
   ]
 
   return (
