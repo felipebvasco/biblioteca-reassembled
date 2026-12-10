@@ -177,8 +177,10 @@ def allocate(item: Book | Issue) -> list[Reservation]:
 def _record_served(served: list[Reservation]) -> None:
     from apps.audit.log import record
     from apps.audit.models import Action
+    from apps.notifications import notify
 
     for reservation in served:
+        notify.after_commit(notify.line_arrived, reservation.loan_id)
         record(
             Action.RESERVATION_FULFILLED,
             actor=reservation.member,
@@ -237,7 +239,11 @@ def request_loan(member, item: Book | Issue) -> Loan:
     copy = free_copies(copies).first()
     if copy is None:
         raise RuleViolation("no_copy", _("No copy is available right now."))
-    return _hold(member, library, copy, rules)
+    from apps.notifications import notify
+
+    loan = _hold(member, library, copy, rules)
+    notify.after_commit(notify.request_ready, loan.pk)
+    return loan
 
 
 @transaction.atomic
@@ -410,6 +416,9 @@ def register_return(
     damage_fee = charge if condition in (CopyCondition.DAMAGED, CopyCondition.LOST) else None
     charge_on_return(loan, damage_fee=damage_fee, lost=lost)
     _after_release(loan.copy, loan.member, library)
+    from apps.notifications import notify
+
+    notify.after_commit(notify.returned, loan.pk)
     return loan
 
 
@@ -457,9 +466,15 @@ def release_member(member, library: Library) -> tuple[int, int]:
 def expire_requests() -> int:
     """Mark requests past their pickup window as not picked up, then serve the lines
     (daily command). Expired requests already freed their copies at midnight."""
-    count = Loan.objects.filter(
-        status=LoanStatus.REQUESTED, hold_until__lt=timezone.localdate()
-    ).update(status=LoanStatus.EXPIRED, closed_at=timezone.now())
+    from apps.notifications import notify
+
+    expired = Loan.objects.filter(status=LoanStatus.REQUESTED, hold_until__lt=timezone.localdate())
+    ids = list(expired.values_list("pk", flat=True))
+    count = Loan.objects.filter(pk__in=ids, status=LoanStatus.REQUESTED).update(
+        status=LoanStatus.EXPIRED, closed_at=timezone.now()
+    )
+    for loan_id in ids:
+        notify.after_commit(notify.request_expired, loan_id)
     waiting = Reservation.objects.filter(status=ReservationStatus.WAITING).select_related(
         "book__library", "issue__magazine__library"
     )

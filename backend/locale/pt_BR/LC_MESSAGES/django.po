@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:05-0300\n"
+"POT-Creation-Date: 2026-12-09 23:50-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,29 +30,45 @@ msgstr "Situação"
 msgid "Dates"
 msgstr "Datas"
 
-#: apps/accounts/emails.py:31
+#: apps/accounts/emails.py:37
 msgid "Confirm your email - Hub dos Livros"
 msgstr "Confirme seu e-mail - Hub dos Livros"
 
-#: apps/accounts/emails.py:41
+#: apps/accounts/emails.py:40
+msgid "Confirm my email"
+msgstr "Confirmar meu e-mail"
+
+#: apps/accounts/emails.py:48
 msgid "Reset your password - Hub dos Livros"
 msgstr "Redefina sua senha - Hub dos Livros"
 
-#: apps/accounts/emails.py:56
+#: apps/accounts/emails.py:51
+msgid "Choose a new password"
+msgstr "Escolher nova senha"
+
+#: apps/accounts/emails.py:61
 #, python-format
 msgid "You have been invited to %(library)s - Hub dos Livros"
 msgstr "Você foi convidado(a) para %(library)s - Hub dos Livros"
 
-#: apps/accounts/emails.py:75
+#: apps/accounts/emails.py:66
+msgid "Create my password"
+msgstr "Criar minha senha"
+
+#: apps/accounts/emails.py:74
 #, python-format
 msgid "New role at %(library)s - Hub dos Livros"
 msgstr "Nova função em %(library)s - Hub dos Livros"
 
-#: apps/accounts/lockout.py:10 apps/accounts/views.py:142
+#: apps/accounts/emails.py:79 apps/libraries/emails.py:26
+msgid "Log in"
+msgstr "Entrar"
+
+#: apps/accounts/lockout.py:10 apps/accounts/views.py:146
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Muitas tentativas sem sucesso. Tente novamente em 15 minutos."
 
-#: apps/accounts/models.py:58 apps/accounts/models.py:142
+#: apps/accounts/models.py:58 apps/accounts/models.py:149
 msgid "CPF"
 msgstr "CPF"
 
@@ -60,11 +76,11 @@ msgstr "CPF"
 msgid "Digits only."
 msgstr "Somente números."
 
-#: apps/accounts/models.py:64 apps/accounts/models.py:141
+#: apps/accounts/models.py:64 apps/accounts/models.py:148
 msgid "full name"
 msgstr "nome completo"
 
-#: apps/accounts/models.py:65 apps/accounts/models.py:144
+#: apps/accounts/models.py:65 apps/accounts/models.py:151
 msgid "email"
 msgstr "e-mail"
 
@@ -72,7 +88,7 @@ msgstr "e-mail"
 msgid "birth date"
 msgstr "data de nascimento"
 
-#: apps/accounts/models.py:69 apps/accounts/models.py:143
+#: apps/accounts/models.py:69 apps/accounts/models.py:150
 #: apps/libraries/models.py:13
 msgid "phone"
 msgstr "telefone"
@@ -110,7 +126,16 @@ msgstr "UF"
 msgid "email verified at"
 msgstr "e-mail confirmado em"
 
-#: apps/accounts/models.py:81 apps/catalog/models.py:35
+#: apps/accounts/models.py:83 apps/catalog/models.py:62
+#: apps/catalog/models.py:110
+msgid "language"
+msgstr "idioma"
+
+#: apps/accounts/models.py:87
+msgid "email reminders"
+msgstr "lembretes por e-mail"
+
+#: apps/accounts/models.py:88 apps/catalog/models.py:35
 #: apps/catalog/models.py:78 apps/catalog/models.py:125
 #: apps/catalog/models.py:158 apps/catalog/models.py:214
 #: apps/libraries/models.py:25 apps/libraries/models.py:52
@@ -118,58 +143,58 @@ msgstr "e-mail confirmado em"
 msgid "active"
 msgstr "ativo"
 
-#: apps/accounts/models.py:83
+#: apps/accounts/models.py:90
 msgid "platform admin site access"
 msgstr "acesso ao painel administrativo da plataforma"
 
-#: apps/accounts/models.py:85
+#: apps/accounts/models.py:92
 msgid "Can log into the Django admin site. Not a library role."
 msgstr ""
 "Pode acessar o painel administrativo do Django. Não é uma função de "
 "biblioteca."
 
-#: apps/accounts/models.py:87
+#: apps/accounts/models.py:94
 msgid "date joined"
 msgstr "data de cadastro"
 
-#: apps/accounts/models.py:96
+#: apps/accounts/models.py:103
 msgid "user"
 msgstr "usuário"
 
-#: apps/accounts/models.py:97
+#: apps/accounts/models.py:104
 msgid "users"
 msgstr "usuários"
 
-#: apps/accounts/models.py:127
+#: apps/accounts/models.py:134
 msgid "Father"
 msgstr "Pai"
 
-#: apps/accounts/models.py:128
+#: apps/accounts/models.py:135
 msgid "Mother"
 msgstr "Mãe"
 
-#: apps/accounts/models.py:129
+#: apps/accounts/models.py:136
 msgid "Legal guardian"
 msgstr "Tutor(a) legal"
 
-#: apps/accounts/models.py:130 apps/catalog/models.py:189
+#: apps/accounts/models.py:137 apps/catalog/models.py:189
 msgid "Other"
 msgstr "Outro"
 
-#: apps/accounts/models.py:146
+#: apps/accounts/models.py:153
 msgid "relationship"
 msgstr "parentesco"
 
-#: apps/accounts/models.py:148 apps/libraries/models.py:26
+#: apps/accounts/models.py:155 apps/libraries/models.py:26
 #: apps/libraries/models.py:53
 msgid "created at"
 msgstr "criado em"
 
-#: apps/accounts/models.py:151
+#: apps/accounts/models.py:158
 msgid "guardian"
 msgstr "responsável"
 
-#: apps/accounts/models.py:152
+#: apps/accounts/models.py:159
 msgid "guardians"
 msgstr "responsáveis"
 
@@ -177,78 +202,78 @@ msgstr "responsáveis"
 msgid "Enter the guardian's full name."
 msgstr "Informe o nome completo do responsável."
 
-#: apps/accounts/serializers.py:162
+#: apps/accounts/serializers.py:172
 msgid "Accept the current Terms of Use and Privacy Policy to sign up."
 msgstr ""
 "Aceite os Termos de Uso e a Política de Privacidade atuais para se cadastrar."
 
-#: apps/accounts/serializers.py:170
+#: apps/accounts/serializers.py:180
 msgid "An account with this CPF already exists."
 msgstr "Já existe uma conta com este CPF."
 
-#: apps/accounts/serializers.py:176 apps/libraries/services.py:60
+#: apps/accounts/serializers.py:186 apps/libraries/services.py:60
 msgid "An account with this email already exists."
 msgstr "Já existe uma conta com este e-mail."
 
-#: apps/accounts/serializers.py:182
+#: apps/accounts/serializers.py:192
 msgid "Enter your full name."
 msgstr "Informe seu nome completo."
 
-#: apps/accounts/serializers.py:188
+#: apps/accounts/serializers.py:198
 msgid "Birth date cannot be in the future."
 msgstr "A data de nascimento não pode estar no futuro."
 
-#: apps/accounts/serializers.py:192
+#: apps/accounts/serializers.py:202
 #, python-format
 msgid "You must be at least %(age)d years old to register."
 msgstr "É preciso ter pelo menos %(age)d anos para se cadastrar."
 
-#: apps/accounts/serializers.py:226
+#: apps/accounts/serializers.py:236
 msgid "People under 18 must provide a legal guardian's details."
 msgstr "Menores de 18 anos precisam informar os dados de um responsável legal."
 
-#: apps/accounts/serializers.py:233
+#: apps/accounts/serializers.py:243
 msgid "The guardian must be another person."
 msgstr "O responsável deve ser outra pessoa."
 
-#: apps/accounts/serializers.py:235
+#: apps/accounts/serializers.py:245
 msgid "Use the guardian's own email, not yours."
 msgstr "Use o e-mail do próprio responsável, não o seu."
 
-#: apps/accounts/views.py:86
+#: apps/accounts/views.py:90
 msgid "Account created. Check your email to confirm your address."
 msgstr "Conta criada. Verifique seu e-mail para confirmar o endereço."
 
-#: apps/accounts/views.py:101
+#: apps/accounts/views.py:105
 msgid "This confirmation link is invalid or has expired."
 msgstr "Este link de confirmação é inválido ou expirou."
 
-#: apps/accounts/views.py:107
+#: apps/accounts/views.py:111
 msgid "Email confirmed. You can now log in."
 msgstr "E-mail confirmado. Agora você já pode entrar."
 
-#: apps/accounts/views.py:125
+#: apps/accounts/views.py:129
 msgid "If this email needs confirmation, a new link has been sent."
 msgstr "Se este e-mail precisar de confirmação, um novo link foi enviado."
 
-#: apps/accounts/views.py:147
+#: apps/accounts/views.py:151
 msgid "Invalid CPF or password."
 msgstr "CPF ou senha inválidos."
 
-#: apps/accounts/views.py:152
+#: apps/accounts/views.py:156
 msgid "Confirm your email before logging in."
 msgstr "Confirme seu e-mail antes de entrar."
 
-#: apps/accounts/views.py:195
+#: apps/accounts/views.py:211
 msgid "If an account uses this email, a reset link has been sent."
 msgstr ""
 "Se houver uma conta com este e-mail, um link de redefinição foi enviado."
 
-#: apps/accounts/views.py:207
+#: apps/accounts/views.py:223
 msgid "This reset link is invalid or has expired."
 msgstr "Este link de redefinição é inválido ou expirou."
 
-#: apps/accounts/views.py:222
+#: apps/accounts/views.py:238
 msgid "Password changed. You can now log in."
 msgstr "Senha alterada. Agora você já pode entrar."
 
@@ -447,7 +472,7 @@ msgstr "Exemplar separado da fila de espera"
 msgid "Loan registered as lost"
 msgstr "Empréstimo registrado como perdido"
 
-#: apps/audit/models.py:57
+#: apps/audit/models.py:57 apps/notifications/models.py:14
 msgid "Fine charged"
 msgstr "Multa cobrada"
 
@@ -463,7 +488,7 @@ msgstr "Pagamento online confirmado"
 msgid "Fine paid at the counter"
 msgstr "Multa paga no balcão"
 
-#: apps/audit/models.py:61
+#: apps/audit/models.py:61 apps/notifications/models.py:18
 msgid "Fine waived"
 msgstr "Multa perdoada"
 
@@ -519,11 +544,11 @@ msgstr "evento de auditoria"
 msgid "audit events"
 msgstr "eventos de auditoria"
 
-#: apps/catalog/magazine_views.py:268 apps/catalog/views.py:312
+#: apps/catalog/magazine_views.py:268 apps/catalog/views.py:313
 msgid "Choose an image file."
 msgstr "Escolha um arquivo de imagem."
 
-#: apps/catalog/magazine_views.py:272 apps/catalog/views.py:316
+#: apps/catalog/magazine_views.py:272 apps/catalog/views.py:317
 msgid "Use a JPEG, PNG or WebP image up to 5 MB."
 msgstr "Use uma imagem JPEG, PNG ou WebP de até 5 MB."
 
@@ -603,10 +628,6 @@ msgstr "edição"
 msgid "pages"
 msgstr "páginas"
 
-#: apps/catalog/models.py:62 apps/catalog/models.py:110
-msgid "language"
-msgstr "idioma"
-
 #: apps/catalog/models.py:63
 msgid "synopsis"
 msgstr "sinopse"
@@ -633,7 +654,8 @@ msgstr "valor de reposição"
 
 #: apps/catalog/models.py:76 apps/catalog/models.py:123
 msgid "Used for late fees and damage or loss. Empty: the library's default."
-msgstr "Usado nas multas por atraso, dano ou perda. Vazio: o padrão da biblioteca."
+msgstr ""
+"Usado nas multas por atraso, dano ou perda. Vazio: o padrão da biblioteca."
 
 #: apps/catalog/models.py:86
 msgid "book"
@@ -805,11 +827,11 @@ msgstr ""
 "Os serviços de busca de livros não estão respondendo. Preencha os dados "
 "manualmente."
 
-#: apps/catalog/views.py:139
+#: apps/catalog/views.py:140
 msgid "No service knows this ISBN. Fill in the data by hand."
 msgstr "Nenhum serviço conhece este ISBN. Preencha os dados manualmente."
 
-#: apps/catalog/views.py:383
+#: apps/catalog/views.py:384
 msgid ""
 "This copy is on loan or waiting for pickup. Deactivate it after it returns."
 msgstr ""
@@ -817,7 +839,7 @@ msgstr ""
 "voltar."
 
 #
-#: apps/catalog/views.py:456
+#: apps/catalog/views.py:457
 msgid "This genre already exists."
 msgstr "Este gênero já existe."
 
@@ -836,6 +858,11 @@ msgstr "Informe um CEP válido."
 #: apps/core/br.py:124
 msgid "Enter a valid phone number with area code."
 msgstr "Informe um telefone válido com DDD."
+
+#: apps/core/mail.py:65 apps/libraries/emails.py:57
+#: apps/notifications/notify.py:109
+msgid "Open Hub dos Livros"
+msgstr "Abrir o Hub dos Livros"
 
 #: apps/core/views.py:66
 msgid "CEP not found."
@@ -953,18 +980,20 @@ msgstr "multas"
 #: apps/fines/services.py:95
 #, python-format
 msgid "You have %(amount)s in unpaid fines. Pay them to borrow again."
-msgstr "Você tem %(amount)s em multas em aberto. Pague para voltar a pegar emprestado."
+msgstr ""
+"Você tem %(amount)s em multas em aberto. Pague para voltar a pegar "
+"emprestado."
 
-#: apps/fines/services.py:109 apps/fines/services.py:133
+#: apps/fines/services.py:115 apps/fines/services.py:140
 msgid "This fine is not waiting for payment."
 msgstr "Esta multa não está aguardando pagamento."
 
-#: apps/fines/services.py:121
+#: apps/fines/services.py:127
 msgid "This fine has no online payment to confirm."
 msgstr "Esta multa não tem pagamento online para confirmar."
 
 #
-#: apps/fines/services.py:148
+#: apps/fines/services.py:156
 msgid "This fine is already closed."
 msgstr "Esta multa já foi encerrada."
 
@@ -1050,7 +1079,7 @@ msgstr "Descreva o que mudou: as pessoas verão este resumo."
 msgid "The documents were updated. Reload the page and review them."
 msgstr "Os documentos foram atualizados. Recarregue a página e revise-os."
 
-#: apps/libraries/emails.py:22
+#: apps/libraries/emails.py:16
 #, python-format
 msgid "Membership approved at %(library)s - Hub dos Livros"
 msgstr "Entrada aprovada em %(library)s - Hub dos Livros"
@@ -1226,7 +1255,9 @@ msgstr "Devolva os itens emprestados antes de sair."
 msgid ""
 "Pay your fines before leaving (or wait for the online payment to be "
 "confirmed)."
-msgstr "Pague suas multas antes de sair (ou aguarde a confirmação do pagamento online)."
+msgstr ""
+"Pague suas multas antes de sair (ou aguarde a confirmação do pagamento "
+"online)."
 
 #: apps/libraries/views.py:183
 msgid ""
@@ -1354,12 +1385,12 @@ msgstr "reserva"
 msgid "reservations"
 msgstr "reservas"
 
-#: apps/loans/services.py:60 apps/loans/services.py:254
+#: apps/loans/services.py:60 apps/loans/services.py:260
 msgid "Join this library to borrow from it."
 msgstr "Entre nesta biblioteca para pegar itens emprestados."
 
-#: apps/loans/services.py:64 apps/loans/services.py:258
-#: apps/loans/services.py:363
+#: apps/loans/services.py:64 apps/loans/services.py:264
+#: apps/loans/services.py:369
 msgid "Return your overdue items first. Then you can borrow and renew again."
 msgstr ""
 "Devolva primeiro os itens atrasados. Depois você poderá pedir e renovar "
@@ -1374,58 +1405,58 @@ msgstr ""
 "Você já tem %(count)d itens emprestados ou aguardando retirada, o limite "
 "desta biblioteca."
 
-#: apps/loans/services.py:118 apps/loans/services.py:225
-#: apps/loans/services.py:252
+#: apps/loans/services.py:118 apps/loans/services.py:227
+#: apps/loans/services.py:258
 msgid "This item is not available for your age."
 msgstr "Este item não está disponível para a sua idade."
 
-#: apps/loans/services.py:223 apps/loans/services.py:250
+#: apps/loans/services.py:225 apps/loans/services.py:256
 msgid "This item is no longer in the catalog."
 msgstr "Este item não está mais no acervo."
 
-#: apps/loans/services.py:229 apps/loans/services.py:265
+#: apps/loans/services.py:231 apps/loans/services.py:271
 msgid "You already have this item borrowed or waiting for pickup."
 msgstr "Você já tem este item emprestado ou aguardando retirada."
 
-#: apps/loans/services.py:239
+#: apps/loans/services.py:241
 msgid "No copy is available right now."
 msgstr "Nenhum exemplar está disponível agora."
 
-#: apps/loans/services.py:268
+#: apps/loans/services.py:274
 msgid "You are already in line for this item."
 msgstr "Você já está na fila deste item."
 
-#: apps/loans/services.py:270
+#: apps/loans/services.py:276
 msgid "This library does not take reservations."
 msgstr "Esta biblioteca não aceita reservas."
 
-#: apps/loans/services.py:277
+#: apps/loans/services.py:283
 #, python-format
 msgid "You are already in %(count)d lines, this library's limit."
 msgstr "Você já está em %(count)d filas, o limite desta biblioteca."
 
-#: apps/loans/services.py:283
+#: apps/loans/services.py:289
 msgid "A copy is available: request the loan instead."
 msgstr "Há um exemplar disponível: peça o empréstimo."
 
-#: apps/loans/services.py:291
+#: apps/loans/services.py:297
 msgid "You are no longer in this line."
 msgstr "Você não está mais nesta fila."
 
 #
-#: apps/loans/services.py:319
+#: apps/loans/services.py:325
 msgid "This request was not picked up in time and has expired."
 msgstr "Este pedido não foi retirado a tempo e expirou."
 
-#: apps/loans/services.py:321
+#: apps/loans/services.py:327
 msgid "This loan can no longer be changed this way."
 msgstr "Este empréstimo não pode mais ser alterado desta forma."
 
-#: apps/loans/services.py:353
+#: apps/loans/services.py:359
 msgid "Only items on loan can be renewed."
 msgstr "Só itens emprestados podem ser renovados."
 
-#: apps/loans/services.py:358
+#: apps/loans/services.py:364
 msgid ""
 "The due date has passed: return the item to the library. It can be borrowed "
 "again."
@@ -1433,7 +1464,7 @@ msgstr ""
 "O prazo já passou: devolva o item à biblioteca. Ele pode ser emprestado de "
 "novo."
 
-#: apps/loans/services.py:371
+#: apps/loans/services.py:377
 #, python-format
 msgid ""
 "Someone is waiting for this item, so it cannot be renewed. Return it by "
@@ -1442,14 +1473,153 @@ msgstr ""
 "Há alguém na fila por este item, então ele não pode ser renovado. Devolva "
 "até %(date)s."
 
-#: apps/loans/services.py:377
+#: apps/loans/services.py:383
 #, python-format
 msgid "This loan cannot be renewed again. Return it by %(date)s."
 msgstr "Este empréstimo não pode ser renovado de novo. Devolva até %(date)s."
 
-#: apps/loans/services.py:421
+#: apps/loans/services.py:430
 msgid "Only requests waiting for pickup can be cancelled."
 msgstr "Só pedidos aguardando retirada podem ser cancelados."
+
+#: apps/notifications/models.py:7
+msgid "Request ready for pickup"
+msgstr "Pedido pronto para retirada"
+
+#: apps/notifications/models.py:8
+msgid "Request not picked up"
+msgstr "Pedido não retirado"
+
+#: apps/notifications/models.py:9
+msgid "Copy from the waiting line arrived"
+msgstr "Exemplar da fila chegou"
+
+#: apps/notifications/models.py:10
+msgid "Due in 2 days"
+msgstr "Vence em 2 dias"
+
+#: apps/notifications/models.py:11
+msgid "Due today"
+msgstr "Vence hoje"
+
+#: apps/notifications/models.py:12
+msgid "Late"
+msgstr "Atrasado"
+
+#: apps/notifications/models.py:13
+msgid "Return receipt"
+msgstr "Comprovante de devolução"
+
+#: apps/notifications/models.py:15
+msgid "Fine unpaid for 4 weeks"
+msgstr "Multa em aberto há 4 semanas"
+
+#: apps/notifications/models.py:16
+msgid "Fine unpaid for 8 weeks"
+msgstr "Multa em aberto há 8 semanas"
+
+#: apps/notifications/models.py:17
+msgid "Fine paid"
+msgstr "Multa paga"
+
+#: apps/notifications/models.py:28
+msgid "kind"
+msgstr "tipo"
+
+#: apps/notifications/models.py:30
+msgid "sent to the guardian"
+msgstr "enviado ao responsável"
+
+#: apps/notifications/models.py:37
+msgid "sent at"
+msgstr "enviado em"
+
+#: apps/notifications/models.py:40
+msgid "email notice"
+msgstr "aviso por e-mail"
+
+#: apps/notifications/models.py:41
+msgid "email notices"
+msgstr "avisos por e-mail"
+
+#: apps/notifications/notify.py:43
+#, python-format
+msgid "Ready for pickup: %(item)s - %(library)s"
+msgstr "Pronto para retirar: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:44
+#, python-format
+msgid "Request expired: %(item)s - %(library)s"
+msgstr "Pedido expirado: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:45
+#, python-format
+msgid "Your turn in line: %(item)s - %(library)s"
+msgstr "Sua vez na fila: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:46
+#, python-format
+msgid "Due soon: %(item)s - %(library)s"
+msgstr "Vence em breve: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:47
+#, python-format
+msgid "Due today: %(item)s - %(library)s"
+msgstr "Vence hoje: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:48
+#, python-format
+msgid "Late: %(item)s - %(library)s"
+msgstr "Atrasado: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:49
+#, python-format
+msgid "Return registered: %(item)s - %(library)s"
+msgstr "Devolução registrada: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:50
+#, python-format
+msgid "Fine charged - %(library)s"
+msgstr "Multa cobrada - %(library)s"
+
+#: apps/notifications/notify.py:51
+#, python-format
+msgid "Unpaid fine - %(library)s"
+msgstr "Multa em aberto - %(library)s"
+
+#: apps/notifications/notify.py:52
+#, python-format
+msgid "Unpaid fine for more than 8 weeks - %(library)s"
+msgstr "Multa em aberto há mais de 8 semanas - %(library)s"
+
+#: apps/notifications/notify.py:53
+#, python-format
+msgid "Fine paid - %(library)s"
+msgstr "Multa paga - %(library)s"
+
+#: apps/notifications/notify.py:54
+#, python-format
+msgid "Fine waived - %(library)s"
+msgstr "Multa perdoada - %(library)s"
+
+#: apps/notifications/notify.py:57
+msgid "See my loans"
+msgstr "Ver meus empréstimos"
+
+#: apps/notifications/notify.py:58
+msgid "See my fines"
+msgstr "Ver minhas multas"
+
+#: apps/notifications/notify.py:91
+msgid "You can turn these reminders off in Preferências on Hub dos Livros."
+msgstr "Você pode desativar estes lembretes em Preferências, no Hub dos Livros."
+
+#: apps/notifications/notify.py:221
+#, python-format
+msgid "returned %(days)d day late"
+msgid_plural "returned %(days)d days late"
+msgstr[0] "devolvido com %(days)d dia de atraso"
+msgstr[1] "devolvido com %(days)d dias de atraso"
 
 #: templates/accounts/emails/password_reset.txt:1
 #: templates/accounts/emails/staff_added.txt:1
@@ -1458,6 +1628,18 @@ msgstr "Só pedidos aguardando retirada podem ser cancelados."
 #: templates/libraries/emails/membership_approved.txt:1
 #: templates/libraries/emails/membership_approved_guardian.txt:1
 #: templates/libraries/emails/membership_rejected.txt:1
+#: templates/notifications/emails/due_soon.txt:1
+#: templates/notifications/emails/due_today.txt:1
+#: templates/notifications/emails/fine_charged.txt:1
+#: templates/notifications/emails/fine_legal.txt:1
+#: templates/notifications/emails/fine_paid.txt:1
+#: templates/notifications/emails/fine_reminder.txt:1
+#: templates/notifications/emails/fine_waived.txt:1
+#: templates/notifications/emails/line_arrived.txt:1
+#: templates/notifications/emails/overdue.txt:1
+#: templates/notifications/emails/request_expired.txt:1
+#: templates/notifications/emails/request_ready.txt:1
+#: templates/notifications/emails/returned.txt:1
 #, python-format
 msgid "Hello, %(name)s!"
 msgstr "Olá, %(name)s!"
@@ -1515,6 +1697,10 @@ msgstr ""
 msgid "If you did not create this account, you can ignore this email."
 msgstr "Se você não criou esta conta, pode ignorar este e-mail."
 
+#: templates/emails/base.html:28 templates/emails/footer.txt:2
+msgid "Hub dos Livros: your libraries in one place."
+msgstr "Hub dos Livros: suas bibliotecas em um só lugar."
+
 #: templates/libraries/emails/membership_approved.txt:3
 #, python-format
 msgid ""
@@ -1557,3 +1743,213 @@ msgstr "Motivo:"
 #: templates/libraries/emails/membership_rejected.txt:7
 msgid "You can send a new request later on Hub dos Livros:"
 msgstr "Você pode enviar um novo pedido depois no Hub dos Livros:"
+
+#: templates/notifications/emails/due_soon.txt:3
+#, python-format
+msgid "%(item)s, borrowed from %(library)s, is due on %(date)s."
+msgstr "%(item)s, emprestado da %(library)s, vence em %(date)s."
+
+#: templates/notifications/emails/due_soon.txt:5
+msgid "If you need more time, you can renew it online until the due date."
+msgstr "Se precisar de mais tempo, você pode renovar online até a data de devolução."
+
+#: templates/notifications/emails/due_soon.txt:5
+msgid "It can't be renewed online, so please return it by then."
+msgstr "Ele não pode ser renovado online, então devolva até essa data."
+
+#: templates/notifications/emails/due_today.txt:3
+#, python-format
+msgid "%(item)s, borrowed from %(library)s, is due today."
+msgstr "%(item)s, emprestado da %(library)s, vence hoje."
+
+#: templates/notifications/emails/due_today.txt:5
+msgid "Return it at the library or renew it online today."
+msgstr "Devolva na biblioteca ou renove online hoje."
+
+#: templates/notifications/emails/due_today.txt:5
+msgid ""
+"Please return it at the library today. From tomorrow on, a late fee is "
+"charged for each day."
+msgstr "Devolva na biblioteca hoje. A partir de amanhã, é cobrada uma multa por dia de atraso."
+
+#: templates/notifications/emails/fine_charged.txt:3
+#, python-format
+msgid "On %(date)s, %(library)s registered %(item)s (copy %(copy)s) as lost."
+msgstr "Em %(date)s, a %(library)s registrou %(item)s (exemplar %(copy)s) como perdido."
+
+#: templates/notifications/emails/fine_charged.txt:3
+#, python-format
+msgid ""
+"We registered the return of %(item)s (copy %(copy)s) at %(library)s on "
+"%(date)s."
+msgstr "Registramos a devolução de %(item)s (exemplar %(copy)s) na %(library)s em %(date)s."
+
+#: templates/notifications/emails/fine_charged.txt:5
+#, python-format
+msgid ""
+"A fine of %(amount)s was charged on %(member)s's account (%(reason)s). As "
+"the guardian, it is billed to you."
+msgstr "Foi cobrada uma multa de %(amount)s na conta de %(member)s (%(reason)s). Como responsável, ela é cobrada de você."
+
+#: templates/notifications/emails/fine_charged.txt:5
+#, python-format
+msgid "A fine of %(amount)s was charged (%(reason)s)."
+msgstr "Foi cobrada uma multa de %(amount)s (%(reason)s)."
+
+#: templates/notifications/emails/fine_charged.txt:7
+msgid ""
+"It can be paid online on Hub dos Livros or at the library counter. While it "
+"is unpaid, no new items can be borrowed or renewed."
+msgstr "Ela pode ser paga online no Hub dos Livros ou no balcão da biblioteca. Enquanto estiver em aberto, não é possível pegar novos itens emprestados nem renovar."
+
+#: templates/notifications/emails/fine_legal.txt:3
+#, python-format
+msgid ""
+"This notice is about %(member)s's account at %(library)s, billed to you as "
+"the guardian."
+msgstr "Este aviso é sobre a conta de %(member)s na %(library)s, cobrada de você como responsável."
+
+#: templates/notifications/emails/fine_legal.txt:5
+#, python-format
+msgid ""
+"Your fine of %(amount)s has been unpaid for more than 8 weeks. If it is not "
+"paid, the library may take the appropriate legal measures."
+msgstr "Sua multa de %(amount)s está em aberto há mais de 8 semanas. Se não for paga, a biblioteca poderá adotar as medidas legais cabíveis."
+
+#: templates/notifications/emails/fine_legal.txt:7
+#, python-format
+msgid "Item: %(item)s."
+msgstr "Item: %(item)s."
+
+#: templates/notifications/emails/fine_legal.txt:7
+#: templates/notifications/emails/fine_reminder.txt:5
+msgid "It can be paid online on Hub dos Livros or at the library counter."
+msgstr "Ela pode ser paga online no Hub dos Livros ou no balcão da biblioteca."
+
+#: templates/notifications/emails/fine_paid.txt:3
+#, python-format
+msgid ""
+"The payment of %(amount)s for the fine on %(member)s's account at "
+"%(library)s (%(item)s) was registered (%(method)s). Thank you!"
+msgstr "O pagamento de %(amount)s da multa na conta de %(member)s na %(library)s (%(item)s) foi registrado (%(method)s). Obrigado!"
+
+#: templates/notifications/emails/fine_paid.txt:3
+#, python-format
+msgid ""
+"Your payment of %(amount)s for the fine at %(library)s (%(item)s) was "
+"registered (%(method)s). Thank you!"
+msgstr "Seu pagamento de %(amount)s da multa na %(library)s (%(item)s) foi registrado (%(method)s). Obrigado!"
+
+#: templates/notifications/emails/fine_reminder.txt:3
+#, python-format
+msgid ""
+"A month has passed since the fine of %(amount)s on %(member)s's account at "
+"%(library)s (%(item)s), and it is still unpaid."
+msgstr "Já se passou um mês desde a multa de %(amount)s na conta de %(member)s na %(library)s (%(item)s), e ela continua em aberto."
+
+#: templates/notifications/emails/fine_reminder.txt:3
+#, python-format
+msgid ""
+"A month has passed since your fine of %(amount)s at %(library)s (%(item)s), "
+"and it is still unpaid."
+msgstr "Já se passou um mês desde a sua multa de %(amount)s na %(library)s (%(item)s), e ela continua em aberto."
+
+#: templates/notifications/emails/fine_waived.txt:3
+#, python-format
+msgid ""
+"%(library)s waived the fine of %(amount)s on %(member)s's account (%(item)s)."
+msgstr "A %(library)s perdoou a multa de %(amount)s na conta de %(member)s (%(item)s)."
+
+#: templates/notifications/emails/fine_waived.txt:3
+#, python-format
+msgid "%(library)s waived your fine of %(amount)s (%(item)s)."
+msgstr "A %(library)s perdoou a sua multa de %(amount)s (%(item)s)."
+
+#: templates/notifications/emails/fine_waived.txt:5
+#, python-format
+msgid "Reason: %(waive_reason)s"
+msgstr "Motivo: %(waive_reason)s"
+
+#: templates/notifications/emails/line_arrived.txt:3
+#, python-format
+msgid ""
+"Good news: %(item)s, which you were waiting for in line at %(library)s, is "
+"now set aside for you (copy %(copy)s)."
+msgstr "Boa notícia: %(item)s, que você esperava na fila da %(library)s, está separado para você (exemplar %(copy)s)."
+
+#: templates/notifications/emails/line_arrived.txt:5
+#, python-format
+msgid ""
+"Pick it up at the library counter by %(date)s. If you don't, the copy goes "
+"to the next person in line."
+msgstr "Retire no balcão da biblioteca até %(date)s. Depois disso, o exemplar vai para a próxima pessoa da fila."
+
+#: templates/notifications/emails/overdue.txt:3
+#, python-format
+msgid ""
+"%(member)s has not returned %(item)s to %(library)s. It was due on %(date)s "
+"and is %(days)s day late."
+msgid_plural ""
+"%(member)s has not returned %(item)s to %(library)s. It was due on %(date)s "
+"and is %(days)s days late."
+msgstr[0] "%(member)s ainda não devolveu %(item)s à %(library)s. Venceu em %(date)s e está %(days)s dia atrasado."
+msgstr[1] "%(member)s ainda não devolveu %(item)s à %(library)s. Venceu em %(date)s e está %(days)s dias atrasado."
+
+#: templates/notifications/emails/overdue.txt:3
+#, python-format
+msgid ""
+"%(item)s, borrowed from %(library)s, was due on %(date)s and is %(days)s day "
+"late."
+msgid_plural ""
+"%(item)s, borrowed from %(library)s, was due on %(date)s and is %(days)s "
+"days late."
+msgstr[0] "%(item)s, emprestado da %(library)s, venceu em %(date)s e está %(days)s dia atrasado."
+msgstr[1] "%(item)s, emprestado da %(library)s, venceu em %(date)s e está %(days)s dias atrasado."
+
+#: templates/notifications/emails/overdue.txt:5
+#, python-format
+msgid ""
+"Late fee so far: %(fee)s. It grows each day up to %(cap)s and is charged "
+"when the item is returned."
+msgstr "Multa até agora: %(fee)s. Ela aumenta a cada dia, até %(cap)s, e é cobrada quando o item for devolvido."
+
+#: templates/notifications/emails/overdue.txt:5
+msgid "As the guardian, the fine is billed to you."
+msgstr "Como responsável, a multa é cobrada de você."
+
+#: templates/notifications/emails/overdue.txt:7
+msgid "Please return it at the library as soon as possible."
+msgstr "Devolva na biblioteca o quanto antes."
+
+#: templates/notifications/emails/request_expired.txt:3
+#, python-format
+msgid ""
+"Your request for %(item)s at %(library)s expired because it was not picked "
+"up by %(date)s. The copy was released."
+msgstr "Seu pedido de %(item)s na %(library)s expirou porque não foi retirado até %(date)s. O exemplar foi liberado."
+
+#: templates/notifications/emails/request_expired.txt:5
+msgid ""
+"You can request it again on Hub dos Livros whenever a copy is available."
+msgstr "Você pode pedir de novo no Hub dos Livros quando houver um exemplar disponível."
+
+#: templates/notifications/emails/request_ready.txt:3
+#, python-format
+msgid ""
+"Your request at %(library)s is ready: %(item)s (copy %(copy)s) is set aside "
+"for you."
+msgstr "Seu pedido na %(library)s está pronto: %(item)s (exemplar %(copy)s) está separado para você."
+
+#: templates/notifications/emails/request_ready.txt:5
+#, python-format
+msgid ""
+"Pick it up at the library counter by %(date)s. After that the request "
+"expires and the copy goes to someone else."
+msgstr "Retire no balcão da biblioteca até %(date)s. Depois disso, o pedido expira e o exemplar fica para outra pessoa."
+
+#: templates/notifications/emails/returned.txt:3
+#, python-format
+msgid ""
+"We registered the return of %(item)s (copy %(copy)s) at %(library)s on "
+"%(date)s. Thank you!"
+msgstr "Registramos a devolução de %(item)s (exemplar %(copy)s) na %(library)s em %(date)s. Obrigado!"

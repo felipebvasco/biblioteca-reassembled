@@ -8,7 +8,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.decorators import method_decorator
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
@@ -32,6 +32,7 @@ from .serializers import (
     EmailSerializer,
     LoginSerializer,
     PasswordResetConfirmSerializer,
+    PreferencesSerializer,
     RegisterSerializer,
     UidTokenSerializer,
     UserSerializer,
@@ -79,6 +80,9 @@ class RegisterView(PublicAuthView):
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             user = serializer.save()
+            # The language the person signed up in is their email language.
+            user.language = "en" if translation.get_language() == "en" else "pt-br"
+            user.save(update_fields=["language"])
             legal.accept(user, legal.current_documents(), request._request)
         record(Action.REGISTERED, request=request._request, actor=user, target=user)
         send_verification_email(user)
@@ -176,6 +180,18 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request: Request) -> Response:
+        return Response(UserSerializer(request.user).data)
+
+
+class PreferencesView(APIView):
+    """The language emails are sent in, and whether reminders are wanted."""
+
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request: Request) -> Response:
+        serializer = PreferencesSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(UserSerializer(request.user).data)
 
 

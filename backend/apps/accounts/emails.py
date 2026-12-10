@@ -1,14 +1,14 @@
-"""Transactional emails. Sent in the language of the current request."""
+"""Account emails. Sent in the person's chosen language, else the current request's."""
 
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _
+
+from apps.core import mail
 
 from .models import User
 from .tokens import email_verification_token
@@ -19,9 +19,15 @@ def _frontend_link(path: str, user: User, token: str) -> str:
     return f"{settings.FRONTEND_URL.rstrip('/')}{path}?{query}"
 
 
-def _send(user: User, subject: str, template: str, link: str) -> None:
-    body = render_to_string(template, {"user": user, "link": link})
-    send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
+def _send(user: User, subject, template: str, link: str, button) -> None:
+    mail.send(
+        user.email,
+        subject,
+        template,
+        {"user": user, "link": link},
+        language=user.language or None,
+        button=button,
+    )
 
 
 def send_verification_email(user: User) -> None:
@@ -31,6 +37,7 @@ def send_verification_email(user: User) -> None:
         _("Confirm your email - Hub dos Livros"),
         "accounts/emails/verify_email.txt",
         link,
+        _("Confirm my email"),
     )
 
 
@@ -41,6 +48,7 @@ def send_password_reset_email(user: User) -> None:
         _("Reset your password - Hub dos Livros"),
         "accounts/emails/password_reset.txt",
         link,
+        _("Choose a new password"),
     )
 
 
@@ -48,32 +56,25 @@ def send_staff_invitation_email(user: User, library_name: str, role: str) -> Non
     """New account created by a library owner or the platform admin: choose a password."""
     link = _frontend_link("/reset-password", user, default_token_generator.make_token(user))
     link += "&invite=1"
-    body = render_to_string(
+    mail.send(
+        user.email,
+        _("You have been invited to %(library)s - Hub dos Livros"),
         "accounts/emails/staff_invitation.txt",
         {"user": user, "link": link, "library": library_name, "role": role},
-    )
-    send_mail(
-        _("You have been invited to %(library)s - Hub dos Livros") % {"library": library_name},
-        body,
-        settings.DEFAULT_FROM_EMAIL,
-        [user.email],
+        language=user.language or None,
+        subject_args={"library": library_name},
+        button=_("Create my password"),
     )
 
 
 def send_staff_added_email(user: User, library_name: str, role: str) -> None:
     """Existing account received a staff role."""
-    body = render_to_string(
+    mail.send(
+        user.email,
+        _("New role at %(library)s - Hub dos Livros"),
         "accounts/emails/staff_added.txt",
-        {
-            "user": user,
-            "link": settings.FRONTEND_URL.rstrip("/") + "/login",
-            "library": library_name,
-            "role": role,
-        },
-    )
-    send_mail(
-        _("New role at %(library)s - Hub dos Livros") % {"library": library_name},
-        body,
-        settings.DEFAULT_FROM_EMAIL,
-        [user.email],
+        {"user": user, "link": mail.app_link("/login"), "library": library_name, "role": role},
+        language=user.language or None,
+        subject_args={"library": library_name},
+        button=_("Log in"),
     )
