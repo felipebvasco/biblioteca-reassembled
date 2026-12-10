@@ -37,7 +37,7 @@ describe('role-based navigation', () => {
     renderAs({
       staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 2 }],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Multas', 'Aprovações2', 'Preferências'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações2', 'Preferências'])
     const nav = screen.getByRole('navigation', { name: 'Menu' })
     expect(within(nav).getByLabelText('2 pendentes')).toBeInTheDocument()
     // The home page shortcut shows the same count.
@@ -51,12 +51,12 @@ describe('role-based navigation', () => {
         { library_id: 2, library_name: 'Bairro', role: 'worker', pending_requests: 0 },
       ],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Multas', 'Aprovações', 'Equipe', 'Configurações', 'Preferências'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações', 'Equipe', 'Configurações', 'Preferências'])
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Acessar como' }))
     await userEvent.click(await screen.findByText('Bairro · Funcionário'))
 
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Multas', 'Aprovações', 'Preferências'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações', 'Preferências'])
     expect(localStorage.getItem('activeContext')).toBe('staff:2')
   })
 

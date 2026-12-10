@@ -120,7 +120,8 @@
       "settings": "Prazo, renovações e limites de empréstimo desta biblioteca.",
       "myLoans": "Seus empréstimos, pedidos e prazos.",
       "libraryLoans": "Tudo o que está emprestado ou aguardando retirada, do mais urgente ao menos.",
-      "queues": "Livros e revistas com pessoas esperando, de quem espera há mais tempo."
+      "queues": "Livros e revistas com pessoas esperando, de quem espera há mais tempo.",
+      "members": "Todos os membros, com quem está atrasado, deve multa ou está bloqueado."
     },
     "loansTitle": "Seus empréstimos",
     "loansActive_one": "{{count}} emprestado",
@@ -178,7 +179,8 @@
     "libraryLoans": "Empréstimos",
     "queues": "Filas",
     "fines": "Multas",
-    "preferences": "Preferências"
+    "preferences": "Preferências",
+    "members": "Membros"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -859,5 +861,39 @@
     "myTitle": "A {{library}} bloqueou sua conta",
     "myTitleUntil": "A {{library}} bloqueou sua conta até {{date}}",
     "myEffect": "Enquanto isso, você não pode pedir nem renovar empréstimos, nem entrar em filas nessa biblioteca. Você ainda pode devolver itens, e seus lugares nas filas são mantidos. Dúvidas? Fale com a biblioteca."
+  },
+  "members": {
+    "title": "Membros",
+    "total_one": "{{count}} membro",
+    "total_other": "{{count}} membros",
+    "search": "Buscar",
+    "period": "Ativos e inativos: empréstimo nos últimos",
+    "months_one": "{{count}} mês",
+    "months_other": "{{count}} meses",
+    "filters": "Filtros",
+    "filter": {
+      "all": "Todos",
+      "active": "Ativos",
+      "late": "Atrasados",
+      "fines": "Multas em aberto",
+      "blocked": "Bloqueados",
+      "minor": "Menores",
+      "inactive": "Inativos"
+    },
+    "member": "Membro",
+    "status": "Situação",
+    "loans": "Empréstimos",
+    "reservations": "Reservas",
+    "lastLoan": "Último empréstimo",
+    "joined": "Membro desde",
+    "tag": {
+      "late": "Atrasado",
+      "owed": "Multa {{amount}}",
+      "inactive": "Inativo"
+    },
+    "empty": "Nenhum membro com este filtro.",
+    "hint_one": "Ativos pegaram algo emprestado no último mês; inativos, não. Os totais contam todo o histórico nesta biblioteca. Clique no nome para abrir o painel do Balcão.",
+    "hint_other": "Ativos pegaram algo emprestado nos últimos {{count}} meses; inativos, não. Os totais contam todo o histórico nesta biblioteca. Clique no nome para abrir o painel do Balcão.",
+    "panelTitle": "Painel do membro"
   }
 }

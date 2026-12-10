@@ -108,6 +108,36 @@ export interface LibraryLoansPage {
   counts: Record<LoanFilter, number>
 }
 
+export type MemberFilter = 'all' | 'active' | 'late' | 'fines' | 'blocked' | 'minor' | 'inactive'
+export type MemberSort = 'name' | 'loans' | 'reservations' | 'last_loan' | 'joined'
+
+/** A row of the staff Membros page. */
+export interface MemberSummary {
+  id: number
+  full_name: string
+  cpf: string
+  is_minor: boolean
+  is_late: boolean
+  is_blocked: boolean
+  /** Unpaid or awaiting confirmation; null when nothing is owed. */
+  owed: string | null
+  /** Borrowed something within the chosen period. */
+  is_active: boolean
+  loans_total: number
+  reservations_total: number
+  last_loan: string | null
+  joined_at: string
+}
+
+export interface LibraryMembersPage {
+  count: number
+  next: string | null
+  previous: string | null
+  results: MemberSummary[]
+  counts: Record<MemberFilter, number>
+  period: number
+}
+
 export interface LoanSettings {
   loan_days: number
   renewals_allowed: number
@@ -201,6 +231,19 @@ export const loansApi = {
     if (filters.page > 1) params.set('page', String(filters.page))
     const query = params.toString()
     return api<LibraryLoansPage>(`${lib(libraryId)}/loans/${query ? `?${query}` : ''}`)
+  },
+  libraryMembers: (
+    libraryId: number,
+    options: { filter: MemberFilter; q: string; period: number; sort: string; page: number },
+  ) => {
+    const params = new URLSearchParams()
+    if (options.filter !== 'all') params.set('filter', options.filter)
+    if (options.q) params.set('q', options.q)
+    if (options.period !== 3) params.set('period', String(options.period))
+    if (options.sort !== 'name') params.set('sort', options.sort)
+    if (options.page > 1) params.set('page', String(options.page))
+    const query = params.toString()
+    return api<LibraryMembersPage>(`${lib(libraryId)}/members/${query ? `?${query}` : ''}`)
   },
   overview: (libraryId: number) =>
     api<{ pickups: StaffLoan[]; overdue: StaffLoan[] }>(`${lib(libraryId)}/circulation/`),

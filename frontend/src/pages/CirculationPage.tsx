@@ -1,6 +1,4 @@
 import {
-  Alert,
-  Badge,
   Button,
   Card,
   Group,
@@ -23,16 +21,11 @@ import { formatRegistration } from '../api/catalog'
 import { ApiError } from '../api/client'
 import { loansApi, type CopyLookup, type StaffLoan } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
-import { DueCountdown } from '../components/DueCountdown'
 import { LoanCheckModal as CheckModal, type Check } from '../components/LoanCheckModal'
-import { MemberBlockSection } from '../components/MemberBlockSection'
+import { LoanRow, MemberPanel } from '../components/MemberPanel'
 import { BarcodeIcon, SearchIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
-import { StaffFineRow } from '../components/StaffFineRow'
 import { formatCpf } from '../utils/br'
-import { owedTotal } from '../utils/fines'
-import { brl } from '../utils/money'
-import { itemTitle } from '../utils/loans'
 
 /** The counter: hand over requested items, register returns, see what is late. */
 export function CirculationPage() {
@@ -95,60 +88,13 @@ export function CirculationPage() {
       {memberId && panel === null && <Loader size="sm" />}
       {panel && (
         <Card>
-          <Stack gap="sm">
-            <Group justify="space-between">
-              <div>
-                <Group gap="xs">
-                  <Title order={4}>{panel.member.full_name}</Title>
-                  {panel.member.is_minor && <Badge color="lilac">{t('circulation.minor')}</Badge>}
-                  {panel.block && <Badge color="red">{t('blocks.badge')}</Badge>}
-                </Group>
-                <Text size="sm" c="dimmed">
-                  CPF {formatCpf(panel.member.cpf)} ·{' '}
-                  {t('circulation.itemsOf', {
-                    count: panel.loans.length,
-                    max: panel.max_active,
-                  })}
-                </Text>
-              </div>
-              <Button variant="subtle" size="xs" onClick={() => setMemberId(null)}>
-                {t('circulation.close')}
-              </Button>
-            </Group>
-            {panel.has_overdue && <Alert color="red">{t('circulation.memberOverdue')}</Alert>}
-            <MemberBlockSection
-              libraryId={libraryId}
-              member={panel.member}
-              block={panel.block}
-              pastBlocks={panel.past_blocks}
-              onChange={() => void refresh()}
-            />
-            {panel.fines.length > 0 && (
-              <Stack gap="xs">
-                <Text fw={700} size="sm">
-                  {t('fines.panelTitle', {
-                    amount: brl(owedTotal(panel.fines)),
-                  })}
-                </Text>
-                {panel.fines.map((fine) => (
-                  <StaffFineRow
-                    key={fine.id}
-                    libraryId={libraryId}
-                    fine={fine}
-                    showMember={false}
-                    onDone={() => void refresh()}
-                  />
-                ))}
-              </Stack>
-            )}
-            {panel.loans.length === 0 ? (
-              <Text c="dimmed">{t('circulation.memberNothing')}</Text>
-            ) : (
-              panel.loans.map((loan) => (
-                <LoanRow key={loan.id} loan={loan} showMember={false} {...rowProps} />
-              ))
-            )}
-          </Stack>
+          <MemberPanel
+            libraryId={libraryId}
+            panel={panel}
+            rowProps={rowProps}
+            onChange={() => void refresh()}
+            onClose={() => setMemberId(null)}
+          />
         </Card>
       )}
 
@@ -332,59 +278,6 @@ function CopySearch({
             {error}
           </Text>
         )}
-      </Stack>
-    </Card>
-  )
-}
-
-function LoanRow({
-  loan,
-  showMember,
-  onPickup,
-  onReturn,
-  onCancel,
-}: {
-  loan: StaffLoan
-  showMember: boolean
-  onPickup: (loan: StaffLoan) => void
-  onReturn: (loan: StaffLoan) => void
-  onCancel: (loan: StaffLoan) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <Card withBorder p="sm">
-      <Stack gap={6}>
-        <div>
-          <Text fw={700} size="sm">
-            {formatRegistration(loan.registration_number)} · {itemTitle(loan, t)}
-          </Text>
-          {showMember && (
-            <Text size="xs" c="dimmed">
-              {loan.member.full_name} · CPF {formatCpf(loan.member.cpf)}
-            </Text>
-          )}
-        </div>
-        {loan.status === 'requested' ? (
-          <DueCountdown date={loan.hold_until} kind="pickup" compact />
-        ) : (
-          loan.due_date && <DueCountdown date={loan.due_date} compact />
-        )}
-        <Group gap="xs">
-          {loan.status === 'requested' ? (
-            <>
-              <Button size="xs" onClick={() => onPickup(loan)}>
-                {t('circulation.confirmPickup')}
-              </Button>
-              <Button size="xs" variant="subtle" color="red" onClick={() => onCancel(loan)}>
-                {t('circulation.cancelRequest')}
-              </Button>
-            </>
-          ) : (
-            <Button size="xs" onClick={() => onReturn(loan)}>
-              {t('circulation.registerReturn')}
-            </Button>
-          )}
-        </Group>
       </Stack>
     </Card>
   )
