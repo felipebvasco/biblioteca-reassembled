@@ -97,6 +97,12 @@ def check_no_open_fines(member, library) -> None:
         )
 
 
+def _notify_closed(fine: Fine) -> None:
+    from apps.notifications import notify
+
+    notify.after_commit(notify.fine_closed, fine.pk)
+
+
 def _locked(fine: Fine) -> Fine:
     return Fine.objects.select_for_update().get(pk=fine.pk)
 
@@ -123,6 +129,7 @@ def confirm_online(fine: Fine, *, by) -> Fine:
     fine.handled_by = by
     fine.closed_at = timezone.now()
     fine.save(update_fields=["status", "handled_by", "closed_at"])
+    _notify_closed(fine)
     return fine
 
 
@@ -138,6 +145,7 @@ def pay_at_counter(fine: Fine, *, by, method: str) -> Fine:
     fine.handled_by = by
     fine.closed_at = now
     fine.save(update_fields=["status", "payment_method", "paid_at", "handled_by", "closed_at"])
+    _notify_closed(fine)
     return fine
 
 
@@ -151,4 +159,5 @@ def waive(fine: Fine, *, by, reason: str) -> Fine:
     fine.waive_reason = reason
     fine.closed_at = timezone.now()
     fine.save(update_fields=["status", "handled_by", "waive_reason", "closed_at"])
+    _notify_closed(fine)
     return fine

@@ -102,6 +102,8 @@ CNPJ format (14 digits) is always checked; **check-digit validation can be turne
   staff role (or is platform admin), even while acting as a member, and "Remember me" is ignored for them.
 - **Visitors** can tick **"Remember me"** to stay logged in for 2 weeks; otherwise the session ends when the browser closes.
 - During development, emails are caught by **Mailpit** (a local inbox); nothing is really sent.
+- **Every email** is sent as plain text plus a branded HTML version (Hub dos Livros header, a button to the app, the library's name, phone and email in the footer), in the recipient's language: the one saved in **Preferências** (set from the sign-up language and whenever the person switches language while logged in), pt-BR otherwise. Guardians, who have no account, get pt-BR.
+- **Scheduler:** a `scheduler` service runs the daily jobs: request expiry (00:10), turning-18 cleanup (03:00), audit log pruning (04:00) and the daily emails (08:00). Jobs whose time already passed run when it starts; all of them are safe to run again.
 
 ### 3.2.3 Navigation
 
@@ -170,7 +172,7 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Guardian data** collected at sign-up: full name, CPF, phone, email and relationship (mother, father, legal guardian, other). The guardian must be another person (different CPF and email) and has no account of their own.
 - **Joining a library is a request.** Any staff member of that library (worker, manager or owner) approves it after meeting the guardian, ticking "the guardian authorized this in person and showed an ID document", or refuses it with a reason. The member is emailed the reason and may ask again later. Each library approves separately.
 - Staff see pending requests on an **Approvals** page, with a count badge in the menu. It shows only what approval needs: the minor's name, CPF, birth date, email and phone, and the guardian's details. Viewing it is recorded in the audit log as a personal-data read.
-- **Emails:** approval goes to the member and the guardian; later, due-date and fine notices also go to the guardian.
+- **Emails:** approval goes to the member and the guardian. The guardian also gets the **late reminders** and **every fine email** (charged, 4-week, 8-week, paid, waived); warnings before the due date, receipts and line arrivals go only to the minor. A minor turning reminders off does not stop the guardian's copies.
 - Fines from a minor's account are billed to the guardian (marked on the fine); staff contacting about an unpaid fine see the guardian's phone and email.
 - Minors cannot borrow books whose age rating is above their age.
 - **Turning 18:** the account becomes a regular adult account automatically (age is computed from the birth date). Requests still pending are cancelled when they join, since no approval is needed anymore. The daily `end_guardianships` command **deletes the guardian's data** (data minimization), except while fines billed to the guardian are unpaid or awaiting confirmation; it is deleted on a later run once they are settled. This is a deliberate exception to soft delete.
@@ -188,7 +190,12 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Join the waiting line** for a book or magazine issue with no copy free, see their **own place in line** ("Você é o 2º da fila") and why they would be skipped right now, and leave the line at any time (see §6.2).
 - Loan history.
 - **Multas tab:** their fines in every library (item, reason, days late, amount, status), with **Pagar online** (simulated — see §6.5). A late loan shows the fine accrued so far (payable after the return), and the home page warns about unpaid fines with a link to the tab.
-- Notifications by **email** (due-date warnings, reservation available). Until email exists, a copy set aside from a line is announced in the app (home page and Meus empréstimos).
+- **Email notices** (also shown in the app where relevant):
+  - Daily at 08:00: **due in 2 days**, **due today** (with whether it can be renewed online), **late** the day after the due date and then **weekly until returned**, each with the fine so far.
+  - Events: **request ready** (pick up by…), **request expired**, **your turn in the line** (pick up by…), **return receipt**, or instead the **fine charged** when the return or loss caused one, and **fine paid** or **waived** (with the reason).
+  - Fines unpaid for **4 weeks** and **8 weeks** (§6.3).
+  - Each notice goes out once; a missed day is caught up. An email failure never undoes the action and is retried the next time.
+- **Preferências** (in every menu): language, and a switch that turns off **reminders and receipts** (due dates, late reminders, receipts, request ready/expired). Line arrivals, fine emails and account emails are always sent.
 - Profile: edit data; export data; request deletion (LGPD).
 - **Digital library card**, generated automatically after registration.
 
@@ -213,7 +220,7 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Filas page:** every book and magazine issue with people waiting, in one list, longest wait first, with search. Each shows how many are waiting, since when, its copies (free, on loan, waiting for pickup, unavailable) and the next expected return. Clicking one opens its line in a pop-up (full screen on phones).
 - See the **whole waiting line** of a book or issue (in order, with who can't take a copy right now and why) and remove someone from it. A copy set aside from a line is picked up like any other request; staff see no difference.
 - **Fines at the desk:** the member's panel in the Balcão lists their unsettled fines, with **Registrar pagamento** (cash, Pix or card), **Confirmar pagamento** for simulated online payments, and **Perdoar** (waive, with a required reason kept in the audit log). No partial payments.
-- **Multas page:** the library's fines with filters and counts: awaiting confirmation, unpaid, unpaid **+4 weeks**, unpaid **+8 weeks**, and paid/waived; search by member or CPF; the total owed. The +4 and +8 weeks lists show the phone and email to contact (the guardian's for fines from a minor's account); showing them is recorded as a personal-data view. Reminders are made by phone manually for now.
+- **Multas page:** the library's fines with filters and counts: awaiting confirmation, unpaid, unpaid **+4 weeks**, unpaid **+8 weeks**, and paid/waived; search by member or CPF; the total owed. The +4 and +8 weeks lists show the phone and email to contact (the guardian's for fines from a minor's account); showing them is recorded as a personal-data view. The 4- and 8-week emails go out automatically; calls are made manually.
 - Mark copies as damaged, lost or under repair.
 - Regenerate a member's digital card if automatic generation failed.
 - Only sees their own library's data.
@@ -247,7 +254,7 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Damage or loss:** when a return is registered as *Danificado* or *Extraviado*, staff are asked **"Cobrar taxa de reposição?"** with the replacement value pre-filled and editable. *Extraviado* ends the loan as **lost**, marks the copy lost and stops the late fee; with no amount given, a loss charges the replacement value.
 - **One charge per loan:** the **highest** of the late fee and the damage or loss fee (not the sum). The return dialog previews it.
 - Statuses: *em aberto* → *aguardando confirmação* (paid online) → *paga*, or *perdoada* (waived by staff with a reason).
-- **Notices for unpaid fines** (emails come with the email notices feature; they go to the guardian for fines from a minor's account): after **4 weeks**, a reminder that a month has passed since the fine; after **8 weeks**: *"Sua multa de R$ X está em aberto há mais de 8 semanas. Se não for paga, a biblioteca poderá adotar as medidas legais cabíveis."* Until then, staff use the +4 and +8 weeks lists on the Multas page to call; SMS/WhatsApp come later.
+- **Emails for unpaid fines** (also to the guardian for fines from a minor's account): after **4 weeks**, a reminder that a month has passed since the fine; after **8 weeks**: *"Sua multa de R$ X está em aberto há mais de 8 semanas. Se não for paga, a biblioteca poderá adotar as medidas legais cabíveis."* Staff also use the +4 and +8 weeks lists on the Multas page to call; SMS/WhatsApp come later.
 - Every charge, payment, confirmation and waiver is recorded in the audit log.
 
 ### 6.4 Blocking

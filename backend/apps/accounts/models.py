@@ -78,6 +78,13 @@ class User(AbstractBaseUser, PermissionsMixin):
     state = models.CharField(_("state"), max_length=2, blank=True, choices=UF_CHOICES)
 
     email_verified_at = models.DateTimeField(_("email verified at"), null=True, blank=True)
+    # Emails go out in this language; empty until the person picks one in the app (pt-BR).
+    language = models.CharField(
+        _("language"), max_length=5, blank=True, choices=[("pt-br", "Português"), ("en", "English")]
+    )
+    # Off: no due-date reminders, return receipts or request notices. Line arrivals and
+    # fine emails are always sent.
+    email_reminders = models.BooleanField(_("email reminders"), default=True)
     is_active = models.BooleanField(_("active"), default=True)
     is_staff = models.BooleanField(
         _("platform admin site access"),

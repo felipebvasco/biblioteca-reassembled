@@ -38,6 +38,17 @@ export interface User {
   pending_documents: PendingDocument[]
   is_minor: boolean
   guardian: Guardian | null
+  /** Language of the person's emails; empty until they pick one. */
+  language: EmailLanguage | ''
+  /** Off: no due-date reminders or receipts (line arrivals and fines are always sent). */
+  email_reminders: boolean
+}
+
+export type EmailLanguage = 'pt-br' | 'en'
+
+export interface Preferences {
+  language?: EmailLanguage
+  email_reminders?: boolean
 }
 
 export type GuardianRelationship = 'father' | 'mother' | 'legal_guardian' | 'other'
@@ -83,6 +94,7 @@ interface Detail {
 
 export const authApi = {
   me: () => api<User>('/auth/me/'),
+  updatePreferences: (data: Preferences) => api<User>('/auth/me/preferences/', 'PATCH', data),
   login: (cpf: string, password: string, rememberMe: boolean) =>
     api<User>('/auth/login/', 'POST', { cpf, password, remember_me: rememberMe }),
   logout: () => api<void>('/auth/logout/', 'POST'),

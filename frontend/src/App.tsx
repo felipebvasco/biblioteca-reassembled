@@ -14,6 +14,7 @@ import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { CirculationPage } from './pages/CirculationPage'
 import { LibraryLoansPage } from './pages/LibraryLoansPage'
 import { QueuesPage } from './pages/QueuesPage'
+import { PreferencesPage } from './pages/PreferencesPage'
 import { LibraryFinesPage } from './pages/LibraryFinesPage'
 import { LibrarySettingsPage } from './pages/LibrarySettingsPage'
 import { LoginPage } from './pages/LoginPage'
@@ -37,6 +38,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="libraries" element={<LibrariesPage />} />
           <Route path="loans" element={<MyLoansPage />} />
+          <Route path="preferences" element={<PreferencesPage />} />
           <Route path="libraries/:libraryId" element={<LibraryInfoPage />} />
           <Route path="libraries/:libraryId/catalog" element={<CatalogPage />} />
           <Route path="libraries/:libraryId/catalog/:bookId" element={<BookDetailPage />} />

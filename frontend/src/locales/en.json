@@ -177,7 +177,8 @@
     "myLoans": "My loans",
     "libraryLoans": "Loans",
     "queues": "Lines",
-    "fines": "Fines"
+    "fines": "Fines",
+    "preferences": "Preferences"
   },
   "libraries": {
     "title": "Libraries",
@@ -820,5 +821,19 @@
       "weeks8": "No fines unpaid for more than 8 weeks.",
       "closed": "No paid or waived fines yet."
     }
+  },
+  "preferences": {
+    "title": "Preferences",
+    "saved": "Preferences saved.",
+    "language": "Language",
+    "languageHint": "The language of the site and of the emails you receive.",
+    "emails": "Emails",
+    "reminders": "Reminders and receipts",
+    "remindersHint": "Due-date notices (2 days before, on the day and while late), return receipts, and notices of requests ready or expired.",
+    "alwaysSent": "Always sent:",
+    "alwaysLine": "When it's your turn in a waiting line",
+    "alwaysFines": "Fines: charges, reminders of unpaid fines, payments and waivers",
+    "alwaysAccount": "Account emails (email confirmation, password changes)",
+    "guardianHint": "Your guardian also gets the late and fine notices."
   }
 }

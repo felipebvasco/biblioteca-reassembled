@@ -130,8 +130,18 @@ class UserSerializer(serializers.ModelSerializer):
             "pending_documents",
             "is_minor",
             "guardian",
+            "language",
+            "email_reminders",
         ]
         read_only_fields = fields
+
+
+class PreferencesSerializer(serializers.ModelSerializer):
+    language = serializers.ChoiceField(choices=["pt-br", "en"], required=False)
+
+    class Meta:
+        model = User
+        fields = ["language", "email_reminders"]
 
 
 class RegisterSerializer(serializers.Serializer):

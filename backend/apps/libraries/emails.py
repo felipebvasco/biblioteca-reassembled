@@ -1,59 +1,59 @@
 """Emails about membership requests of members aged 15-17.
 
-Sent in the language of the staff member who decided (no language is stored per person yet).
+Sent in the member's chosen language (else the deciding staff member's); guardians get pt-BR.
 """
 
-from django.conf import settings
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Guardian
+from apps.core import mail
 
 from .models import MembershipRequest
 
 
-def _login_link() -> str:
-    return settings.FRONTEND_URL.rstrip("/") + "/login"
-
-
 def send_membership_approved(request: MembershipRequest) -> None:
-    library = request.library.name
-    subject = _("Membership approved at %(library)s - Hub dos Livros") % {"library": library}
-    context = {"member": request.user, "library": library, "link": _login_link()}
-    send_mail(
+    library = request.library
+    subject = _("Membership approved at %(library)s - Hub dos Livros")
+    names = {"library": library.name}
+    context = {"member": request.user, "library": library.name, "link": mail.app_link("/login")}
+    mail.send(
+        request.user.email,
         subject,
-        render_to_string("libraries/emails/membership_approved.txt", context),
-        settings.DEFAULT_FROM_EMAIL,
-        [request.user.email],
+        "libraries/emails/membership_approved.txt",
+        context,
+        language=request.user.language or None,
+        subject_args=names,
+        button=_("Log in"),
+        library=library,
     )
     # The guardian is billed for fines, so they are told about the membership too.
     guardian = Guardian.objects.filter(minor=request.user).first()
     if guardian:
-        send_mail(
+        mail.send(
+            guardian.email,
             subject,
-            render_to_string(
-                "libraries/emails/membership_approved_guardian.txt",
-                {**context, "guardian": guardian},
-            ),
-            settings.DEFAULT_FROM_EMAIL,
-            [guardian.email],
+            "libraries/emails/membership_approved_guardian.txt",
+            {**context, "guardian": guardian},
+            language=mail.DEFAULT_LANGUAGE,
+            subject_args=names,
+            library=library,
         )
 
 
 def send_membership_rejected(request: MembershipRequest) -> None:
-    library = request.library.name
-    send_mail(
-        _("Membership request at %(library)s - Hub dos Livros") % {"library": library},
-        render_to_string(
-            "libraries/emails/membership_rejected.txt",
-            {
-                "member": request.user,
-                "library": library,
-                "reason": request.rejection_reason,
-                "link": _login_link(),
-            },
-        ),
-        settings.DEFAULT_FROM_EMAIL,
-        [request.user.email],
+    library = request.library
+    mail.send(
+        request.user.email,
+        _("Membership request at %(library)s - Hub dos Livros"),
+        "libraries/emails/membership_rejected.txt",
+        {
+            "member": request.user,
+            "library": library.name,
+            "reason": request.rejection_reason,
+            "link": mail.app_link("/login"),
+        },
+        language=request.user.language or None,
+        subject_args={"library": library.name},
+        button=_("Open Hub dos Livros"),
+        library=library,
     )

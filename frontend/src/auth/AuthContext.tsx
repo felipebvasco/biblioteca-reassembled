@@ -3,8 +3,20 @@ import type { ReactNode } from 'react'
 
 import { authApi, type User } from '../api/auth'
 import { ApiError, CONSENT_REQUIRED_EVENT } from '../api/client'
+import i18n from '../i18n'
+import { appLanguage, emailLanguage } from '../utils/language'
 
 import { AuthContext } from './useAuth'
+
+/** Use the person's saved language; save the current one if they never chose. */
+function syncLanguage(user: User) {
+  const current = emailLanguage(i18n.resolvedLanguage)
+  if (user.language && user.language !== current) {
+    void i18n.changeLanguage(appLanguage(user.language))
+  } else if (!user.language) {
+    authApi.updatePreferences({ language: current }).catch(() => undefined)
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -13,7 +25,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     authApi
       .me()
-      .then(setUser)
+      .then((me) => {
+        setUser(me)
+        syncLanguage(me)
+      })
       .catch((error: unknown) => {
         // 401/403 simply means "not logged in".
         if (!(error instanceof ApiError)) console.error(error)
@@ -25,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (cpf: string, password: string, rememberMe: boolean) => {
     const loggedIn = await authApi.login(cpf, password, rememberMe)
     setUser(loggedIn)
+    syncLanguage(loggedIn)
     return loggedIn
   }, [])
 
