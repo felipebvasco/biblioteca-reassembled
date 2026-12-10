@@ -92,6 +92,8 @@ export interface IsbnLookup extends Partial<Record<LookupField, string | number>
   found: boolean
   existing_book_id: number | null
   detail?: string
+  /** Services that failed (e.g. Google's daily limit): data may be missing. */
+  unavailable?: string[]
   sources?: Partial<Record<LookupField | 'cover_url', string>>
   cover_token?: string
   suggested_genre_ids?: number[]

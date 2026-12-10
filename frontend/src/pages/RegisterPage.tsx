@@ -340,6 +340,8 @@ export function RegisterPage() {
               <PasswordInput
                 label={t('fields.password')}
                 description={t('auth.register.passwordHint', { count: MIN_PASSWORD_LENGTH })}
+                // Hint under the field, so both password fields line up side by side.
+                inputWrapperOrder={['label', 'input', 'description', 'error']}
                 autoComplete="new-password"
                 withAsterisk
                 {...form.getInputProps('password')}
