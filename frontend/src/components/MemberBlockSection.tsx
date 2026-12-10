@@ -107,7 +107,7 @@ export function MemberBlockSection({ libraryId, member, block, pastBlocks, onCha
         </Alert>
       ) : (
         <Group>
-          <Button size="xs" variant="subtle" color="red" onClick={() => setOpen(true)}>
+          <Button size="xs" variant="outline" color="red" onClick={() => setOpen(true)}>
             {t('blocks.block')}
           </Button>
         </Group>
