@@ -835,5 +835,33 @@
     "alwaysFines": "Fines: charges, reminders of unpaid fines, payments and waivers",
     "alwaysAccount": "Account emails (email confirmation, password changes)",
     "guardianHint": "Your guardian also gets the late and fine notices."
+  },
+  "blocks": {
+    "badge": "Blocked",
+    "panelTitle": "Member blocked in this library",
+    "until": "Until {{date}} (inclusive).",
+    "untilLifted": "Until staff lift the block.",
+    "reason": "Reason: {{reason}}",
+    "by": "Blocked by {{name}} on {{date}}.",
+    "lift": "Lift block",
+    "lifted": "{{name}} is no longer blocked.",
+    "block": "Block member",
+    "blocked": "{{name}} was blocked.",
+    "past_one": "{{count}} earlier block",
+    "past_other": "{{count}} earlier blocks",
+    "liftedBy": "lifted by {{name}} on {{date}}",
+    "ended": "ended on {{date}}",
+    "modalTitle": "Block {{name}}",
+    "effect": "While blocked, the member cannot request or renew loans or join waiting lines in this library. They can still return items, and their places in line are kept.",
+    "reasonLabel": "Reason",
+    "reasonHint": "The member will see this text in the app and in the email.",
+    "endsOnLabel": "Blocked until (optional)",
+    "endsOnHint": "The last blocked day. Leave empty to block until lifted by hand.",
+    "notice": "The member will be told in the app and by email.",
+    "noticeMinor": "The member and their guardian will be emailed; the member also sees a notice in the app.",
+    "confirm": "Block",
+    "myTitle": "{{library}} blocked your account",
+    "myTitleUntil": "{{library}} blocked your account until {{date}}",
+    "myEffect": "Meanwhile you cannot request or renew loans or join waiting lines there. You can still return items, and your places in line are kept. Questions? Contact the library."
   }
 }

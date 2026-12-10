@@ -26,6 +26,7 @@ import { loansApi, type Loan, type Reservation } from '../api/loans'
 import { BookCover } from '../components/BookCover'
 import { DueCountdown } from '../components/DueCountdown'
 import { ClockIcon } from '../components/icons'
+import { MyBlocks } from '../components/MyBlocks'
 import { MyFines } from '../components/MyFines'
 import { useApiData } from '../hooks/useApiData'
 import { daysUntil, shortDate } from '../utils/dates'
@@ -99,6 +100,7 @@ export function MyLoansPage() {
   return (
     <Stack py="md">
       <Title order={2}>{t('myLoans.title')}</Title>
+      <MyBlocks />
       <SegmentedControl
         value={scope}
         onChange={(value) => setScope(value as Scope)}

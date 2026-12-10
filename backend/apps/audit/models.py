@@ -29,6 +29,8 @@ class Action(models.TextChoices):
     MEMBERSHIP_REQUESTED = "library.membership_requested", _("Membership requested")
     MEMBERSHIP_APPROVED = "library.membership_approved", _("Membership approved")
     MEMBERSHIP_REJECTED = "library.membership_rejected", _("Membership refused")
+    MEMBER_BLOCKED = "library.member_blocked", _("Member blocked")
+    MEMBER_UNBLOCKED = "library.member_unblocked", _("Member block lifted")
     # Catalog
     BOOK_CREATED = "catalog.book_created", _("Book registered")
     BOOK_UPDATED = "catalog.book_updated", _("Book updated")

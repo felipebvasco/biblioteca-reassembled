@@ -25,6 +25,7 @@ import { loansApi, type CopyLookup, type StaffLoan } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { DueCountdown } from '../components/DueCountdown'
 import { LoanCheckModal as CheckModal, type Check } from '../components/LoanCheckModal'
+import { MemberBlockSection } from '../components/MemberBlockSection'
 import { BarcodeIcon, SearchIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
 import { StaffFineRow } from '../components/StaffFineRow'
@@ -100,6 +101,7 @@ export function CirculationPage() {
                 <Group gap="xs">
                   <Title order={4}>{panel.member.full_name}</Title>
                   {panel.member.is_minor && <Badge color="lilac">{t('circulation.minor')}</Badge>}
+                  {panel.block && <Badge color="red">{t('blocks.badge')}</Badge>}
                 </Group>
                 <Text size="sm" c="dimmed">
                   CPF {formatCpf(panel.member.cpf)} ·{' '}
@@ -114,6 +116,13 @@ export function CirculationPage() {
               </Button>
             </Group>
             {panel.has_overdue && <Alert color="red">{t('circulation.memberOverdue')}</Alert>}
+            <MemberBlockSection
+              libraryId={libraryId}
+              member={panel.member}
+              block={panel.block}
+              pastBlocks={panel.past_blocks}
+              onChange={() => void refresh()}
+            />
             {panel.fines.length > 0 && (
               <Stack gap="xs">
                 <Text fw={700} size="sm">

@@ -16,6 +16,8 @@ class NoticeKind(models.TextChoices):
     FINE_LEGAL = "fine_legal", _("Fine unpaid for 8 weeks")
     FINE_PAID = "fine_paid", _("Fine paid")
     FINE_WAIVED = "fine_waived", _("Fine waived")
+    MEMBER_BLOCKED = "member_blocked", _("Blocked by the library")
+    MEMBER_UNBLOCKED = "member_unblocked", _("Block lifted by the library")
 
 
 class Notice(models.Model):
@@ -33,6 +35,13 @@ class Notice(models.Model):
     )
     fine = models.ForeignKey(
         "fines.Fine", null=True, blank=True, on_delete=models.SET_NULL, related_name="notices"
+    )
+    block = models.ForeignKey(
+        "libraries.MemberBlock",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="notices",
     )
     sent_at = models.DateTimeField(_("sent at"), auto_now_add=True)
 

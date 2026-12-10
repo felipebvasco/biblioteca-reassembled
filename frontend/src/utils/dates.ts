@@ -23,3 +23,19 @@ export function dueLevel(days: number): Level {
   if (days <= 0) return 'urgent'
   return days <= 2 ? 'soon' : 'ok'
 }
+
+/** "11/12/2026" style date, for a date (YYYY-MM-DD) or a timestamp. */
+export function fullDate(iso: string, language: string): string {
+  let date = new Date(iso)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const [y, m, d] = iso.split('-').map(Number)
+    date = new Date(y, m - 1, d)
+  }
+  return date.toLocaleDateString(language, { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
+/** Today as YYYY-MM-DD (local), e.g. for a date input's minimum. */
+export function todayIso(today: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
+}
