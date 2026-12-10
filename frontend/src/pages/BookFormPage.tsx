@@ -307,6 +307,11 @@ function BookForm({ libraryId, book }: { libraryId: number; book: Book | null })
                     })}
                   </Alert>
                 )}
+                {lookup && (lookup.unavailable?.length ?? 0) > 0 && (
+                  <Alert color="yellow">
+                    {t('catalog.lookupPartial', { services: lookup.unavailable?.join(', ') })}
+                  </Alert>
+                )}
               </Stack>
             </Card>
           )}

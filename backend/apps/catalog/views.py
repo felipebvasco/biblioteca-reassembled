@@ -130,11 +130,12 @@ class IsbnLookup(StaffMixin, APIView):
                 _("The book lookup services are not responding. Fill in the data by hand."),
                 status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-        if data is None:
+        if not data["found"]:
             return Response(
                 {
                     "isbn": code,
                     "found": False,
+                    "unavailable": data["unavailable"],
                     "existing_book_id": existing.pk if existing else None,
                     "detail": _("No service knows this ISBN. Fill in the data by hand."),
                 }

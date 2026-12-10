@@ -18,6 +18,9 @@ logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 6
 CACHE_SECONDS = 24 * 3600
+# When a service failed (e.g. Google's daily limit), try again soon instead of keeping
+# the incomplete result for a day.
+RETRY_SECONDS = 10 * 60
 FIELDS = [
     "title",
     "subtitle",
@@ -68,7 +71,10 @@ def _year(text) -> int | None:
 
 
 def _clean(data: dict) -> dict:
-    return {k: v for k, v in data.items() if v not in (None, "", [])}
+    """Drop empty values. Services report unknown page counts as 0 (BrasilAPI for e-books)."""
+    return {
+        k: v for k, v in data.items() if v not in (None, "", []) and not (k == "pages" and not v)
+    }
 
 
 def _get_json(url: str, **params):
@@ -168,23 +174,24 @@ class LookupUnavailable(Exception):
     """Every service failed (network errors), so 'not found' would be misleading."""
 
 
-def lookup(isbn: str) -> dict | None:
-    """Merged data, with `sources` naming where each field came from. None if not found."""
+def lookup(isbn: str) -> dict:
+    """Merged data, with `sources` naming where each field came from, `found` (a title was
+    found) and `unavailable` (services that failed, so data may be missing)."""
     cached = cache.get(f"isbn:{isbn}")
     if cached is not None:
-        return cached or None
+        return cached
 
     fields: dict = {}
     sources: dict = {}
     categories: list[str] = []
     mature = False
-    failures = 0
+    unavailable: list[str] = []
     for _key, label, fetch in SERVICES:
         try:
             result = fetch(isbn)
         except (requests.RequestException, ValueError):
             logger.warning("ISBN lookup failed at %s", label, exc_info=True)
-            failures += 1
+            unavailable.append(label)
             continue
         if not result:
             continue
@@ -195,12 +202,20 @@ def lookup(isbn: str) -> dict | None:
         categories += result["categories"]
         mature = mature or result["mature"]
 
-    if failures == len(SERVICES):
+    if len(unavailable) == len(SERVICES):
         raise LookupUnavailable
-    data = {"isbn": isbn, **fields, "sources": sources, "categories": categories, "mature": mature}
     found = bool(fields.get("title"))
-    cache.set(f"isbn:{isbn}", data if found else {}, CACHE_SECONDS)
-    return data if found else None
+    data = {
+        "isbn": isbn,
+        **(fields if found else {}),
+        "sources": sources if found else {},
+        "categories": categories if found else [],
+        "mature": mature,
+        "found": found,
+        "unavailable": unavailable,
+    }
+    cache.set(f"isbn:{isbn}", data, RETRY_SECONDS if unavailable else CACHE_SECONDS)
+    return data
 
 
 # Words in the services' categories (English or Portuguese) that suggest a standard genre.

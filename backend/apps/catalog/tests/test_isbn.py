@@ -54,7 +54,7 @@ def test_lookup_merges_services_and_records_sources(monkeypatch) -> None:
 
 def test_lookup_not_found_and_all_failing(monkeypatch) -> None:
     monkeypatch.setattr(isbn, "SERVICES", [("a", "A", lambda code: None)])
-    assert isbn.lookup("9788535902778") is None
+    assert isbn.lookup("9788535902778")["found"] is False
 
     def broken(code):
         raise requests.ConnectionError
@@ -71,7 +71,35 @@ def test_one_failing_service_does_not_stop_the_others(monkeypatch) -> None:
     monkeypatch.setattr(
         isbn, "SERVICES", [("a", "A", broken), ("b", "B", fake({"title": "Livro"}))]
     )
-    assert isbn.lookup("9788535902778")["title"] == "Livro"
+    data = isbn.lookup("9788535902778")
+    assert data["title"] == "Livro"
+    assert data["unavailable"] == ["A"]
+
+
+def test_incomplete_results_are_kept_only_briefly(monkeypatch) -> None:
+    """A service failing (Google's daily limit) must not freeze the sparse data for a day."""
+    calls = []
+
+    def limited(code):
+        calls.append(code)
+        raise requests.HTTPError("429 Too Many Requests")
+
+    monkeypatch.setattr(
+        isbn, "SERVICES", [("a", "A", fake({"title": "O Pequeno Príncipe"})), ("g", "G", limited)]
+    )
+    with mock.patch.object(isbn.cache, "set") as cache_set:
+        isbn.lookup("9788595081512")
+    assert cache_set.call_args.args[2] == isbn.RETRY_SECONDS
+    with mock.patch.object(isbn.cache, "set") as cache_set:
+        monkeypatch.setattr(isbn, "SERVICES", [("a", "A", fake({"title": "Livro"}))])
+        isbn.lookup("9788535902778")
+    assert cache_set.call_args.args[2] == isbn.CACHE_SECONDS
+
+
+def test_zero_pages_means_unknown() -> None:
+    assert isbn._clean({"title": "O Pequeno Príncipe", "pages": 0, "year": None}) == {
+        "title": "O Pequeno Príncipe"
+    }
 
 
 def test_google_parser() -> None:
