@@ -76,7 +76,7 @@ Staff (worker and above) can browse other libraries' catalogs **as customers**, 
 - Registration happens on the general site; afterwards the visitor picks a library to join from a list
   (active libraries with name and city, searchable).
 - **Joining is immediate** (no approval).
-- A member can **leave** a library themselves; once loans and fines exist, leaving is refused while any are open.
+- A member can **leave** a library themselves; leaving is refused while an item is on loan or a fine is unpaid (or paid online and not yet confirmed).
 - Staff can also be **members** of their own library (staff role and membership are separate).
 - Each library only sees the data of its own members.
 - **Staff-only accounts** (created by invitation) hold only CPF, name and email (data minimization);
@@ -171,9 +171,9 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Joining a library is a request.** Any staff member of that library (worker, manager or owner) approves it after meeting the guardian, ticking "the guardian authorized this in person and showed an ID document", or refuses it with a reason. The member is emailed the reason and may ask again later. Each library approves separately.
 - Staff see pending requests on an **Approvals** page, with a count badge in the menu. It shows only what approval needs: the minor's name, CPF, birth date, email and phone, and the guardian's details. Viewing it is recorded in the audit log as a personal-data read.
 - **Emails:** approval goes to the member and the guardian; later, due-date and fine notices also go to the guardian.
-- Fines for minors are billed to the guardian.
+- Fines from a minor's account are billed to the guardian (marked on the fine); staff contacting about an unpaid fine see the guardian's phone and email.
 - Minors cannot borrow books whose age rating is above their age.
-- **Turning 18:** the account becomes a regular adult account automatically (age is computed from the birth date). Requests still pending are cancelled when they join, since no approval is needed anymore. The daily `end_guardianships` command **deletes the guardian's data** (data minimization), except, once fines exist, while fines from the minority are unpaid. This is a deliberate exception to soft delete.
+- **Turning 18:** the account becomes a regular adult account automatically (age is computed from the birth date). Requests still pending are cancelled when they join, since no approval is needed anymore. The daily `end_guardianships` command **deletes the guardian's data** (data minimization), except while fines billed to the guardian are unpaid or awaiting confirmation; it is deleted on a later run once they are settled. This is a deliberate exception to soft delete.
 
 ### 4.4 Features
 
@@ -183,11 +183,11 @@ Members edit their **own** personal data; staff cannot edit it.
 - Books rated above a minor's age stay visible with the label **"Não disponível para a sua idade"** and no borrow or reserve button.
 - **Becoming a member from the catalog:** visitors browsing a library they have not joined see a banner on its catalog, and a button in place of the borrow button on book and magazine pages, to become a member after a confirmation (adults at once; members aged 15–17 send a request, then see it pending or why it was rejected).
 - **Borrowing starts in the app:** "Pedir empréstimo" on a book or magazine issue holds the first available copy until the end of the pickup window (default: the next day). Staff confirm the pickup at the counter; a request not picked up in time expires and the copy is free again. Members see why they cannot borrow (not a member, no copy free, age rating).
-- **Meus empréstimos:** tabs **Atuais | Na fila | Histórico**; current requests and loans with a due-date countdown (sage 3+ days, honey 1–2 days, brick due today or late, with a pulsing icon), and a history tab. A summary on the home page shows the counts and the most urgent item.
+- **Meus empréstimos:** tabs **Atuais | Na fila | Multas | Histórico**; current requests and loans with a due-date countdown (sage 3+ days, honey 1–2 days, brick due today or late, with a pulsing icon), and a history tab. A summary on the home page shows the counts and the most urgent item.
 - **Renew online, up to and including the due date.** After the due date the book must be returned and borrowed again. Members with an overdue item cannot request or renew anything until they return it.
 - **Join the waiting line** for a book or magazine issue with no copy free, see their **own place in line** ("Você é o 2º da fila") and why they would be skipped right now, and leave the line at any time (see §6.2).
 - Loan history.
-- View fines and **pay online** (simulated at first — see §6.5).
+- **Multas tab:** their fines in every library (item, reason, days late, amount, status), with **Pagar online** (simulated — see §6.5). A late loan shows the fine accrued so far (payable after the return), and the home page warns about unpaid fines with a link to the tab.
 - Notifications by **email** (due-date warnings, reservation available). Until email exists, a copy set aside from a line is announced in the app (home page and Meus empréstimos).
 - Profile: edit data; export data; request deletion (LGPD).
 - **Digital library card**, generated automatically after registration.
@@ -203,6 +203,7 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Age rating** (*classificação indicativa*: L, 10, 12, 14, 16, 18) is **required** and always chosen by staff: the services do not provide the Brazilian rating. When Google marks a book as adult content, the form suggests 18.
 - **Genres:** several per book. A standard list (Romance, Aventura, Policial, Suspense, Terror, Fantasia, Ficção científica, Drama, Humor, Poesia, Biografia, História, Autoajuda, Religião, Infantil, Juvenil, Didático, Quadrinhos) plus magazine topics (Ciência, Tecnologia, Esportes, Notícias e Atualidades, Moda, Culinária, Games, Variedades, Negócios, Saúde, Viagem), shared by books and magazines, plus genres each library's **managers and owners** add for themselves. The lookup suggests genres from the services' categories; staff confirm.
 - **Shelf location** (typed by staff) and optional **classification** (CDD/CDU).
+- Optional **replacement value** (R$) per book or magazine (one value for all its issues), the base for late, damage and loss fees; empty uses the library's default (§6.3).
 - **Covers** are downloaded once and stored by the platform, never loaded from third-party servers in visitors' browsers (their IPs would leak). Staff can upload their own photo; every image is re-encoded (JPEG, max. 600×900), which also strips metadata such as GPS location.
 - **Copies:** each gets a **registration number** (*número de tombo*) assigned automatically, **in sequence per library without gaps** (000001, 000002…), one sequence for books and magazines alike, plus condition, acquisition (purchase, donation, other) and date.
 - **Circulation desk (Balcão):** requests waiting for pickup and overdue loans; find a member by name or CPF (their open loans and requests) or a copy by registration number; confirm pickups, cancel requests and register returns with on-screen buttons (no barcode scanner). Opening a member's panel is recorded as a personal-data view.
@@ -211,7 +212,8 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Cannot renew loans on behalf of members.**
 - **Filas page:** every book and magazine issue with people waiting, in one list, longest wait first, with search. Each shows how many are waiting, since when, its copies (free, on loan, waiting for pickup, unavailable) and the next expected return. Clicking one opens its line in a pop-up (full screen on phones).
 - See the **whole waiting line** of a book or issue (in order, with who can't take a copy right now and why) and remove someone from it. A copy set aside from a line is picked up like any other request; staff see no difference.
-- Register fine payments at the counter; confirm simulated online payments; waive fines.
+- **Fines at the desk:** the member's panel in the Balcão lists their unsettled fines, with **Registrar pagamento** (cash, Pix or card), **Confirmar pagamento** for simulated online payments, and **Perdoar** (waive, with a required reason kept in the audit log). No partial payments.
+- **Multas page:** the library's fines with filters and counts: awaiting confirmation, unpaid, unpaid **+4 weeks**, unpaid **+8 weeks**, and paid/waived; search by member or CPF; the total owed. The +4 and +8 weeks lists show the phone and email to contact (the guardian's for fines from a minor's account); showing them is recorded as a personal-data view. Reminders are made by phone manually for now.
 - Mark copies as damaged, lost or under repair.
 - Regenerate a member's digital card if automatic generation failed.
 - Only sees their own library's data.
@@ -225,12 +227,12 @@ Members edit their **own** personal data; staff cannot edit it.
 - Due dates and pickup deadlines that fall on a Saturday or Sunday move to Monday (holidays come with the opening-hours settings).
 - Per-book overrides on the book page (Phase 2); if a book has no override, the library's default applies.
 - A copy cannot be deactivated while it is on loan or held for someone.
-- **Leaving a library:** items on loan block it (and, once fines exist, unpaid fines). Requests waiting for pickup and places in line are cancelled after the member confirms; the leave dialog says what will be cancelled.
+- **Leaving a library:** items on loan and unsettled fines (unpaid or awaiting confirmation) block it. Requests waiting for pickup and places in line are cancelled after the member confirms; the leave dialog says what will be cancelled.
 
 ### 6.2 Reservations
 
 - A member joins the **waiting line** for a title (a book or a magazine issue, not a specific copy) only when no copy is free; otherwise they request it directly.
-- **Limit:** reservations have their own limit per library (**default 3**, configurable on the settings page, 0 = no reservations); they do not count toward the items-per-member limit. Members with an overdue item cannot join a line.
+- **Limit:** reservations have their own limit per library (**default 3**, configurable on the settings page, 0 = no reservations); they do not count toward the items-per-member limit. Members with an overdue item or an unpaid fine cannot join a line.
 - **When a copy becomes free** (a return, a cancelled or expired request, copies added or repaired) it is **held automatically for the first person in line who can borrow it**, as a normal pickup request with the usual pickup window (default 1 day). If it is not picked up in time, it goes to the next person.
 - **Whoever cannot borrow at that moment** (at the item limit, an overdue item, the age rating) is **skipped but keeps their place**, and gets the next copy once they can borrow again. Members who left the library lose their place; reservations for items removed from the catalog are cancelled.
 - **Nobody jumps the line:** a direct request first serves the people in line.
@@ -240,16 +242,22 @@ Members edit their **own** personal data; staff cannot edit it.
 
 ### 6.3 Fines
 
-- Applied **only to late returns**, plus a **replacement fee** for damaged or lost books.
-- Fine amounts are set in the library settings.
+- **Replacement value:** each book or magazine may have its own; otherwise the library's **default replacement value** (settings page, default R$ 50,00) applies.
+- **Late fee:** **1/30 of the replacement value per calendar day late**, capped at the replacement value (reached after 30 days). While the item is late the member and staff see the fine accrued so far; it becomes payable **only once the item is back**.
+- **Damage or loss:** when a return is registered as *Danificado* or *Extraviado*, staff are asked **"Cobrar taxa de reposição?"** with the replacement value pre-filled and editable. *Extraviado* ends the loan as **lost**, marks the copy lost and stops the late fee; with no amount given, a loss charges the replacement value.
+- **One charge per loan:** the **highest** of the late fee and the damage or loss fee (not the sum). The return dialog previews it.
+- Statuses: *em aberto* → *aguardando confirmação* (paid online) → *paga*, or *perdoada* (waived by staff with a reason).
+- **Notices for unpaid fines** (emails come with the email notices feature; they go to the guardian for fines from a minor's account): after **4 weeks**, a reminder that a month has passed since the fine; after **8 weeks**: *"Sua multa de R$ X está em aberto há mais de 8 semanas. Se não for paga, a biblioteca poderá adotar as medidas legais cabíveis."* Until then, staff use the +4 and +8 weeks lists on the Multas page to call; SMS/WhatsApp come later.
+- Every charge, payment, confirmation and waiver is recorded in the audit log.
 
 ### 6.4 Blocking
 
+- **Unpaid fines** block requesting, renewing and joining waiting lines in that library (a fine paid online and awaiting confirmation does not), and leaving the library (until confirmed).
 - Workers can block members (e.g. for overdue loans or unpaid fines).
 
 ### 6.5 Payments
 
-- **First version:** the member clicks "Pay online", the fine becomes *pending confirmation*, and a worker confirms it as paid. Counter payments are registered by the worker.
+- **First version:** the member clicks "Pagar online", the fine becomes *aguardando confirmação* (no money moves), and a worker confirms it as paid. Counter payments are registered by the worker with the method (cash, Pix, card). No partial payments.
 - **Later:** a real payment provider integration with **one payment account per library**; the provider replaces the worker confirmation step.
 
 ## 7. Manager and owner
