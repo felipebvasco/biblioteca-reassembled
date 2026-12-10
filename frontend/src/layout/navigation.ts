@@ -68,6 +68,7 @@ function contextItems(context: AppContext): NavItem[] {
         home,
         { to: `/libraries/${context.libraryId}/catalog`, labelKey: 'nav.catalog' },
         { to: '/loans', labelKey: 'nav.myLoans' },
+        { to: '/card', labelKey: 'nav.card' },
         { to: `/libraries/${context.libraryId}`, labelKey: 'nav.myLibrary' },
         { to: '/libraries', labelKey: 'nav.libraries' },
       ]

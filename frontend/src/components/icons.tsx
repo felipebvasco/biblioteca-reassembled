@@ -84,3 +84,12 @@ export const HistoryIcon = ({ size }: { size?: number }) => (
     <path d="M3 3v5h5M12 7v5l3 2" />
   </Icon>
 )
+
+export const QrIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <rect x="3" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="3" width="7" height="7" rx="1" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+    <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
+  </Icon>
+)

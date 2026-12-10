@@ -23,7 +23,8 @@ import { loansApi, type CopyLookup, type StaffLoan } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { LoanCheckModal as CheckModal, type Check } from '../components/LoanCheckModal'
 import { LoanRow, MemberPanel } from '../components/MemberPanel'
-import { BarcodeIcon, SearchIcon } from '../components/icons'
+import { BarcodeIcon, QrIcon, SearchIcon } from '../components/icons'
+import { QrScanModal } from '../components/QrScanModal'
 import { useApiData } from '../hooks/useApiData'
 import { formatCpf } from '../utils/br'
 
@@ -182,20 +183,51 @@ function MemberSearch({
 }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
+  const [scanning, setScanning] = useState(false)
   const [q] = useDebouncedValue(text.trim(), 300)
   const { data: results } = useApiData(
     () => (q.length >= 2 ? loansApi.findMembers(libraryId, q) : Promise.resolve([])),
     `${libraryId}/${q}`,
   )
+  // A card number (typed, from a barcode reader or the camera) opens the member at once.
+  function change(value: string) {
+    setText(value)
+    const digits = value.replace(/[\s-]/g, '')
+    if (!/^\d{8}$/.test(digits)) return
+    loansApi
+      .findMembers(libraryId, digits)
+      .then((found) => {
+        if (found.length === 1 && found[0].card_match) {
+          onSelect(found[0].id)
+          setText('')
+        }
+      })
+      .catch(() => undefined)
+  }
+
   return (
     <Card>
       <Stack gap="xs">
-        <TextInput
-          label={t('circulation.findMember')}
-          placeholder={t('circulation.findMemberPlaceholder')}
-          leftSection={<SearchIcon />}
-          value={text}
-          onChange={(e) => setText(e.currentTarget.value)}
+        <Group gap="xs" align="flex-end" wrap="nowrap">
+          <TextInput
+            style={{ flex: 1 }}
+            label={t('circulation.findMember')}
+            placeholder={t('circulation.findMemberPlaceholder')}
+            leftSection={<SearchIcon />}
+            value={text}
+            onChange={(e) => change(e.currentTarget.value)}
+          />
+          <Button variant="outline" leftSection={<QrIcon />} onClick={() => setScanning(true)}>
+            {t('card.scan')}
+          </Button>
+        </Group>
+        <QrScanModal
+          opened={scanning}
+          onClose={() => setScanning(false)}
+          onDetected={(code) => {
+            setScanning(false)
+            change(code)
+          }}
         />
         {q.length >= 2 && results?.length === 0 && (
           <Text size="sm" c="dimmed">
