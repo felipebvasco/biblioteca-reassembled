@@ -13,21 +13,25 @@ from apps.accounts.emails import send_password_reset_email, send_staff_invitatio
 from apps.audit.log import record
 from apps.audit.models import Action
 
-from . import services
+from . import blocks, services
 from .access import HasLibraryRole, IsPlatformAdmin, active_memberships, staff_role_in
 from .models import (
     Library,
     LibraryMember,
     LibraryStaff,
+    MemberBlock,
     MembershipRequest,
     RequestStatus,
     StaffRole,
 )
 from .serializers import (
     ApproveRequestSerializer,
+    BlockCreateSerializer,
     LibraryDetailSerializer,
     LibraryListSerializer,
+    MemberBlockSerializer,
     MembershipRequestSerializer,
+    MyBlockSerializer,
     PlatformLibrarySerializer,
     RejectRequestSerializer,
     StaffCreateSerializer,
@@ -380,3 +384,67 @@ class RejectMembershipRequest(StaffOnlyMixin, APIView):
             target=membership_request,
         )
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# --- Blocking members (any staff role) ---------------------------------------------------
+
+
+class MyBlocks(APIView):
+    """The logged-in member's active blocks, in every library."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        mine = blocks.active_blocks().filter(user=request.user).select_related("library")
+        return Response(MyBlockSerializer(mine, many=True).data)
+
+
+class BlockMember(StaffOnlyMixin, APIView):
+    def post(self, request: Request, library_id: int, user_id: int) -> Response:
+        serializer = BlockCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        library = self.get_library()
+        membership = get_object_or_404(
+            LibraryMember.objects.select_related("user"),
+            library=library,
+            user_id=user_id,
+            is_active=True,
+        )
+        try:
+            block = blocks.block_member(
+                library,
+                membership.user,
+                by=request.user,
+                reason=serializer.validated_data["reason"],
+                ends_on=serializer.validated_data.get("ends_on"),
+            )
+        except services.RuleViolation as exc:
+            return rule_error(exc)
+        record(
+            Action.MEMBER_BLOCKED,
+            request=request._request,
+            library=library,
+            target=block,
+            member=membership.user_id,
+            reason=block.reason,
+            ends_on=str(block.ends_on) if block.ends_on else None,
+        )
+        return Response(MemberBlockSerializer(block).data, status=status.HTTP_201_CREATED)
+
+
+class LiftBlock(StaffOnlyMixin, APIView):
+    def post(self, request: Request, library_id: int, block_id: int) -> Response:
+        library = self.get_library()
+        block = get_object_or_404(MemberBlock, pk=block_id, library=library)
+        try:
+            block = blocks.lift_block(block, by=request.user)
+        except services.RuleViolation as exc:
+            return rule_error(exc)
+        record(
+            Action.MEMBER_UNBLOCKED,
+            request=request._request,
+            library=library,
+            target=block,
+            member=block.user_id,
+        )
+        return Response(MemberBlockSerializer(block).data)

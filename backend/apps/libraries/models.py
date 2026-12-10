@@ -135,3 +135,47 @@ class MembershipRequest(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} -> {self.library} ({self.status})"
+
+
+class MemberBlock(models.Model):
+    """Staff blocked a member in one library: like unpaid fines, no requesting, renewing or
+    joining lines there (browsing, returns and leaving still work). It ends on `ends_on`
+    (the last blocked day; empty = until lifted) or when staff lift it. Kept as history."""
+
+    library = models.ForeignKey(Library, on_delete=models.PROTECT, related_name="blocks")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="library_blocks"
+    )
+    reason = models.TextField(_("reason"), max_length=500)
+    ends_on = models.DateField(_("blocked until"), null=True, blank=True)
+    created_at = models.DateTimeField(_("blocked at"), auto_now_add=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("blocked by"),
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+    lifted_at = models.DateTimeField(_("lifted at"), null=True, blank=True)
+    lifted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("lifted by"),
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+
+    class Meta:
+        verbose_name = _("member block")
+        verbose_name_plural = _("member blocks")
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["library", "user"])]
+
+    def __str__(self) -> str:
+        return f"{self.user} blocked @ {self.library}"
+
+    @staticmethod
+    def active_q(today) -> models.Q:
+        return models.Q(lifted_at__isnull=True) & (
+            models.Q(ends_on__isnull=True) | models.Q(ends_on__gte=today)
+        )

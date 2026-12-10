@@ -52,6 +52,8 @@ SUBJECTS = {
     NoticeKind.FINE_LEGAL: _("Unpaid fine for more than 8 weeks - %(library)s"),
     NoticeKind.FINE_PAID: _("Fine paid - %(library)s"),
     NoticeKind.FINE_WAIVED: _("Fine waived - %(library)s"),
+    NoticeKind.MEMBER_BLOCKED: _("You were blocked - %(library)s"),
+    NoticeKind.MEMBER_UNBLOCKED: _("Block lifted - %(library)s"),
 }
 BUTTONS = {
     "/loans": _("See my loans"),
@@ -242,6 +244,60 @@ def fine_closed(fine_id: int) -> None:
         path="/loans?tab=fines",
         context={"amount": brl(fine.amount), **extra},
     )
+
+
+def _deliver_block(kind: str, block_id: int) -> int:
+    """Blocks are not about one loan: tell the member, and the guardian of a minor."""
+    from apps.libraries.models import MemberBlock
+
+    block = MemberBlock.objects.select_related("user__guardian", "library").get(pk=block_id)
+    member, library = block.user, block.library
+    recipients = [("m", member.email, member.get_short_name(), member.language, False)]
+    guardian = getattr(member, "guardian", None)
+    if guardian is not None and member.is_minor():
+        name = guardian.full_name.split(" ")[0]
+        recipients.append(("g", guardian.email, name, mail.DEFAULT_LANGUAGE, True))
+    sent = 0
+    for role, email, name, language, is_guardian in recipients:
+        notice_key = f"{kind}:{block.pk}:{role}"
+        if Notice.objects.filter(key=notice_key).exists():
+            continue
+        try:
+            mail.send(
+                email,
+                SUBJECTS[kind],
+                f"notifications/emails/{kind}.txt",
+                {
+                    "name": name,
+                    "member": member.full_name,
+                    "guardian": is_guardian,
+                    "library": library.name,
+                    "reason": block.reason,
+                    "ends_on": block.ends_on,
+                    "link": mail.app_link("/login" if is_guardian else "/loans"),
+                },
+                language=language or None,
+                subject_args={"library": library.name},
+                button=_("Open Hub dos Livros") if is_guardian else BUTTONS["/loans"],
+                library=library,
+            )
+        except Exception:
+            logger.exception("Could not send the %s email for block %s", kind, block.pk)
+            continue
+        with contextlib.suppress(IntegrityError):
+            Notice.objects.create(
+                member=member, kind=kind, key=notice_key, to_guardian=is_guardian, block=block
+            )
+        sent += 1
+    return sent
+
+
+def member_blocked(block_id: int) -> None:
+    _deliver_block(NoticeKind.MEMBER_BLOCKED, block_id)
+
+
+def member_unblocked(block_id: int) -> None:
+    _deliver_block(NoticeKind.MEMBER_UNBLOCKED, block_id)
 
 
 # Daily --------------------------------------------------------------------------------

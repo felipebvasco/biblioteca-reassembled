@@ -64,7 +64,9 @@ def _check_member_can_borrow(member, library: Library, rules: LoanSettings) -> N
             _("Return your overdue items first. Then you can borrow and renew again."),
         )
     from apps.fines.services import check_no_open_fines
+    from apps.libraries.blocks import check_not_blocked
 
+    check_not_blocked(member, library)
     check_no_open_fines(member, library)
     if open_loans(member, library).count() >= rules.max_active:
         raise RuleViolation(
@@ -264,7 +266,9 @@ def reserve(member, item: Book | Issue) -> Reservation:
             _("Return your overdue items first. Then you can borrow and renew again."),
         )
     from apps.fines.services import check_no_open_fines
+    from apps.libraries.blocks import check_not_blocked
 
+    check_not_blocked(member, library)
     check_no_open_fines(member, library)
     if open_loans(member, library).filter(copy__in=copies).exists():
         raise RuleViolation(
@@ -369,7 +373,9 @@ def renew(loan_id: int, member) -> Loan:
             _("Return your overdue items first. Then you can borrow and renew again."),
         )
     from apps.fines.services import check_no_open_fines
+    from apps.libraries.blocks import check_not_blocked
 
+    check_not_blocked(member, loan.library)
     check_no_open_fines(member, loan.library)
     if waiting_line(item_of_copy(loan.copy)).exists():
         raise RuleViolation(

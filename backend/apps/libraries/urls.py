@@ -23,6 +23,7 @@ urlpatterns = [
         views.MyMembership.as_view(),
         name="library-membership",
     ),
+    path("blocks/", views.MyBlocks.as_view(), name="my-blocks"),
     path("libraries/<int:library_id>/leave/", views.LeaveLibrary.as_view(), name="library-leave"),
     # Staff management (owner)
     path(
@@ -55,5 +56,16 @@ urlpatterns = [
         "libraries/<int:library_id>/membership-requests/<int:request_id>/reject/",
         views.RejectMembershipRequest.as_view(),
         name="library-request-reject",
+    ),
+    # Blocking members (any staff role)
+    path(
+        "libraries/<int:library_id>/members/<int:user_id>/block/",
+        views.BlockMember.as_view(),
+        name="library-member-block",
+    ),
+    path(
+        "libraries/<int:library_id>/blocks/<int:block_id>/lift/",
+        views.LiftBlock.as_view(),
+        name="library-block-lift",
     ),
 ]

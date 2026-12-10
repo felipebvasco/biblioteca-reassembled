@@ -11,7 +11,7 @@ from apps.core.br import (
     validate_phone,
 )
 
-from .models import Library, LibraryStaff, MembershipRequest, StaffRole
+from .models import Library, LibraryStaff, MemberBlock, MembershipRequest, StaffRole
 
 
 def _check(validator, value: str) -> None:
@@ -190,3 +190,32 @@ class StaffCreateSerializer(OwnerInviteSerializer):
 class StaffUpdateSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=StaffRole.choices, required=False)
     is_active = serializers.BooleanField(required=False)
+
+
+class BlockCreateSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=500)
+    ends_on = serializers.DateField(required=False, allow_null=True)
+
+
+class MemberBlockSerializer(serializers.ModelSerializer):
+    """A block as staff see it in the Balcão member panel."""
+
+    created_by = serializers.CharField(source="created_by.full_name", read_only=True)
+    lifted_by = serializers.CharField(
+        source="lifted_by.full_name", read_only=True, allow_null=True, default=None
+    )
+
+    class Meta:
+        model = MemberBlock
+        fields = ["id", "reason", "ends_on", "created_at", "created_by", "lifted_at", "lifted_by"]
+
+
+class MyBlockSerializer(serializers.ModelSerializer):
+    """A block as the member sees it: which library, why and until when."""
+
+    library_id = serializers.IntegerField(read_only=True)
+    library_name = serializers.CharField(source="library.name", read_only=True)
+
+    class Meta:
+        model = MemberBlock
+        fields = ["id", "library_id", "library_name", "reason", "ends_on", "created_at"]

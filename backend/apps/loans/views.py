@@ -16,7 +16,8 @@ from apps.catalog.models import Book, Copy, CopyCondition, Issue
 from apps.fines.serializers import FINE_RELATED, StaffFineSerializer
 from apps.fines.services import unsettled_fines
 from apps.libraries.access import STAFF_ROLES, HasLibraryRole
-from apps.libraries.models import LibraryMember, StaffRole
+from apps.libraries.models import LibraryMember, MemberBlock, StaffRole
+from apps.libraries.serializers import MemberBlockSerializer
 from apps.libraries.services import RuleViolation
 from apps.libraries.views import LibraryScopedMixin, rule_error
 
@@ -336,6 +337,11 @@ class CirculationMember(StaffMixin, APIView):
             view="circulation",
         )
         rules = services.settings_for(library)
+        member_blocks = MemberBlock.objects.filter(library=library, user=member).select_related(
+            "created_by", "lifted_by"
+        )
+        active = member_blocks.filter(MemberBlock.active_q(timezone.localdate())).first()
+        past = member_blocks.exclude(pk=active.pk) if active else member_blocks
         return Response(
             {
                 "member": {
@@ -350,6 +356,8 @@ class CirculationMember(StaffMixin, APIView):
                 "fines": StaffFineSerializer(
                     unsettled_fines(member, library).select_related(*FINE_RELATED), many=True
                 ).data,
+                "block": MemberBlockSerializer(active).data if active else None,
+                "past_blocks": MemberBlockSerializer(past[:5], many=True).data,
             }
         )
 
