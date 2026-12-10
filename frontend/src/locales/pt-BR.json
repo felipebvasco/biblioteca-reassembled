@@ -177,7 +177,8 @@
     "myLoans": "Meus empréstimos",
     "libraryLoans": "Empréstimos",
     "queues": "Filas",
-    "fines": "Multas"
+    "fines": "Multas",
+    "preferences": "Preferências"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -816,5 +817,19 @@
       "weeks8": "Nenhuma multa em aberto há mais de 8 semanas.",
       "closed": "Nenhuma multa paga ou perdoada ainda."
     }
+  },
+  "preferences": {
+    "title": "Preferências",
+    "saved": "Preferências salvas.",
+    "language": "Idioma",
+    "languageHint": "O idioma do site e dos e-mails que você recebe.",
+    "emails": "E-mails",
+    "reminders": "Lembretes e comprovantes",
+    "remindersHint": "Avisos de vencimento (2 dias antes, no dia e enquanto estiver atrasado), comprovantes de devolução e avisos de pedidos prontos ou expirados.",
+    "alwaysSent": "Sempre enviados:",
+    "alwaysLine": "Quando chega a sua vez na fila de espera",
+    "alwaysFines": "Multas: cobrança, lembretes de multas em aberto, pagamento e perdão",
+    "alwaysAccount": "E-mails da conta (confirmação de e-mail, troca de senha)",
+    "guardianHint": "Seu responsável também recebe os avisos de atraso e de multas."
   }
 }

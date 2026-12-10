@@ -81,4 +81,6 @@ export const MARIA = {
   pending_documents: [],
   is_minor: false,
   guardian: null,
+  language: 'pt-br' as const,
+  email_reminders: true,
 }
