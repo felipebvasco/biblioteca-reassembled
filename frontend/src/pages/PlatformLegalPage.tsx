@@ -26,6 +26,7 @@ import {
   type PlatformDocument,
   type PlatformDocumentInput,
 } from '../api/legal'
+import { Markdown } from '../components/Markdown'
 import { useApiData } from '../hooks/useApiData'
 
 type FormValues = Omit<PlatformDocumentInput, 'kind'>
@@ -150,8 +151,10 @@ export function PlatformLegalPage() {
                 </Table.Td>
                 <Table.Td>{doc.published_by_name || '—'}</Table.Td>
                 <Table.Td>
-                  {(i18n.resolvedLanguage === 'en' ? doc.changes_en : doc.changes_pt) ||
-                    t('platformLegal.firstVersion')}
+                  <Markdown>
+                    {(i18n.resolvedLanguage === 'en' ? doc.changes_en : doc.changes_pt) ||
+                      t('platformLegal.firstVersion')}
+                  </Markdown>
                 </Table.Td>
               </Table.Tr>
             ))}
