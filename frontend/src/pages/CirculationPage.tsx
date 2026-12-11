@@ -27,6 +27,7 @@ import { BarcodeIcon, QrIcon, SearchIcon } from '../components/icons'
 import { QrScanModal } from '../components/QrScanModal'
 import { useApiData } from '../hooks/useApiData'
 import { formatCpf } from '../utils/br'
+import { issueLabel } from '../utils/issues'
 
 /** The counter: hand over requested items, register returns, see what is late. */
 export function CirculationPage() {
@@ -109,9 +110,7 @@ export function CirculationPage() {
                   {formatRegistration(copy.registration_number)} · {copy.title}
                 </Title>
                 <Text size="sm" c="dimmed">
-                  {copy.kind === 'issue'
-                    ? t('magazines.issueNumber', { number: copy.detail })
-                    : copy.detail}{' '}
+                  {copy.kind === 'issue' ? issueLabel(copy.detail, t) : copy.detail}{' '}
                   · {t(`catalog.condition.${copy.condition}`)}
                   {!copy.is_active && ` · ${t('catalog.inactive')}`}
                 </Text>

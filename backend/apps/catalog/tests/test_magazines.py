@@ -187,3 +187,8 @@ def test_other_library_staff_cannot_touch_issues(library, worker) -> None:
     assert client.patch(url, {"headline": "x"}, format="json").status_code == 404
     url = reverse("issue-detail", args=[library.pk, issue_id])
     assert client.patch(url, {"headline": "x"}, format="json").status_code == 403
+
+
+def test_issue_label_prefixes_only_numbers() -> None:
+    assert Issue(number="482").label == "nº 482"
+    assert Issue(number="Edição especial").label == "Edição especial"

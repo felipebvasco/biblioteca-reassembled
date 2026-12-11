@@ -109,7 +109,7 @@ describe('magazines', () => {
     await user.type(within(dialog).getByRole('textbox', { name: /Número/ }), '483')
     await user.click(within(dialog).getByRole('button', { name: 'Cadastrar edição' }))
 
-    expect(await screen.findByText('Edição 483 cadastrada.')).toBeInTheDocument()
+    expect(await screen.findByText('Edição cadastrada: Nº 483.')).toBeInTheDocument()
     expect(requestBody(fetchMock, 'POST /api/libraries/2/magazines/4/issues/')).toMatchObject({
       number: '483',
       month: null,
