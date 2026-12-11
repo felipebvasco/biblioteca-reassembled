@@ -95,3 +95,23 @@ describe('activeItemFor', () => {
     expect(activeItemFor(items, '/')).toBe('/')
   })
 })
+
+describe('home shortcut cards', () => {
+  const contexts = [
+    { kind: 'platform', id: 'platform' },
+    { kind: 'staff', id: 'staff:1', libraryId: 1, libraryName: 'C', role: 'owner', pendingRequests: 0 },
+    { kind: 'member', id: 'member:1', libraryId: 1, libraryName: 'C' },
+    { kind: 'visitor', id: 'visitor' },
+  ] as const
+
+  it.each(['pt-BR', 'en'])('every menu item has a card description in %s', async (lang) => {
+    const { default: i18n } = await import('../i18n')
+    for (const context of contexts) {
+      for (const item of navItemsFor(context)) {
+        if (item.to === '/') continue
+        const key = `home.cards.${item.labelKey.replace('nav.', '')}`
+        expect(i18n.exists(key, { lng: lang }), `${key} (${lang})`).toBe(true)
+      }
+    }
+  })
+})

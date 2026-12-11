@@ -122,7 +122,9 @@
       "libraryLoans": "Everything on loan or waiting for pickup, most urgent first.",
       "queues": "Books and magazines with people waiting, longest wait first.",
       "members": "Every member, with who is late, owes a fine or is blocked.",
-      "card": "Your digital card to show at the desk."
+      "card": "Your digital card to show at the desk.",
+      "fines": "Open fines, online payments to confirm and waivers.",
+      "preferences": "Language, theme and which emails you want."
     },
     "loansTitle": "Your loans",
     "loansActive_one": "{{count}} on loan",

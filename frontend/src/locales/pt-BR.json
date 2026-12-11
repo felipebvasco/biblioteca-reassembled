@@ -122,7 +122,9 @@
       "libraryLoans": "Tudo o que está emprestado ou aguardando retirada, do mais urgente ao menos.",
       "queues": "Livros e revistas com pessoas esperando, de quem espera há mais tempo.",
       "members": "Todos os membros, com quem está atrasado, deve multa ou está bloqueado.",
-      "card": "Sua carteirinha digital para mostrar no balcão."
+      "card": "Sua carteirinha digital para mostrar no balcão.",
+      "fines": "Multas em aberto, pagamentos online para confirmar e perdões.",
+      "preferences": "Idioma, tema e quais e-mails você quer receber."
     },
     "loansTitle": "Seus empréstimos",
     "loansActive_one": "{{count}} emprestado",
