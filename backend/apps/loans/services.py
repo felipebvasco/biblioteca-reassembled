@@ -139,7 +139,7 @@ def _hold(member, library: Library, copy: Copy, rules: LoanSettings) -> Loan:
         library=library,
         member=member,
         copy=copy,
-        hold_until=add_days(timezone.localdate(), rules.pickup_days),
+        hold_until=add_days(timezone.localdate(), rules.pickup_days, library),
     )
 
 
@@ -355,7 +355,7 @@ def confirm_pickup(loan_id: int, library: Library, *, by, condition: str, notes:
     loan.status = LoanStatus.ACTIVE
     loan.picked_up_at = timezone.now()
     loan.picked_up_by = by
-    loan.due_date = add_days(today, rules.loan_days)
+    loan.due_date = add_days(today, rules.loan_days, library)
     # Later rule changes apply only to new loans.
     loan.rule_loan_days = rules.loan_days
     loan.rule_renewals = rules.renewals_allowed
@@ -419,7 +419,7 @@ def renew(loan_id: int, member) -> Loan:
             % {"date": date_format(loan.due_date, "SHORT_DATE_FORMAT")},
         )
     loan.renewals += 1
-    loan.due_date = add_days(loan.due_date, rules.loan_days)
+    loan.due_date = add_days(loan.due_date, rules.loan_days, loan.library)
     loan.save(update_fields=["renewals", "due_date"])
     return loan
 
@@ -451,6 +451,48 @@ def cancel_local_only(items) -> tuple[int, int]:
             notify.after_commit(notify.line_local_only, reservation.pk)
             lines += 1
     return requests, lines
+
+
+def deadlines_on_closed_days(library: Library, start=None, end=None):
+    """Open loans and requests whose deadline falls on a day the library is now closed:
+    [(loan, current deadline, next open day)]. Only from today on; optionally within
+    [start, end] (to warn before a closure is added)."""
+    from apps.libraries.schedule import calendar, next_open_day
+
+    today = timezone.localdate()
+    loans = Loan.objects.filter(library=library).filter(
+        models.Q(status=LoanStatus.ACTIVE, due_date__gte=today)
+        | models.Q(status=LoanStatus.REQUESTED, hold_until__gte=today)
+    )
+    cal = calendar(library, today, 400)
+    moves = []
+    for loan in loans.select_related("member"):
+        deadline = loan.due_date if loan.status == LoanStatus.ACTIVE else loan.hold_until
+        if start and not (start <= deadline <= (end or start)):
+            continue
+        if not cal.day(deadline).is_open:
+            moves.append((loan, deadline, next_open_day(library, deadline, cal)))
+    return moves
+
+
+def move_deadlines(library: Library) -> int:
+    """After the schedule changed: deadlines on days now closed move to the next open day
+    (never earlier), and each person is emailed the new date. Returns how many moved."""
+    from apps.notifications import notify
+
+    moved = 0
+    for loan, old, new in deadlines_on_closed_days(library):
+        if new <= old:
+            continue
+        if loan.status == LoanStatus.ACTIVE:
+            loan.due_date = new
+            loan.save(update_fields=["due_date"])
+        else:
+            loan.hold_until = new
+            loan.save(update_fields=["hold_until"])
+        notify.after_commit(notify.deadline_moved, loan.pk, old.isoformat())
+        moved += 1
+    return moved
 
 
 def local_only_impact(items) -> tuple[int, int]:

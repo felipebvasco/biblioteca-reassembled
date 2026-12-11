@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import card_views, views
+from . import card_views, schedule_views, views
 
 urlpatterns = [
     # Platform admin
@@ -18,6 +18,26 @@ urlpatterns = [
     path("libraries/", views.LibraryList.as_view(), name="libraries"),
     path("libraries/<int:library_id>/", views.LibraryDetail.as_view(), name="library-detail"),
     path("libraries/<int:library_id>/join/", views.JoinLibrary.as_view(), name="library-join"),
+    path(
+        "libraries/<int:library_id>/schedule/",
+        schedule_views.Schedule.as_view(),
+        name="library-schedule",
+    ),
+    path(
+        "libraries/<int:library_id>/special-days/",
+        schedule_views.SpecialDayList.as_view(),
+        name="special-days",
+    ),
+    path(
+        "libraries/<int:library_id>/special-days/impact/",
+        schedule_views.SpecialDayImpact.as_view(),
+        name="special-day-impact",
+    ),
+    path(
+        "libraries/<int:library_id>/special-days/<int:special_id>/",
+        schedule_views.SpecialDayDetail.as_view(),
+        name="special-day",
+    ),
     path(
         "libraries/<int:library_id>/membership/",
         views.MyMembership.as_view(),

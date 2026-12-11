@@ -9,6 +9,7 @@ import { ApiError } from '../api/client'
 import { loansApi, type LoanSettings } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { LoanProfilesSection } from '../components/LoanProfilesSection'
+import { OpeningHoursSection } from '../components/OpeningHoursSection'
 import { useApiData } from '../hooks/useApiData'
 import { MONEY_INPUT } from '../utils/money'
 
@@ -135,6 +136,7 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
           </Stack>
         </Card>
       </form>
+      <OpeningHoursSection libraryId={libraryId} />
       <LoanProfilesSection libraryId={libraryId} general={form.getInitialValues()} />
     </Stack>
   )

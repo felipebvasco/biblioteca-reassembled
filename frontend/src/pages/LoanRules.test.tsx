@@ -74,6 +74,7 @@ describe('loan rule profiles', () => {
       'GET /api/auth/me/': { body: MANAGER },
       'GET /api/libraries/2/loan-settings/': { body: RULES },
       'GET /api/libraries/2/loan-profiles/': { body: [LANCAMENTO, RARA] },
+      'GET /api/libraries/2/schedule/': { body: { weekly: [], status: {}, upcoming: [], can_edit: true } },
       'POST /api/libraries/2/loan-profiles/': {
         status: 201,
         body: { ...LANCAMENTO, id: 3, name: 'Infantil', loan_days: 14, items: 0 },
@@ -150,6 +151,7 @@ describe('loan rule profiles', () => {
       'GET /api/libraries/2/genres/': { body: [] },
       'GET /api/libraries/2/loan-settings/': { body: RULES },
       'GET /api/libraries/2/loan-profiles/': { body: [LANCAMENTO, RARA] },
+      'GET /api/libraries/2/schedule/': { body: { weekly: [], status: {}, upcoming: [], can_edit: true } },
       'PATCH /api/libraries/2/books/7/': { body: { ...detail, rule_profile: 2 } },
       'GET /api/libraries/2/books/7/copies/': { body: [] },
     })

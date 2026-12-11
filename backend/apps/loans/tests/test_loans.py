@@ -11,7 +11,7 @@ from apps.catalog import services as catalog
 from apps.catalog.models import Book, ConditionSource, Copy, CopyConditionLog, Issue, Magazine
 from apps.libraries.models import StaffRole
 from apps.libraries.tests.factories import give_role, make_library, make_member, make_person
-from apps.loans.dates import add_days, next_weekday
+from apps.loans.dates import add_days
 from apps.loans.models import Loan, LoanSettings, LoanStatus
 
 pytestmark = pytest.mark.django_db
@@ -41,14 +41,6 @@ def available(client, library, book) -> int:
     return client.get(reverse("book-detail", args=[library.pk, book.pk])).json()["copies_available"]
 
 
-def test_weekend_dates_move_to_monday() -> None:
-    friday = date(2026, 12, 11)
-    assert next_weekday(friday) == friday
-    assert next_weekday(date(2026, 12, 12)) == date(2026, 12, 14)  # Saturday
-    assert add_days(friday, 1) == date(2026, 12, 14)
-    assert add_days(date(2026, 12, 7), 7) == date(2026, 12, 14)
-
-
 def test_full_loan_cycle(library, worker, member, book) -> None:
     me, staff = client_for(member), client_for(worker)
     response = request_book(me, library, book)
@@ -56,14 +48,14 @@ def test_full_loan_cycle(library, worker, member, book) -> None:
     loan = response.json()
     assert loan["status"] == "requested"
     assert loan["registration_number"] == 1
-    assert loan["hold_until"] == str(add_days(timezone.localdate(), 1))
+    assert loan["hold_until"] == str(add_days(timezone.localdate(), 1, library))
     assert available(me, library, book) == 1
     detail = me.get(reverse("book-detail", args=[library.pk, book.pk])).json()
     assert detail["my_loan"]["status"] == "requested"
 
     picked = pickup(staff, library, loan["id"])
     assert picked.status_code == 200, picked.data
-    assert picked.json()["due_date"] == str(add_days(timezone.localdate(), 7))
+    assert picked.json()["due_date"] == str(add_days(timezone.localdate(), 7, library))
     assert picked.json()["can_renew"] is True
 
     returned = give_back(staff, library, loan["id"], condition="damaged")
@@ -92,7 +84,7 @@ def test_renewal_rules(library, worker, member, book) -> None:
 
     renewed = me.post(reverse("loan-renew", args=[loan_id]))
     assert renewed.status_code == 200
-    assert renewed.json()["due_date"] == str(add_days(due, 7))
+    assert renewed.json()["due_date"] == str(add_days(due, 7, library))
     assert renewed.json()["renewals_left"] == 0
     again = me.post(reverse("loan-renew", args=[loan_id]))
     assert again.json()["code"] == "no_renewals_left"

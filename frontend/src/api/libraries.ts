@@ -91,6 +91,74 @@ const query = (params: Record<string, string>) => {
   return text ? `?${text}` : ''
 }
 
+export interface WeekdayHours {
+  /** 0 = Monday ... 6 = Sunday. */
+  weekday: number
+  /** "HH:MM"; null when closed that weekday. */
+  opens: string | null
+  closes: string | null
+}
+
+/** A national holiday (closed, or opened with its own hours) or a day the library added. */
+export interface UpcomingDay {
+  kind: 'national' | 'library'
+  /** The library's entry: its own day, or its opening on a national holiday. */
+  id: number | null
+  date: string
+  end_date: string | null
+  name: string
+  opens: string | null
+  closes: string | null
+  usual_opens?: string | null
+  usual_closes?: string | null
+}
+
+export interface LibrarySchedule {
+  weekly: WeekdayHours[]
+  status: {
+    open_now: boolean
+    closes_at: string | null
+    next_opening: { date: string; opens: string } | null
+  }
+  upcoming: UpcomingDay[]
+  can_edit: boolean
+}
+
+export interface SpecialDayInput {
+  date: string
+  end_date?: string | null
+  opens?: string | null
+  closes?: string | null
+  reason?: string
+  for_holiday?: boolean
+}
+
+export interface SpecialDayImpact {
+  returns: number
+  pickups: number
+  moves_to: string
+}
+
+export const scheduleApi = {
+  get: (libraryId: number) => api<LibrarySchedule>(`/libraries/${libraryId}/schedule/`),
+  saveWeek: (libraryId: number, days: WeekdayHours[]) =>
+    api<LibrarySchedule>(`/libraries/${libraryId}/schedule/`, 'PUT', { days }),
+  impact: (libraryId: number, date: string, endDate?: string) =>
+    api<SpecialDayImpact>(
+      `/libraries/${libraryId}/special-days/impact/${query({ date, end_date: endDate ?? '' })}`,
+    ),
+  addDay: (libraryId: number, data: SpecialDayInput) =>
+    api<SpecialDayInput & { id: number }>(`/libraries/${libraryId}/special-days/`, 'POST', data),
+  updateDay: (libraryId: number, id: number, data: Partial<SpecialDayInput>) =>
+    api<SpecialDayInput & { id: number }>(
+      `/libraries/${libraryId}/special-days/${id}/`,
+      'PATCH',
+      data,
+    ),
+  removeDay: (libraryId: number, id: number) =>
+    api<void>(`/libraries/${libraryId}/special-days/${id}/`, 'DELETE'),
+}
+
 export const librariesApi = {
   list: (q = '') => api<LibrarySummary[]>(`/libraries/${query({ q })}`),
   detail: (id: number) => api<LibraryDetail>(`/libraries/${id}/`),

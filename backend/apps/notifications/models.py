@@ -19,6 +19,7 @@ class NoticeKind(models.TextChoices):
     MEMBER_BLOCKED = "member_blocked", _("Blocked by the library")
     MEMBER_UNBLOCKED = "member_unblocked", _("Block lifted by the library")
     LOCAL_ONLY = "local_only", _("Item now for reading at the library only")
+    DEADLINE_MOVED = "deadline_moved", _("Deadline moved: library closed")
 
 
 class Notice(models.Model):

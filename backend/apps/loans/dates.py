@@ -1,14 +1,10 @@
-"""Due dates and pickup deadlines. A date that falls on a weekend moves to Monday
-(holidays come later, with the libraries' opening hours)."""
+"""Due dates and pickup deadlines. A date on which the library is closed (a closed weekday,
+a holiday or a closure; see libraries.schedule) moves to the next day it opens."""
 
 from datetime import date, timedelta
 
 
-def next_weekday(day: date) -> date:
-    while day.weekday() >= 5:  # Saturday (5) or Sunday (6)
-        day += timedelta(days=1)
-    return day
+def add_days(start: date, days: int, library) -> date:
+    from apps.libraries.schedule import next_open_day
 
-
-def add_days(start: date, days: int) -> date:
-    return next_weekday(start + timedelta(days=days))
+    return next_open_day(library, start + timedelta(days=days))

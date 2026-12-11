@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 16:23-0300\n"
+"POT-Creation-Date: 2026-12-11 18:00-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -275,7 +275,7 @@ msgid "Accepted"
 msgstr "Aceito em"
 
 #: apps/accounts/export_pdf.py:265 apps/accounts/export_pdf.py:282
-#: apps/audit/models.py:110 apps/legal/models.py:69
+#: apps/audit/models.py:114 apps/legal/models.py:69
 msgid "IP address"
 msgstr "endereço IP"
 
@@ -398,7 +398,8 @@ msgstr "anonimizada em"
 #: apps/catalog/models.py:87 apps/catalog/models.py:143
 #: apps/catalog/models.py:176 apps/catalog/models.py:237
 #: apps/libraries/models.py:25 apps/libraries/models.py:52
-#: apps/libraries/models.py:74 apps/loans/models.py:81
+#: apps/libraries/models.py:74 apps/libraries/models.py:287
+#: apps/loans/models.py:81
 msgid "active"
 msgstr "ativo"
 
@@ -788,116 +789,132 @@ msgid "Loan rule profile deleted"
 msgstr "Perfil de regra excluído"
 
 #: apps/audit/models.py:61
+msgid "Opening hours changed"
+msgstr "Horário de funcionamento alterado"
+
+#: apps/audit/models.py:62
+msgid "Closed day or special hours added"
+msgstr "Dia fechado ou horário especial adicionado"
+
+#: apps/audit/models.py:63
+msgid "Special hours changed"
+msgstr "Horário especial alterado"
+
+#: apps/audit/models.py:64
+msgid "Closed day or special hours removed"
+msgstr "Dia fechado ou horário especial removido"
+
+#: apps/audit/models.py:65
 msgid "Joined a waiting line"
 msgstr "Entrou em uma fila de espera"
 
-#: apps/audit/models.py:62
+#: apps/audit/models.py:66
 msgid "Left a waiting line"
 msgstr "Saiu de uma fila de espera"
 
-#: apps/audit/models.py:63
+#: apps/audit/models.py:67
 msgid "Copy set aside from a waiting line"
 msgstr "Exemplar separado da fila de espera"
 
-#: apps/audit/models.py:64
+#: apps/audit/models.py:68
 msgid "Loan registered as lost"
 msgstr "Empréstimo registrado como perdido"
 
-#: apps/audit/models.py:65 apps/notifications/models.py:14
+#: apps/audit/models.py:69 apps/notifications/models.py:14
 msgid "Fine charged"
 msgstr "Multa cobrada"
 
-#: apps/audit/models.py:66
+#: apps/audit/models.py:70
 msgid "Fine paid online (simulated)"
 msgstr "Multa paga online (simulado)"
 
-#: apps/audit/models.py:67
+#: apps/audit/models.py:71
 msgid "Online payment confirmed"
 msgstr "Pagamento online confirmado"
 
-#: apps/audit/models.py:68
+#: apps/audit/models.py:72
 msgid "Fine paid at the counter"
 msgstr "Multa paga no balcão"
 
-#: apps/audit/models.py:69 apps/notifications/models.py:18
+#: apps/audit/models.py:73 apps/notifications/models.py:18
 msgid "Fine waived"
 msgstr "Multa perdoada"
 
-#: apps/audit/models.py:71
+#: apps/audit/models.py:75
 msgid "Personal data viewed"
 msgstr "Dados pessoais visualizados"
 
-#: apps/audit/models.py:72
+#: apps/audit/models.py:76
 msgid "Guardian data deleted (turned 18)"
 msgstr "Dados do responsável excluídos (completou 18 anos)"
 
 #
-#: apps/audit/models.py:73
+#: apps/audit/models.py:77
 msgid "Profile updated"
 msgstr "Perfil atualizado"
 
 #
-#: apps/audit/models.py:74
+#: apps/audit/models.py:78
 msgid "Email change requested"
 msgstr "Troca de e-mail pedida"
 
-#: apps/audit/models.py:75
+#: apps/audit/models.py:79
 msgid "Email changed"
 msgstr "E-mail alterado"
 
-#: apps/audit/models.py:76
+#: apps/audit/models.py:80
 msgid "Personal data downloaded"
 msgstr "Dados pessoais baixados"
 
-#: apps/audit/models.py:77
+#: apps/audit/models.py:81
 msgid "Account deletion requested"
 msgstr "Exclusão da conta pedida"
 
-#: apps/audit/models.py:78
+#: apps/audit/models.py:82
 msgid "Account deletion cancelled"
 msgstr "Exclusão da conta cancelada"
 
-#: apps/audit/models.py:79
+#: apps/audit/models.py:83
 msgid "Account anonymized"
 msgstr "Conta anonimizada"
 
-#: apps/audit/models.py:89
+#: apps/audit/models.py:93
 msgid "date and time"
 msgstr "data e hora"
 
-#: apps/audit/models.py:92
+#: apps/audit/models.py:96
 msgid "actor"
 msgstr "autor"
 
-#: apps/audit/models.py:98
+#: apps/audit/models.py:102
 msgid "action"
 msgstr "ação"
 
-#: apps/audit/models.py:101 apps/libraries/models.py:30
+#: apps/audit/models.py:105 apps/libraries/models.py:30
 msgid "library"
 msgstr "biblioteca"
 
-#: apps/audit/models.py:107
+#: apps/audit/models.py:111
 msgid "target type"
 msgstr "tipo do alvo"
 
-#: apps/audit/models.py:108
+#: apps/audit/models.py:112
 msgid "target id"
 msgstr "id do alvo"
 
-#: apps/audit/models.py:111 apps/legal/models.py:70
+#: apps/audit/models.py:115 apps/legal/models.py:70
 msgid "user agent"
 msgstr "navegador"
 
-#: apps/audit/models.py:112
+#: apps/audit/models.py:116
 msgid "details"
 msgstr "detalhes"
 
-#: apps/audit/models.py:115
+#: apps/audit/models.py:119
 msgid "audit event"
 msgstr "evento de auditoria"
 
-#: apps/audit/models.py:116
+#: apps/audit/models.py:120
 msgid "audit events"
 msgstr "eventos de auditoria"
 
@@ -1155,31 +1172,31 @@ msgstr "registro de estado do exemplar"
 msgid "copy condition history"
 msgstr "histórico de estado dos exemplares"
 
-#: apps/catalog/serializers.py:160 apps/catalog/views.py:123
+#: apps/catalog/serializers.py:173 apps/catalog/views.py:123
 msgid "Enter a valid ISBN (10 or 13 digits)."
 msgstr "Informe um ISBN válido (10 ou 13 dígitos)."
 
-#: apps/catalog/serializers.py:166
+#: apps/catalog/serializers.py:179
 msgid "This library already has a book with this ISBN."
 msgstr "Esta biblioteca já tem um livro com este ISBN."
 
 #
-#: apps/catalog/serializers.py:172 apps/catalog/serializers.py:353
+#: apps/catalog/serializers.py:185 apps/catalog/serializers.py:371
 msgid "Choose genres from this library's list."
 msgstr "Escolha gêneros da lista desta biblioteca."
 
 #
-#: apps/catalog/serializers.py:340
+#: apps/catalog/serializers.py:358
 msgid "Enter a valid ISSN (8 digits)."
 msgstr "Informe um ISSN válido (8 dígitos)."
 
 #
-#: apps/catalog/serializers.py:346
+#: apps/catalog/serializers.py:364
 msgid "This library already has a magazine with this ISSN."
 msgstr "Esta biblioteca já tem uma revista com este ISSN."
 
 #
-#: apps/catalog/serializers.py:389
+#: apps/catalog/serializers.py:407
 msgid "This magazine already has an issue with this number."
 msgstr "Esta revista já tem uma edição com este número."
 
@@ -1222,7 +1239,7 @@ msgid "Enter a valid phone number with area code."
 msgstr "Informe um telefone válido com DDD."
 
 #: apps/core/mail.py:65 apps/libraries/emails.py:57
-#: apps/notifications/notify.py:112 apps/notifications/notify.py:329
+#: apps/notifications/notify.py:113 apps/notifications/notify.py:347
 msgid "Open Hub dos Livros"
 msgstr "Abrir o Hub dos Livros"
 
@@ -1279,7 +1296,7 @@ msgid "Online"
 msgstr "Online"
 
 #: apps/fines/models.py:35 apps/libraries/models.py:149
-#: apps/loans/models.py:222
+#: apps/libraries/models.py:284 apps/loans/models.py:222
 msgid "reason"
 msgstr "motivo"
 
@@ -1457,9 +1474,9 @@ msgstr "Informe o motivo do bloqueio."
 msgid "Use at most %(count)d characters."
 msgstr "Use no máximo %(count)d caracteres."
 
-#: apps/libraries/blocks.py:72
+#: apps/libraries/blocks.py:72 apps/libraries/schedule_serializers.py:58
 msgid "Choose today or a later date."
-msgstr "Escolha hoje ou uma data posterior."
+msgstr "Escolha hoje ou uma data futura."
 
 #
 #: apps/libraries/blocks.py:74
@@ -1501,7 +1518,8 @@ msgstr "Entrada aprovada em %(library)s - Hub dos Livros"
 msgid "Membership request at %(library)s - Hub dos Livros"
 msgstr "Pedido de entrada em %(library)s - Hub dos Livros"
 
-#: apps/libraries/models.py:11 apps/loans/models.py:60
+#: apps/libraries/models.py:11 apps/libraries/models.py:264
+#: apps/loans/models.py:60
 msgid "name"
 msgstr "nome"
 
@@ -1654,6 +1672,121 @@ msgstr "carteirinha"
 #: apps/libraries/models.py:208
 msgid "library cards"
 msgstr "carteirinhas"
+
+#: apps/libraries/models.py:227
+msgid "Monday"
+msgstr "Segunda-feira"
+
+#: apps/libraries/models.py:228
+msgid "Tuesday"
+msgstr "Terça-feira"
+
+#: apps/libraries/models.py:229
+msgid "Wednesday"
+msgstr "Quarta-feira"
+
+#: apps/libraries/models.py:230
+msgid "Thursday"
+msgstr "Quinta-feira"
+
+#: apps/libraries/models.py:231
+msgid "Friday"
+msgstr "Sexta-feira"
+
+#: apps/libraries/models.py:232
+msgid "Saturday"
+msgstr "Sábado"
+
+#: apps/libraries/models.py:233
+msgid "Sunday"
+msgstr "Domingo"
+
+#: apps/libraries/models.py:240
+msgid "weekday"
+msgstr "dia da semana"
+
+#: apps/libraries/models.py:241 apps/libraries/models.py:282
+msgid "opens at"
+msgstr "abre às"
+
+#: apps/libraries/models.py:242 apps/libraries/models.py:283
+msgid "closes at"
+msgstr "fecha às"
+
+#: apps/libraries/models.py:245 apps/libraries/models.py:246
+msgid "opening hours"
+msgstr "horário de funcionamento"
+
+#
+#
+#
+#: apps/libraries/models.py:263 apps/libraries/models.py:280
+msgid "date"
+msgstr "data"
+
+#: apps/libraries/models.py:267
+msgid "national holiday"
+msgstr "feriado nacional"
+
+#: apps/libraries/models.py:268
+msgid "national holidays"
+msgstr "feriados nacionais"
+
+#: apps/libraries/models.py:281
+msgid "until"
+msgstr "até"
+
+#: apps/libraries/models.py:294
+msgid "special day"
+msgstr "dia especial"
+
+#: apps/libraries/models.py:295
+msgid "special days"
+msgstr "dias especiais"
+
+#: apps/libraries/schedule_serializers.py:15
+msgid "Fill in both times, or neither."
+msgstr "Preencha os dois horários, ou nenhum."
+
+#: apps/libraries/schedule_serializers.py:17
+msgid "Closing time must be after opening."
+msgstr "O horário de fechamento deve ser depois da abertura."
+
+#: apps/libraries/schedule_serializers.py:38
+msgid "Send the 7 days of the week."
+msgstr "Envie os 7 dias da semana."
+
+#: apps/libraries/schedule_serializers.py:40
+msgid "The library must open at least one day a week."
+msgstr "A biblioteca precisa abrir pelo menos um dia por semana."
+
+#: apps/libraries/schedule_serializers.py:61
+msgid "Must be on or after the start."
+msgstr "Deve ser no mesmo dia do início ou depois."
+
+#: apps/libraries/schedule_serializers.py:63
+msgid "At most one year at a time."
+msgstr "No máximo um ano de cada vez."
+
+#: apps/libraries/schedule_serializers.py:66
+msgid "Fill in the hours for this day."
+msgstr "Preencha o horário deste dia."
+
+#: apps/libraries/schedule_serializers.py:68
+msgid "Not a national holiday."
+msgstr "Não é um feriado nacional."
+
+#: apps/libraries/schedule_serializers.py:70
+msgid "Say why (e.g. municipal holiday)."
+msgstr "Informe o motivo (ex.: feriado municipal)."
+
+#: apps/libraries/schedule_views.py:122
+msgid "Invalid date."
+msgstr "Data inválida."
+
+#: apps/libraries/schedule_views.py:124
+msgid "Invalid range."
+msgstr "Período inválido."
 
 #: apps/libraries/serializers.py:42
 msgid "A library with this CNPJ already exists."
@@ -1972,7 +2105,7 @@ msgstr ""
 msgid "This loan cannot be renewed again. Return it by %(date)s."
 msgstr "Este empréstimo não pode ser renovado de novo. Devolva até %(date)s."
 
-#: apps/loans/services.py:505
+#: apps/loans/services.py:547
 msgid "Only requests waiting for pickup can be cancelled."
 msgstr "Só pedidos aguardando retirada podem ser cancelados."
 
@@ -2028,23 +2161,27 @@ msgstr "Bloqueio retirado pela biblioteca"
 msgid "Item now for reading at the library only"
 msgstr "Item passou a ser só consulta local"
 
-#: apps/notifications/models.py:31
+#: apps/notifications/models.py:22
+msgid "Deadline moved: library closed"
+msgstr "Prazo adiado: biblioteca fechada"
+
+#: apps/notifications/models.py:32
 msgid "kind"
 msgstr "tipo"
 
-#: apps/notifications/models.py:33
+#: apps/notifications/models.py:34
 msgid "sent to the guardian"
 msgstr "enviado ao responsável"
 
-#: apps/notifications/models.py:47
+#: apps/notifications/models.py:48
 msgid "sent at"
 msgstr "enviado em"
 
-#: apps/notifications/models.py:50
+#: apps/notifications/models.py:51
 msgid "email notice"
 msgstr "aviso por e-mail"
 
-#: apps/notifications/models.py:51
+#: apps/notifications/models.py:52
 msgid "email notices"
 msgstr "avisos por e-mail"
 
@@ -2123,20 +2260,25 @@ msgstr "Bloqueio retirado - %(library)s"
 msgid "Now for reading at the library only: %(item)s - %(library)s"
 msgstr "Agora só consulta local: %(item)s - %(library)s"
 
-#: apps/notifications/notify.py:60
+#: apps/notifications/notify.py:58
+#, python-format
+msgid "New date: %(item)s - %(library)s"
+msgstr "Nova data: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:61
 msgid "See my loans"
 msgstr "Ver meus empréstimos"
 
-#: apps/notifications/notify.py:61
+#: apps/notifications/notify.py:62
 msgid "See my fines"
 msgstr "Ver minhas multas"
 
-#: apps/notifications/notify.py:94
+#: apps/notifications/notify.py:95
 msgid "You can turn these reminders off in Preferências on Hub dos Livros."
 msgstr ""
 "Você pode desativar estes lembretes em Preferências, no Hub dos Livros."
 
-#: apps/notifications/notify.py:271
+#: apps/notifications/notify.py:289
 #, python-format
 msgid "returned %(days)d day late"
 msgid_plural "returned %(days)d days late"
@@ -2155,6 +2297,7 @@ msgstr[1] "devolvido com %(days)d dias de atraso"
 #: templates/libraries/emails/membership_approved.txt:1
 #: templates/libraries/emails/membership_approved_guardian.txt:1
 #: templates/libraries/emails/membership_rejected.txt:1
+#: templates/notifications/emails/deadline_moved.txt:1
 #: templates/notifications/emails/due_soon.txt:1
 #: templates/notifications/emails/due_today.txt:1
 #: templates/notifications/emails/fine_charged.txt:1
@@ -2366,6 +2509,24 @@ msgstr "Motivo:"
 msgid "You can send a new request later on Hub dos Livros:"
 msgstr "Você pode enviar um novo pedido depois no Hub dos Livros:"
 
+#: templates/notifications/emails/deadline_moved.txt:3
+#, python-format
+msgid ""
+"%(library)s will be closed on %(old)s, so you can pick up %(item)s until "
+"%(new)s."
+msgstr "A %(library)s estará fechada em %(old)s, então você pode retirar %(item)s até %(new)s."
+
+#: templates/notifications/emails/deadline_moved.txt:3
+#, python-format
+msgid ""
+"%(library)s will be closed on %(old)s, so the new due date for %(item)s is "
+"%(new)s."
+msgstr "A %(library)s estará fechada em %(old)s, então a nova data de devolução de %(item)s é %(new)s."
+
+#: templates/notifications/emails/deadline_moved.txt:5
+msgid "Nothing else changes. You can see your loans on Hub dos Livros."
+msgstr "Nada mais muda. Você pode ver seus empréstimos no Hub dos Livros."
+
 #: templates/notifications/emails/due_soon.txt:3
 #, python-format
 msgid "%(item)s, borrowed from %(library)s, is due on %(date)s."
@@ -2541,14 +2702,18 @@ msgstr ""
 msgid ""
 "%(library)s now keeps %(item)s for reading at the library only, so it is no "
 "longer lent. Your place in the waiting line was cancelled."
-msgstr "A %(library)s agora deixa %(item)s só para consulta local, então ele não é mais emprestado. Seu lugar na fila de espera foi cancelado."
+msgstr ""
+"A %(library)s agora deixa %(item)s só para consulta local, então ele não é "
+"mais emprestado. Seu lugar na fila de espera foi cancelado."
 
 #: templates/notifications/emails/local_only.txt:3
 #, python-format
 msgid ""
 "%(library)s now keeps %(item)s for reading at the library only, so it is no "
 "longer lent. Your request waiting for pickup was cancelled."
-msgstr "A %(library)s agora deixa %(item)s só para consulta local, então ele não é mais emprestado. Seu pedido aguardando retirada foi cancelado."
+msgstr ""
+"A %(library)s agora deixa %(item)s só para consulta local, então ele não é "
+"mais emprestado. Seu pedido aguardando retirada foi cancelado."
 
 #: templates/notifications/emails/local_only.txt:5
 msgid "You can still read it at the library during its opening hours."

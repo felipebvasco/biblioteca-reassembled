@@ -83,7 +83,7 @@ def test_profile_rules_apply_at_pickup_and_stay_with_the_loan(
     loan_id = request_book(client_for(member), library, book).json()["id"]
     pickup(client_for(worker), library, loan_id)
     loan = Loan.objects.get(pk=loan_id)
-    assert loan.due_date == add_days(timezone.localdate(), 3)
+    assert loan.due_date == add_days(timezone.localdate(), 3, library)
     renew = client_for(member).post(reverse("loan-renew", args=[loan_id]))
     assert renew.json()["code"] == "no_renewals_left"
 
