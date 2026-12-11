@@ -12,6 +12,8 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from apps.core.mail import format_phone
+
 INK = HexColor("#1F2232")
 ACCENT = HexColor("#8E5F5B")
 LINE = HexColor("#E3BAC6")
@@ -24,6 +26,16 @@ def _date(value: str | None) -> str:
         parsed = datetime.fromisoformat(value)
         return formats.date_format(parsed, "SHORT_DATETIME_FORMAT")
     return formats.date_format(date.fromisoformat(value), "SHORT_DATE_FORMAT")
+
+
+def _cpf(digits: str) -> str:
+    if len(digits) != 11:
+        return digits
+    return f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}"
+
+
+def _cep(digits: str) -> str:
+    return f"{digits[:5]}-{digits[5:]}" if len(digits) == 8 else digits
 
 
 def _money(value: str | None) -> str:
@@ -90,10 +102,10 @@ def export_pdf(data: dict, language: str | None) -> bytes:
                 [_("Data"), _("Value")],
                 [
                     [_("Full name"), a["full_name"]],
-                    ["CPF", a["cpf"]],
+                    ["CPF", _cpf(a["cpf"])],
                     [_("Email"), a["email"]],
                     [_("Birth date"), _date(a["birth_date"])],
-                    [_("Phone"), a["phone"] or "—"],
+                    [_("Phone"), format_phone(a["phone"]) or "—"],
                     [
                         _("Address"),
                         ", ".join(
@@ -103,7 +115,7 @@ def export_pdf(data: dict, language: str | None) -> bytes:
                                 address["complement"],
                                 address["neighborhood"],
                                 f"{address['city']}/{address['state']}" if address["city"] else "",
-                                address["cep"],
+                                _cep(address["cep"]),
                             ]
                             if p
                         )
@@ -123,8 +135,8 @@ def export_pdf(data: dict, language: str | None) -> bytes:
                     [_("Data"), _("Value")],
                     [
                         [_("Full name"), g["full_name"]],
-                        ["CPF", g["cpf"]],
-                        [_("Phone"), g["phone"]],
+                        ["CPF", _cpf(g["cpf"])],
+                        [_("Phone"), format_phone(g["phone"])],
                         [_("Email"), g["email"]],
                     ],
                     [45, 125],
