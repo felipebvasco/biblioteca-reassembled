@@ -132,6 +132,7 @@ export function BookDetailPage() {
               available={book.copies_available}
               restricted={book.age_restricted}
               active={book.is_active}
+              rule={book.loan_rule}
               onChange={reload}
             />
             {isStaff && (

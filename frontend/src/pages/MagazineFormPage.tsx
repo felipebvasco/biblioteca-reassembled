@@ -27,6 +27,7 @@ import { AGE_RATINGS, catalogApi, magazinesApi, type AgeRating, type Magazine } 
 import { useAuth } from '../auth/useAuth'
 import { ArrowLeftIcon } from '../components/icons'
 import { NewGenreModal } from '../components/NewGenreModal'
+import { RuleProfilePicker } from '../components/RuleProfilePicker'
 import { useApiData } from '../hooks/useApiData'
 
 interface FormValues {
@@ -40,6 +41,7 @@ interface FormValues {
   shelf_location: string
   classification: string
   replacement_value: number | string
+  rule_profile: string
 }
 
 function initialValues(magazine: Magazine | null): FormValues {
@@ -55,6 +57,7 @@ function initialValues(magazine: Magazine | null): FormValues {
     classification: magazine?.classification ?? '',
     replacement_value:
       magazine?.replacement_value == null ? '' : Number(magazine.replacement_value),
+    rule_profile: magazine?.rule_profile == null ? '' : String(magazine.rule_profile),
   }
 }
 
@@ -107,6 +110,7 @@ function MagazineForm({ libraryId, magazine }: { libraryId: number; magazine: Ma
       shelf_location: values.shelf_location.trim(),
       classification: values.classification.trim(),
       replacement_value: values.replacement_value === '' ? null : Number(values.replacement_value),
+      rule_profile: values.rule_profile === '' ? null : Number(values.rule_profile),
     }
     try {
       const saved = magazine
@@ -229,6 +233,17 @@ function MagazineForm({ libraryId, magazine }: { libraryId: number; magazine: Ma
                 />
               </SimpleGrid>
             </Stack>
+          </Card>
+
+          <Card>
+            <RuleProfilePicker
+              libraryId={libraryId}
+              kind="magazine"
+              value={form.values.rule_profile}
+              savedValue={magazine?.rule_profile == null ? '' : String(magazine.rule_profile)}
+              impact={magazine?.local_only_impact}
+              onChange={(value) => form.setFieldValue('rule_profile', value)}
+            />
           </Card>
 
           {formError && <Alert color="red">{formError}</Alert>}

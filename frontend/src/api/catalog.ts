@@ -1,5 +1,5 @@
 import { api, apiUpload } from './client'
-import type { MyLoan, MyReservation } from './loans'
+import type { LoanRule, MyLoan, MyReservation } from './loans'
 
 export type AgeRating = 'L' | '10' | '12' | '14' | '16' | '18'
 export const AGE_RATINGS: AgeRating[] = ['L', '10', '12', '14', '16', '18']
@@ -30,6 +30,8 @@ export interface BookSummary {
   copies_available: number
   /** Rated above the logged-in person's age: visible, but not for borrowing. */
   age_restricted: boolean
+  /** What differs from the library's general loan rule. */
+  loan_rule: LoanRule
   is_active: boolean
 }
 
@@ -43,6 +45,10 @@ export interface Book extends BookSummary {
   shelf_location: string
   classification: string
   replacement_value: string | null
+  /** The book's loan rule profile; null: the library's general rule. */
+  rule_profile: number | null
+  /** Staff only: what a reading-only rule would cancel now. */
+  local_only_impact?: LocalOnlyImpact
   /** The logged-in person's open request or loan of this book. */
   my_loan?: MyLoan | null
   my_reservation?: MyReservation | null
@@ -116,6 +122,7 @@ export interface BookInput {
   shelf_location: string
   classification: string
   replacement_value: number | null
+  rule_profile?: number | null
   cover_token?: string
   copies?: number
   acquisition?: Acquisition
@@ -202,7 +209,13 @@ export interface MagazineSummary {
   copies_total: number
   copies_available: number
   age_restricted: boolean
+  loan_rule: LoanRule
   is_active: boolean
+}
+
+export interface LocalOnlyImpact {
+  requests: number
+  lines: number
 }
 
 export interface Issue {
@@ -229,6 +242,8 @@ export interface Magazine extends MagazineSummary {
   shelf_location: string
   classification: string
   replacement_value: string | null
+  rule_profile: number | null
+  local_only_impact?: LocalOnlyImpact
   issues: Issue[]
 }
 
@@ -247,6 +262,7 @@ export interface MagazineInput {
   shelf_location: string
   classification: string
   replacement_value: number | null
+  rule_profile?: number | null
 }
 
 export interface IssueInput {

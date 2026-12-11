@@ -34,6 +34,7 @@ import { AgeRatingBadge } from '../components/AgeRatingBadge'
 import { BookCover } from '../components/BookCover'
 import { LockIcon, PlusIcon, SearchIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
+import { memberRule } from '../utils/loanRules'
 
 type Kind = 'books' | 'magazines'
 
@@ -220,12 +221,38 @@ function Availability({ item }: { item: BookSummary | MagazineSummary }) {
       </Group>
     )
   }
+  if (item.loan_rule?.local_only) {
+    return (
+      <Text size="xs" fw={700} c="dimmed">
+        {t('rules.readHere')}
+      </Text>
+    )
+  }
+  const rule = memberRule(item.loan_rule, t)
   return (
-    <Text size="xs" fw={700} c={item.copies_available > 0 ? 'green' : 'dimmed'}>
-      {item.copies_available > 0
-        ? t('catalog.available', { available: item.copies_available, total: item.copies_total })
-        : t('catalog.unavailable')}
-    </Text>
+    <>
+      <Text size="xs" fw={700} c={item.copies_available > 0 ? 'green' : 'dimmed'}>
+        {item.copies_available > 0
+          ? t('catalog.available', { available: item.copies_available, total: item.copies_total })
+          : t('catalog.unavailable')}
+      </Text>
+      {rule && (
+        <Text size="xs" c="dimmed">
+          {rule}
+        </Text>
+      )}
+    </>
+  )
+}
+
+/** "Consulta local": the item is not lent. */
+function LocalOnlyBadge({ item }: { item: BookSummary | MagazineSummary }) {
+  const { t } = useTranslation()
+  if (!item.loan_rule?.local_only) return null
+  return (
+    <Badge color="yellow" size="sm">
+      {t('rules.localBadge')}
+    </Badge>
   )
 }
 
@@ -243,6 +270,7 @@ function MagazineCard({ magazine, libraryId }: { magazine: MagazineSummary; libr
         <BookCover src={magazine.cover_url} title={magazine.title} />
         <Group gap={6} mt={4}>
           <AgeRatingBadge rating={magazine.age_rating} />
+          <LocalOnlyBadge item={magazine} />
           {!magazine.is_active && (
             <Badge color="gray" size="sm">
               {t('catalog.inactive')}
@@ -275,6 +303,7 @@ function BookCard({ book, libraryId }: { book: BookSummary; libraryId: number })
         <BookCover src={book.cover_url} title={book.title} />
         <Group gap={6} mt={4}>
           <AgeRatingBadge rating={book.age_rating} />
+          <LocalOnlyBadge item={book} />
           {!book.is_active && (
             <Badge color="gray" size="sm">
               {t('catalog.inactive')}

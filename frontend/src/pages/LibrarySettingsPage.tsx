@@ -8,6 +8,7 @@ import { useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { loansApi, type LoanSettings } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
+import { LoanProfilesSection } from '../components/LoanProfilesSection'
 import { useApiData } from '../hooks/useApiData'
 import { MONEY_INPUT } from '../utils/money'
 
@@ -20,7 +21,7 @@ export function LibrarySettingsPage() {
   return <SettingsForm key={libraryId} libraryId={libraryId} initial={initial} />
 }
 
-type RuleField = Exclude<keyof LoanSettings, 'default_replacement_value'>
+type RuleField = Exclude<keyof LoanSettings, 'default_replacement_value' | 'fine_days'>
 
 const FIELDS: { name: RuleField; min: number; max: number }[] = [
   { name: 'loan_days', min: 1, max: 90 },
@@ -39,7 +40,11 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
   const form = useForm<LoanSettings>({
     initialValues: initial,
     validate: Object.fromEntries(
-      [...FIELDS, { name: 'default_replacement_value', min: 1, max: 10000 }].map(
+      [
+        ...FIELDS,
+        { name: 'default_replacement_value', min: 1, max: 10000 },
+        { name: 'fine_days', min: 5, max: 120 },
+      ].map(
         ({ name, min, max }) => [
           name,
           (value: number | string) =>
@@ -109,9 +114,17 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
                 max={10000}
                 {...form.getInputProps('default_replacement_value')}
               />
+              <NumberInput
+                label={t('settings.fine_days')}
+                description={t('settings.fine_daysHint')}
+                min={5}
+                max={120}
+                allowDecimal={false}
+                {...form.getInputProps('fine_days')}
+              />
             </SimpleGrid>
             <Text size="sm" c="dimmed">
-              {t('settings.finesHint')}
+              {t('settings.finesHint', { count: form.getInitialValues().fine_days })}
             </Text>
             {error && <Alert color="red">{error}</Alert>}
             <Group justify="flex-end">
@@ -122,6 +135,7 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
           </Stack>
         </Card>
       </form>
+      <LoanProfilesSection libraryId={libraryId} general={form.getInitialValues()} />
     </Stack>
   )
 }
