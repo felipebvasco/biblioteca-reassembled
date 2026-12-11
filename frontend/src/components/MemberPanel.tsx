@@ -54,9 +54,12 @@ export function MemberPanel({
             </Text>
           </div>
         </Group>
-        <Button variant="subtle" size="xs" onClick={onClose}>
-          {t('circulation.close')}
-        </Button>
+        {/* In a pop-up the window's own X closes it, so the button is only shown inline. */}
+        {onClose && (
+          <Button variant="subtle" size="xs" onClick={onClose}>
+            {t('circulation.close')}
+          </Button>
+        )}
       </Group>
       {panel.has_overdue && <Alert color="red">{t('circulation.memberOverdue')}</Alert>}
       <MemberBlockSection
