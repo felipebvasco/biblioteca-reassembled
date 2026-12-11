@@ -12,7 +12,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import { useDebouncedValue } from '@mantine/hooks'
+import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -66,6 +66,42 @@ export function LibraryLoansPage() {
   }
 
   const counts = data?.counts
+  const phone = useMediaQuery('(max-width: 48em)')
+
+  function deadline(loan: StaffLoan) {
+    if (loan.status === 'requested') return <DueCountdown date={loan.hold_until} kind="pickup" compact />
+    if (!loan.due_date) return null
+    return (
+      <div>
+        <DueCountdown date={loan.due_date} compact />
+        {loan.accrued_fee && Number(loan.accrued_fee) > 0 && (
+          <Text size="xs" c="red">
+            {t('fines.accrued', { amount: brl(loan.accrued_fee, language) })}
+          </Text>
+        )}
+      </div>
+    )
+  }
+
+  function actions(loan: StaffLoan) {
+    if (loan.status !== 'requested') {
+      return (
+        <Button size="xs" onClick={() => setCheck({ loan, action: 'return' })}>
+          {t('circulation.registerReturn')}
+        </Button>
+      )
+    }
+    return (
+      <>
+        <Button size="xs" onClick={() => setCheck({ loan, action: 'pickup' })}>
+          {t('circulation.confirmPickup')}
+        </Button>
+        <Button size="xs" variant="subtle" color="red" onClick={() => void cancel(loan)}>
+          {t('circulation.cancelRequest')}
+        </Button>
+      </>
+    )
+  }
   const pages = data ? Math.max(1, Math.ceil(data.count / PAGE_SIZE)) : 1
 
   return (
@@ -123,6 +159,41 @@ export function LibraryLoansPage() {
         <Text c="dimmed" ta="center" py="xl">
           {q ? t('libraryLoans.noResults') : t(`libraryLoans.empty.${status}`)}
         </Text>
+      ) : phone ? (
+        // Phones: one card per loan, so nothing sits off screen.
+        <Stack gap="sm">
+          {data.results.map((loan) => (
+            <Card key={loan.id} padding="md">
+              <Stack gap={8}>
+                <Group justify="space-between" align="flex-start" wrap="nowrap">
+                  <div style={{ minWidth: 0 }}>
+                    <Text fw={700} size="sm">
+                      {itemTitle(loan, t)}
+                    </Text>
+                    <Text size="xs" c="dimmed" ff="monospace">
+                      {formatRegistration(loan.registration_number)}
+                    </Text>
+                  </div>
+                  {loan.status === 'requested' && (
+                    <Badge color="lilac" variant="light" style={{ flexShrink: 0 }}>
+                      {t('loanStatus.requested')}
+                    </Badge>
+                  )}
+                </Group>
+                <Text size="sm">
+                  {loan.member.full_name}{' '}
+                  <Text span size="xs" c="dimmed">
+                    · CPF {formatCpf(loan.member.cpf)}
+                  </Text>
+                </Text>
+                {deadline(loan)}
+                <Group gap={6}>
+                  {actions(loan)}
+                </Group>
+              </Stack>
+            </Card>
+          ))}
+        </Stack>
       ) : (
         <Card p={0}>
           <Table.ScrollContainer minWidth={860}>
@@ -170,20 +241,7 @@ export function LibraryLoansPage() {
                       )}
                     </Table.Td>
                     <Table.Td>
-                      {loan.status === 'requested' ? (
-                        <DueCountdown date={loan.hold_until} kind="pickup" compact />
-                      ) : (
-                        loan.due_date && (
-                          <>
-                            <DueCountdown date={loan.due_date} compact />
-                            {loan.accrued_fee && Number(loan.accrued_fee) > 0 && (
-                              <Text size="xs" c="red">
-                                {t('fines.accrued', { amount: brl(loan.accrued_fee, language) })}
-                              </Text>
-                            )}
-                          </>
-                        )
-                      )}
+                      {deadline(loan)}
                     </Table.Td>
                     <Table.Td>
                       <Text size="sm">
@@ -194,25 +252,7 @@ export function LibraryLoansPage() {
                     </Table.Td>
                     <Table.Td>
                       <Group gap={6} justify="flex-end" wrap="nowrap">
-                        {loan.status === 'requested' ? (
-                          <>
-                            <Button size="xs" onClick={() => setCheck({ loan, action: 'pickup' })}>
-                              {t('circulation.confirmPickup')}
-                            </Button>
-                            <Button
-                              size="xs"
-                              variant="subtle"
-                              color="red"
-                              onClick={() => void cancel(loan)}
-                            >
-                              {t('circulation.cancelRequest')}
-                            </Button>
-                          </>
-                        ) : (
-                          <Button size="xs" onClick={() => setCheck({ loan, action: 'return' })}>
-                            {t('circulation.registerReturn')}
-                          </Button>
-                        )}
+                        {actions(loan)}
                       </Group>
                     </Table.Td>
                   </Table.Tr>
