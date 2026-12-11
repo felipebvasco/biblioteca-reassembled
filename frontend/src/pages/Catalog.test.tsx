@@ -162,6 +162,8 @@ describe('catalog', () => {
           synopsis: '',
           shelf_location: '',
           classification: '',
+          replacement_value: null,
+          default_replacement_value: '50.00',
         },
       },
       'GET /api/libraries/2/books/9/copies/': { body: [] },
@@ -183,6 +185,8 @@ describe('catalog', () => {
     await user.click(screen.getByRole('button', { name: 'Cadastrar livro' }))
 
     expect(await screen.findByRole('heading', { name: 'O Cemitério' })).toBeInTheDocument()
+    // No value of its own: the library's default, marked as such.
+    expect(screen.getByText(/R\$\s50,00 \(padrão da biblioteca\)/)).toBeInTheDocument()
     expect(requestBody(fetchMock, 'POST /api/libraries/2/books/')).toMatchObject({
       isbn: '9788581050393',
       title: 'O Cemitério',

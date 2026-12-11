@@ -90,7 +90,19 @@ class BookListSerializer(serializers.ModelSerializer):
         return is_age_restricted(request.user if request else None, book)
 
 
+def library_default_value(serializer: serializers.Serializer, item) -> str:
+    """The library's default replacement value, used when the item has none of its own."""
+    from apps.loans.rules import general_rules
+
+    return str(general_rules(item.library).default_replacement_value)
+
+
 class BookDetailSerializer(BookListSerializer):
+    default_replacement_value = serializers.SerializerMethodField()
+
+    def get_default_replacement_value(self, book: Book) -> str:
+        return library_default_value(self, book)
+
     class Meta(BookListSerializer.Meta):
         fields = [
             *BookListSerializer.Meta.fields,
@@ -103,6 +115,7 @@ class BookDetailSerializer(BookListSerializer):
             "shelf_location",
             "classification",
             "replacement_value",
+            "default_replacement_value",
             "rule_profile",
         ]
 
@@ -289,6 +302,10 @@ class IssueSerializer(serializers.ModelSerializer):
 
 class MagazineDetailSerializer(MagazineListSerializer):
     issn = serializers.SerializerMethodField()
+    default_replacement_value = serializers.SerializerMethodField()
+
+    def get_default_replacement_value(self, magazine: Magazine) -> str:
+        return library_default_value(self, magazine)
 
     class Meta(MagazineListSerializer.Meta):
         fields = [
@@ -299,6 +316,7 @@ class MagazineDetailSerializer(MagazineListSerializer):
             "shelf_location",
             "classification",
             "replacement_value",
+            "default_replacement_value",
             "rule_profile",
         ]
 

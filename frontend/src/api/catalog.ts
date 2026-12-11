@@ -45,6 +45,8 @@ export interface Book extends BookSummary {
   shelf_location: string
   classification: string
   replacement_value: string | null
+  /** The library's default, which applies when replacement_value is null. */
+  default_replacement_value: string
   /** The book's loan rule profile; null: the library's general rule. */
   rule_profile: number | null
   /** Staff only: what a reading-only rule would cancel now. */
@@ -242,6 +244,7 @@ export interface Magazine extends MagazineSummary {
   shelf_location: string
   classification: string
   replacement_value: string | null
+  default_replacement_value: string
   rule_profile: number | null
   local_only_impact?: LocalOnlyImpact
   issues: Issue[]

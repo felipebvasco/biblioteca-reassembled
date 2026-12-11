@@ -466,7 +466,8 @@
     "kind": "Tipo de item",
     "replacementHint": "Base das multas por atraso, dano ou perda. Vazio: usa o valor padrão da biblioteca.",
     "replacementPlaceholder": "Padrão da biblioteca",
-    "lookupPartial": "Não foi possível consultar {{services}} agora (pode ser o limite diário de consultas). Alguns dados podem estar faltando: busque de novo em alguns minutos ou preencha à mão."
+    "lookupPartial": "Não foi possível consultar {{services}} agora (pode ser o limite diário de consultas). Alguns dados podem estar faltando: busque de novo em alguns minutos ou preencha à mão.",
+    "libraryDefault": "{{value}} (padrão da biblioteca)"
   },
   "magazines": {
     "add": "Cadastrar revista",

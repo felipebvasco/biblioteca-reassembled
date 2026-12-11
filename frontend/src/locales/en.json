@@ -466,7 +466,8 @@
     "kind": "Type of item",
     "replacementHint": "Base for late, damage and loss fees. Empty: the library's default value.",
     "replacementPlaceholder": "Library default",
-    "lookupPartial": "Couldn't reach {{services}} right now (it may be the daily query limit). Some data may be missing: search again in a few minutes or fill it in by hand."
+    "lookupPartial": "Couldn't reach {{services}} right now (it may be the daily query limit). Some data may be missing: search again in a few minutes or fill it in by hand.",
+    "libraryDefault": "{{value}} (library default)"
   },
   "magazines": {
     "add": "Register magazine",

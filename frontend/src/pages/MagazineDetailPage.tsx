@@ -75,7 +75,9 @@ export function MagazineDetailPage() {
     ['catalog.fields.shelf_location', magazine.shelf_location],
     [
       'catalog.fields.replacement_value',
-      magazine.replacement_value === null ? '' : brl(magazine.replacement_value),
+      magazine.replacement_value === null
+        ? t('catalog.libraryDefault', { value: brl(magazine.default_replacement_value) })
+        : brl(magazine.replacement_value),
     ],
   ]
 
