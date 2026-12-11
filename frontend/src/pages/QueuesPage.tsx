@@ -37,6 +37,7 @@ export function QueuesPage() {
   const { data: lines, reload } = useApiData(
     () => loansApi.queues(libraryId, q),
     `${libraryId}/${q}`,
+    { refreshOnFocus: true },
   )
 
   return (

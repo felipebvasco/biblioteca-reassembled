@@ -49,6 +49,7 @@ export function LibraryLoansPage() {
   const { data, reload } = useApiData(
     () => loansApi.libraryLoans(libraryId, { status, q, page }),
     JSON.stringify([libraryId, status, q, page]),
+    { refreshOnFocus: true },
   )
 
   async function cancel(loan: StaffLoan) {

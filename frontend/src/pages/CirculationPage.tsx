@@ -42,6 +42,7 @@ export function CirculationPage() {
   const { data: overview } = useApiData(
     () => loansApi.overview(libraryId),
     `${libraryId}/${version}`,
+    { refreshOnFocus: true },
   )
   const { data: panel } = useApiData(
     () => (memberId ? loansApi.member(libraryId, memberId) : Promise.resolve(null)),
