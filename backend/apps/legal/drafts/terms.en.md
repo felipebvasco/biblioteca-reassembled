@@ -14,11 +14,11 @@ The Platform is a management system used by **independent private libraries**. E
 - The information you provide must be **true and up to date**.
 - You are responsible for keeping your password secret and for activity carried out with your account.
 - You must **confirm your email** before your first login.
-- People aged **15 to 17** may register only with approval from library staff and with a legal guardian's details. People under 15 may not register.
+- People aged **15 to 17** may register by giving a legal guardian's details. Joining each library needs approval from its staff. People under 15 may not register.
 
 ## 4. Using the libraries
 
-- You may join one or more libraries. Joining is immediate.
+- You may join one or more libraries. Joining is immediate for adults; for minors, it needs approval from each library's staff.
 - Loans, renewals, reservations and returns follow each library's rules.
 - **Fines** may be charged for late returns and for damaged or lost books, at the amounts set by the library. Fines of underage members are billed to their legal guardian.
 - A library may block a member, for example for late returns or unpaid fines.
