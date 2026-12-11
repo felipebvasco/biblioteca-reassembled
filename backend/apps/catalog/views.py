@@ -178,6 +178,24 @@ class StashedCover(StaffMixin, APIView):
 # --- Books ------------------------------------------------------------------------------
 
 
+def local_only_impact(items) -> dict:
+    """For the warning in the staff form: what a reading-only rule would cancel."""
+    from apps.loans.services import local_only_impact as impact
+
+    requests, lines = impact(items)
+    return {"requests": requests, "lines": lines}
+
+
+def local_only_now(item, data: dict) -> bool:
+    """Whether this change moves a book or magazine title to a reading-only profile."""
+    if "rule_profile" not in data:
+        return False
+    new = data["rule_profile"]
+    old = item.rule_profile if item.rule_profile_id else None
+    was_local = old is not None and old.is_active and old.local_only
+    return new is not None and new.local_only and not was_local
+
+
 class BookPagination(PageNumberPagination):
     page_size = 24
 
@@ -191,7 +209,11 @@ class BookListCreate(LibraryScopedMixin, APIView):
     def get(self, request: Request, library_id: int) -> Response:
         library = self.get_library()
         is_staff = staff_role_in(request.user, library) is not None
-        books = Book.objects.filter(library=library).prefetch_related("genres")
+        books = (
+            Book.objects.filter(library=library)
+            .select_related("rule_profile", "library")
+            .prefetch_related("genres")
+        )
         if not (is_staff and request.query_params.get("inactive") == "1"):
             books = books.filter(is_active=True)
         params = request.query_params
@@ -217,7 +239,10 @@ class BookListCreate(LibraryScopedMixin, APIView):
             books = books.filter(age_rating__in=allowed)
         books = with_copy_counts(books.distinct())
         if params.get("available") == "1":
-            books = books.filter(copies_available__gt=0)
+            # Available to borrow: a free copy, and not for reading at the library only.
+            books = books.filter(copies_available__gt=0).exclude(
+                rule_profile__is_active=True, rule_profile__local_only=True
+            )
         paginator = BookPagination()
         page = paginator.paginate_queryset(books.order_by("title", "id"), request, view=self)
         data = BookListSerializer(page, many=True, context={"request": request}).data
@@ -270,6 +295,7 @@ class BookDetail(LibraryScopedMixin, APIView):
         data["my_reservation"] = my_reservations(request.user, book=book).get(book.id)
         if staff_role_in(request.user, book.library) is not None:
             data["queue_length"] = queue_length({"book": book})
+            data["local_only_impact"] = local_only_impact([book])
         return Response(data)
 
     def patch(self, request: Request, library_id: int, book_id: int) -> Response:
@@ -288,11 +314,17 @@ class BookDetail(LibraryScopedMixin, APIView):
             if k not in ("cover_token", "copies", "acquisition", "acquired_on")
         }
         genres = data.pop("genres", None)
-        for field, value in data.items():
-            setattr(book, field, value)
-        book.save()
-        if genres is not None:
-            book.genres.set(genres)
+        became_local_only = local_only_now(book, data)
+        with transaction.atomic():
+            for field, value in data.items():
+                setattr(book, field, value)
+            book.save()
+            if genres is not None:
+                book.genres.set(genres)
+            if became_local_only:
+                from apps.loans.services import cancel_local_only
+
+                cancel_local_only([book])
         if was_active != book.is_active:
             action = Action.BOOK_REACTIVATED if book.is_active else Action.BOOK_DEACTIVATED
         else:

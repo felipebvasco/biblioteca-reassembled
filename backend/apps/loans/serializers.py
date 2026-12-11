@@ -1,9 +1,10 @@
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.catalog.models import CopyCondition
 
-from .models import Loan, LoanSettings, LoanStatus, Reservation
+from .models import Loan, LoanRuleProfile, LoanSettings, LoanStatus, Reservation
 
 
 class LoanSettingsSerializer(serializers.ModelSerializer):
@@ -16,16 +17,39 @@ class LoanSettingsSerializer(serializers.ModelSerializer):
             "pickup_days",
             "max_reservations",
             "default_replacement_value",
+            "fine_days",
         ]
 
 
+class LoanProfileSerializer(serializers.ModelSerializer):
+    """A rule profile; empty rule fields follow the library's general rule."""
+
+    items = serializers.IntegerField(read_only=True, default=0)
+
+    class Meta:
+        model = LoanRuleProfile
+        fields = ["id", "name", "local_only", "loan_days", "renewals_allowed", "fine_days", "items"]
+
+    def validate_name(self, value: str) -> str:
+        name = value.strip()
+        if not name:
+            raise serializers.ValidationError(_("Give the profile a name."))
+        others = LoanRuleProfile.objects.filter(
+            library=self.context["library"], is_active=True, name__iexact=name
+        )
+        if self.instance is not None:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise serializers.ValidationError(
+                _("This library already has a profile with this name.")
+            )
+        return name
+
+
 def renewals_allowed(loan: Loan) -> int:
-    rules = getattr(loan.library, "loan_settings", None)
-    return (
-        rules.renewals_allowed
-        if rules
-        else LoanSettings._meta.get_field("renewals_allowed").default
-    )
+    from .rules import loan_rules
+
+    return loan_rules(loan).renewals_allowed
 
 
 def item_of(loan: Loan) -> dict:

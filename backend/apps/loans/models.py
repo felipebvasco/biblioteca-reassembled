@@ -35,6 +35,11 @@ class LoanSettings(models.Model):
     max_reservations = models.PositiveSmallIntegerField(
         _("reservations per member"), default=3, validators=[MaxValueValidator(10)]
     )
+    fine_days = models.PositiveSmallIntegerField(
+        _("days late until the fine reaches the replacement value"),
+        default=30,
+        validators=[MinValueValidator(5), MaxValueValidator(120)],
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -43,6 +48,54 @@ class LoanSettings(models.Model):
 
     def __str__(self) -> str:
         return str(self.library)
+
+
+class LoanRuleProfile(models.Model):
+    """A named set of loan rules for some books or magazine titles (e.g. "Lançamento",
+    "Obra rara"). Empty fields follow the library's general rule (LoanSettings)."""
+
+    library = models.ForeignKey(
+        "libraries.Library", on_delete=models.CASCADE, related_name="loan_profiles"
+    )
+    name = models.CharField(_("name"), max_length=60)
+    local_only = models.BooleanField(
+        _("reading at the library only"),
+        default=False,
+        help_text=_("Not lent: the item can only be read at the library."),
+    )
+    loan_days = models.PositiveSmallIntegerField(
+        _("loan length (days)"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(90)],
+    )
+    renewals_allowed = models.PositiveSmallIntegerField(
+        _("renewals allowed"), null=True, blank=True, validators=[MaxValueValidator(10)]
+    )
+    fine_days = models.PositiveSmallIntegerField(
+        _("days late until the fine reaches the replacement value"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(5), MaxValueValidator(120)],
+    )
+    is_active = models.BooleanField(_("active"), default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("loan rule profile")
+        verbose_name_plural = _("loan rule profiles")
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["library", "name"],
+                condition=models.Q(is_active=True),
+                name="loans_profile_name_per_library",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class LoanStatus(models.TextChoices):
@@ -90,6 +143,11 @@ class Loan(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     closed_at = models.DateTimeField(_("cancelled or expired at"), null=True, blank=True)
+    # The rules in force at pickup: later changes apply only to new loans. Empty on loans
+    # from before rule profiles existed, which follow the library's current rule.
+    rule_loan_days = models.PositiveSmallIntegerField(null=True, blank=True)
+    rule_renewals = models.PositiveSmallIntegerField(null=True, blank=True)
+    rule_fine_days = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         verbose_name = _("loan")
@@ -122,6 +180,7 @@ class ReservationEnd(models.TextChoices):
     STAFF = "staff", _("Removed by staff")
     LEFT_LIBRARY = "left_library", _("Left the library")
     UNAVAILABLE = "unavailable", _("Item removed from the catalog")
+    LOCAL_ONLY = "local_only", _("Now for reading at the library only")
 
 
 class Reservation(models.Model):

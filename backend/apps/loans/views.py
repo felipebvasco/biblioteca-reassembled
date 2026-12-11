@@ -1,6 +1,7 @@
 from datetime import timedelta
 
-from django.db.models import F, Min, Q
+from django.db import transaction
+from django.db.models import Count, F, Min, Q
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -12,7 +13,7 @@ from rest_framework.views import APIView
 
 from apps.audit.log import record
 from apps.audit.models import Action
-from apps.catalog.models import Book, Copy, CopyCondition, Issue
+from apps.catalog.models import Book, Copy, CopyCondition, Issue, Magazine
 from apps.fines.serializers import FINE_RELATED, StaffFineSerializer
 from apps.fines.services import unsettled_fines
 from apps.libraries import cards
@@ -23,11 +24,20 @@ from apps.libraries.services import RuleViolation
 from apps.libraries.views import LibraryScopedMixin, rule_error
 
 from . import services
-from .models import Loan, LoanStatus, Reservation, ReservationEnd, ReservationStatus, open_loan_q
+from .models import (
+    Loan,
+    LoanRuleProfile,
+    LoanStatus,
+    Reservation,
+    ReservationEnd,
+    ReservationStatus,
+    open_loan_q,
+)
 from .serializers import (
     LOAN_RELATED,
     RESERVATION_RELATED,
     CheckSerializer,
+    LoanProfileSerializer,
     LoanSerializer,
     LoanSettingsSerializer,
     ReservationSerializer,
@@ -219,6 +229,118 @@ class LoanRules(LibraryScopedMixin, APIView):
             **serializer.validated_data,
         )
         return Response(serializer.data)
+
+
+def profiles_qs(library):
+    """The library's profiles, with how many active books and magazine titles use each."""
+    return (
+        LoanRuleProfile.objects.filter(library=library, is_active=True)
+        .annotate(
+            items=Count("books", filter=Q(books__is_active=True), distinct=True)
+            + Count("magazines", filter=Q(magazines__is_active=True), distinct=True)
+        )
+        .order_by("name")
+    )
+
+
+def profile_items(profile: LoanRuleProfile) -> list:
+    """Everything lent under a profile: its books and the issues of its magazine titles."""
+    books = list(Book.objects.filter(rule_profile=profile, is_active=True))
+    issues = list(
+        Issue.objects.filter(
+            magazine__rule_profile=profile, magazine__is_active=True
+        ).select_related("magazine")
+    )
+    return books + issues
+
+
+class LoanProfileMixin(LibraryScopedMixin):
+    """Staff read the profiles (to pick one for a book); owners and managers change them."""
+
+    permission_classes = [IsAuthenticated, HasLibraryRole]
+    allowed_roles = STAFF_ROLES
+
+    def can_edit(self, request: Request, library) -> bool:
+        from apps.libraries.access import staff_role_in
+
+        return staff_role_in(request.user, library) in {StaffRole.OWNER, StaffRole.MANAGER}
+
+
+class LoanProfileList(LoanProfileMixin, APIView):
+    def get(self, request: Request, library_id: int) -> Response:
+        return Response(LoanProfileSerializer(profiles_qs(self.get_library()), many=True).data)
+
+    def post(self, request: Request, library_id: int) -> Response:
+        library = self.get_library()
+        if not self.can_edit(request, library):
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        serializer = LoanProfileSerializer(data=request.data, context={"library": library})
+        serializer.is_valid(raise_exception=True)
+        profile = serializer.save(library=library)
+        record(
+            Action.LOAN_PROFILE_CREATED,
+            request=request._request,
+            library=library,
+            target=profile,
+            **serializer.validated_data,
+        )
+        return Response(
+            LoanProfileSerializer(profiles_qs(library).get(pk=profile.pk)).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class LoanProfileDetail(LoanProfileMixin, APIView):
+    def get_profile(self, library, profile_id: int) -> LoanRuleProfile:
+        return get_object_or_404(LoanRuleProfile, pk=profile_id, library=library, is_active=True)
+
+    def patch(self, request: Request, library_id: int, profile_id: int) -> Response:
+        library = self.get_library()
+        if not self.can_edit(request, library):
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        profile = self.get_profile(library, profile_id)
+        was_local = profile.local_only
+        serializer = LoanProfileSerializer(
+            profile, data=request.data, partial=True, context={"library": library}
+        )
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            profile = serializer.save()
+            cancelled = (0, 0)
+            if profile.local_only and not was_local:
+                cancelled = services.cancel_local_only(profile_items(profile))
+            record(
+                Action.LOAN_PROFILE_UPDATED,
+                request=request._request,
+                library=library,
+                target=profile,
+                requests_cancelled=cancelled[0],
+                lines_cancelled=cancelled[1],
+                **serializer.validated_data,
+            )
+        return Response(LoanProfileSerializer(profiles_qs(library).get(pk=profile.pk)).data)
+
+    def delete(self, request: Request, library_id: int, profile_id: int) -> Response:
+        """Deactivated, never erased (old audit events point to it); its books and magazine
+        titles go back to the general rule."""
+        library = self.get_library()
+        if not self.can_edit(request, library):
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        profile = self.get_profile(library, profile_id)
+        with transaction.atomic():
+            books = Book.objects.filter(rule_profile=profile).update(rule_profile=None)
+            magazines = Magazine.objects.filter(rule_profile=profile).update(rule_profile=None)
+            profile.is_active = False
+            profile.save(update_fields=["is_active"])
+            record(
+                Action.LOAN_PROFILE_DELETED,
+                request=request._request,
+                library=library,
+                target=profile,
+                books=books,
+                magazines=magazines,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # --- Staff (circulation desk) -----------------------------------------------------------------

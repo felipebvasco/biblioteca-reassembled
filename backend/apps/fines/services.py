@@ -1,7 +1,7 @@
 """Fines: computed when an item comes back late, damaged or lost, then paid or waived.
 
-Late fee: 1/30 of the item's replacement value per calendar day late, at most the
-replacement value (reached after 30 days). A loan gets one charge: the highest of the
+Late fee: the item's replacement value spread over the rule's fine days (30 by default),
+per calendar day late, at most the replacement value. A loan gets one charge: the highest of the
 late fee and the damage or loss fee.
 """
 
@@ -44,9 +44,11 @@ def late_fee(loan, on: date | None = None) -> tuple[int, Decimal]:
     """(days late, fee) if the item came back, or comes back, on the given day."""
     if loan.due_date is None:
         return 0, Decimal("0.00")
+    from apps.loans.rules import loan_rules
+
     days = max(0, ((on or timezone.localdate()) - loan.due_date).days)
     value = replacement_value(loan.copy)
-    return days, money(min(value * days / 30, value))
+    return days, money(min(value * days / loan_rules(loan).fine_days, value))
 
 
 def charge_on_return(loan, *, damage_fee: Decimal | None, lost: bool) -> Fine | None:

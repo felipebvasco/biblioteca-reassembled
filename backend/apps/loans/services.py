@@ -29,6 +29,7 @@ from .models import (
     ReservationStatus,
     open_loan_q,
 )
+from .rules import loan_rules, rules_for
 
 logger = logging.getLogger(__name__)
 
@@ -113,9 +114,17 @@ def waiting_line(item: Book | Issue):
     return Reservation.objects.filter(status=ReservationStatus.WAITING, **_item_filter(item))
 
 
+def local_only_violation() -> RuleViolation:
+    return RuleViolation(
+        "local_only", _("This item is for reading at the library only: it is not lent.")
+    )
+
+
 def borrow_block(member, item: Book | Issue) -> RuleViolation | None:
     """Why the member cannot borrow the item right now, or None."""
     library, rated, _active, _copies = item_parts(item)
+    if rules_for(item).local_only:
+        return local_only_violation()
     if is_age_restricted(member, rated):
         return RuleViolation("age_restricted", _("This item is not available for your age."))
     try:
@@ -150,6 +159,8 @@ def allocate(item: Book | Issue) -> list[Reservation]:
             end_reason=ReservationEnd.UNAVAILABLE,
         )
         return []
+    if rules_for(item).local_only:
+        return []  # its line was cancelled when it became local-only (cancel_local_only)
     rules = settings_for(library)
     served = []
     for reservation in line:
@@ -225,6 +236,8 @@ def request_loan(member, item: Book | Issue) -> Loan:
     rules = settings_for(library)
     if not active:
         raise RuleViolation("unavailable", _("This item is no longer in the catalog."))
+    if rules_for(item, rules).local_only:
+        raise local_only_violation()
     if is_age_restricted(member, rated):
         raise RuleViolation("age_restricted", _("This item is not available for your age."))
     _check_member_can_borrow(member, library, rules)
@@ -256,6 +269,8 @@ def reserve(member, item: Book | Issue) -> Reservation:
     rules = settings_for(library)
     if not active:
         raise RuleViolation("unavailable", _("This item is no longer in the catalog."))
+    if rules_for(item, rules).local_only:
+        raise local_only_violation()
     if is_age_restricted(member, rated):
         raise RuleViolation("age_restricted", _("This item is not available for your age."))
     if not is_member(member, library):
@@ -335,13 +350,27 @@ def _get_open(loan_id: int, library: Library, status: str) -> Loan:
 @transaction.atomic
 def confirm_pickup(loan_id: int, library: Library, *, by, condition: str, notes: str = "") -> Loan:
     loan = _get_open(loan_id, library, LoanStatus.REQUESTED)
-    rules = settings_for(library)
+    rules = rules_for(item_of_copy(loan.copy))
     today = timezone.localdate()
     loan.status = LoanStatus.ACTIVE
     loan.picked_up_at = timezone.now()
     loan.picked_up_by = by
     loan.due_date = add_days(today, rules.loan_days)
-    loan.save(update_fields=["status", "picked_up_at", "picked_up_by", "due_date"])
+    # Later rule changes apply only to new loans.
+    loan.rule_loan_days = rules.loan_days
+    loan.rule_renewals = rules.renewals_allowed
+    loan.rule_fine_days = rules.fine_days
+    loan.save(
+        update_fields=[
+            "status",
+            "picked_up_at",
+            "picked_up_by",
+            "due_date",
+            "rule_loan_days",
+            "rule_renewals",
+            "rule_fine_days",
+        ]
+    )
     record_condition(
         loan.copy, condition, source=ConditionSource.PICKUP, by=by, loan=loan, notes=notes
     )
@@ -361,7 +390,7 @@ def renew(loan_id: int, member) -> Loan:
         raise Loan.DoesNotExist
     if loan.status != LoanStatus.ACTIVE:
         raise RuleViolation("wrong_status", _("Only items on loan can be renewed."))
-    rules = settings_for(loan.library)
+    rules = loan_rules(loan)
     if loan.is_overdue:
         raise RuleViolation(
             "past_due",
@@ -393,6 +422,46 @@ def renew(loan_id: int, member) -> Loan:
     loan.due_date = add_days(loan.due_date, rules.loan_days)
     loan.save(update_fields=["renewals", "due_date"])
     return loan
+
+
+def cancel_local_only(items) -> tuple[int, int]:
+    """Items that just became reading-at-the-library-only: cancel the requests waiting for
+    pickup and the lines, telling each person. Loans already picked up go on until returned.
+    Returns (requests cancelled, places in line cancelled). Call inside a transaction."""
+    from apps.notifications import notify
+
+    now = timezone.now()
+    requests = lines = 0
+    for item in items:
+        library = item_parts(item)[0]
+        lock_library(library)
+        for loan in Loan.objects.filter(
+            status=LoanStatus.REQUESTED, copy__in=item_parts(item)[3]
+        ).select_for_update():
+            loan.status = LoanStatus.CANCELLED
+            loan.closed_at = now
+            loan.save(update_fields=["status", "closed_at"])
+            notify.after_commit(notify.request_local_only, loan.pk)
+            requests += 1
+        for reservation in waiting_line(item).select_for_update():
+            reservation.status = ReservationStatus.CANCELLED
+            reservation.closed_at = now
+            reservation.end_reason = ReservationEnd.LOCAL_ONLY
+            reservation.save(update_fields=["status", "closed_at", "end_reason"])
+            notify.after_commit(notify.line_local_only, reservation.pk)
+            lines += 1
+    return requests, lines
+
+
+def local_only_impact(items) -> tuple[int, int]:
+    """(requests waiting for pickup, people in line) that cancel_local_only would cancel."""
+    requests = lines = 0
+    for item in items:
+        requests += Loan.objects.filter(
+            status=LoanStatus.REQUESTED, copy__in=item_parts(item)[3]
+        ).count()
+        lines += waiting_line(item).count()
+    return requests, lines
 
 
 @transaction.atomic

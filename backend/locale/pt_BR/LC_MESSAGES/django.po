@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 14:40-0300\n"
+"POT-Creation-Date: 2026-12-11 16:23-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,13 +18,13 @@ msgstr ""
 msgid "Personal data"
 msgstr "Dados pessoais"
 
-#: apps/accounts/admin.py:28 apps/accounts/export_pdf.py:98
+#: apps/accounts/admin.py:28 apps/accounts/export_pdf.py:110
 msgid "Address"
 msgstr "Endereço"
 
-#: apps/accounts/admin.py:32 apps/accounts/export_pdf.py:160
-#: apps/accounts/export_pdf.py:192 apps/accounts/export_pdf.py:208
-#: apps/accounts/export_pdf.py:222
+#: apps/accounts/admin.py:32 apps/accounts/export_pdf.py:172
+#: apps/accounts/export_pdf.py:204 apps/accounts/export_pdf.py:220
+#: apps/accounts/export_pdf.py:234
 msgid "Status"
 msgstr "Situação"
 
@@ -90,216 +90,216 @@ msgstr "Entrar para cancelar"
 msgid "Account deletion cancelled - Hub dos Livros"
 msgstr "Exclusão da conta cancelada - Hub dos Livros"
 
-#: apps/accounts/export_pdf.py:60
+#: apps/accounts/export_pdf.py:72
 msgid "Nothing recorded."
 msgstr "Nada registrado."
 
-#: apps/accounts/export_pdf.py:81 apps/accounts/export_pdf.py:286
+#: apps/accounts/export_pdf.py:93 apps/accounts/export_pdf.py:298
 msgid "My data on Hub dos Livros"
 msgstr "Meus dados no Hub dos Livros"
 
-#: apps/accounts/export_pdf.py:83
+#: apps/accounts/export_pdf.py:95
 #, python-format
 msgid "Copy generated on %(date)s, as provided for in the LGPD (Art. 18)."
 msgstr "Cópia gerada em %(date)s, como prevê a LGPD (art. 18)."
 
-#: apps/accounts/export_pdf.py:88
+#: apps/accounts/export_pdf.py:100
 msgid "Account"
 msgstr "Conta"
 
-#: apps/accounts/export_pdf.py:90 apps/accounts/export_pdf.py:123
+#: apps/accounts/export_pdf.py:102 apps/accounts/export_pdf.py:135
 msgid "Data"
 msgstr "Dado"
 
-#: apps/accounts/export_pdf.py:90 apps/accounts/export_pdf.py:123
+#: apps/accounts/export_pdf.py:102 apps/accounts/export_pdf.py:135
 msgid "Value"
 msgstr "Valor"
 
-#: apps/accounts/export_pdf.py:92 apps/accounts/export_pdf.py:125
+#: apps/accounts/export_pdf.py:104 apps/accounts/export_pdf.py:137
 msgid "Full name"
 msgstr "Nome completo"
 
-#: apps/accounts/export_pdf.py:94 apps/accounts/export_pdf.py:128
+#: apps/accounts/export_pdf.py:106 apps/accounts/export_pdf.py:140
 msgid "Email"
 msgstr "E-mail"
 
-#: apps/accounts/export_pdf.py:95
+#: apps/accounts/export_pdf.py:107
 msgid "Birth date"
 msgstr "Data de nascimento"
 
-#: apps/accounts/export_pdf.py:96 apps/accounts/export_pdf.py:127
+#: apps/accounts/export_pdf.py:108 apps/accounts/export_pdf.py:139
 msgid "Phone"
 msgstr "Telefone"
 
-#: apps/accounts/export_pdf.py:112
+#: apps/accounts/export_pdf.py:124
 msgid "Card photo"
 msgstr "Foto da carteirinha"
 
-#: apps/accounts/export_pdf.py:112 apps/accounts/export_pdf.py:182
+#: apps/accounts/export_pdf.py:124 apps/accounts/export_pdf.py:194
 msgid "Yes"
 msgstr "Sim"
 
-#: apps/accounts/export_pdf.py:112 apps/accounts/export_pdf.py:182
+#: apps/accounts/export_pdf.py:124 apps/accounts/export_pdf.py:194
 msgid "No"
 msgstr "Não"
 
-#: apps/accounts/export_pdf.py:113
+#: apps/accounts/export_pdf.py:125
 msgid "Account created"
 msgstr "Conta criada em"
 
-#: apps/accounts/export_pdf.py:121 apps/accounts/models.py:155
+#: apps/accounts/export_pdf.py:133 apps/accounts/models.py:155
 msgid "Legal guardian"
 msgstr "Tutor(a) legal"
 
-#: apps/accounts/export_pdf.py:134
+#: apps/accounts/export_pdf.py:146
 msgid "Libraries"
 msgstr "Bibliotecas"
 
-#: apps/accounts/export_pdf.py:136 apps/accounts/export_pdf.py:160
-#: apps/accounts/export_pdf.py:177 apps/accounts/export_pdf.py:192
-#: apps/accounts/export_pdf.py:208 apps/accounts/export_pdf.py:222
-#: apps/accounts/export_pdf.py:238
+#: apps/accounts/export_pdf.py:148 apps/accounts/export_pdf.py:172
+#: apps/accounts/export_pdf.py:189 apps/accounts/export_pdf.py:204
+#: apps/accounts/export_pdf.py:220 apps/accounts/export_pdf.py:234
+#: apps/accounts/export_pdf.py:250
 msgid "Library"
 msgstr "Biblioteca"
 
-#: apps/accounts/export_pdf.py:136 apps/accounts/export_pdf.py:208
+#: apps/accounts/export_pdf.py:148 apps/accounts/export_pdf.py:220
 msgid "Joined"
 msgstr "Entrada"
 
-#: apps/accounts/export_pdf.py:136
+#: apps/accounts/export_pdf.py:148
 msgid "Left"
 msgstr "Saída"
 
-#: apps/accounts/export_pdf.py:136 apps/fines/models.py:22
+#: apps/accounts/export_pdf.py:148 apps/fines/models.py:22
 msgid "Card"
 msgstr "Cartão"
 
-#: apps/accounts/export_pdf.py:158
+#: apps/accounts/export_pdf.py:170
 msgid "Requests to join"
 msgstr "Pedidos de entrada"
 
-#: apps/accounts/export_pdf.py:160
+#: apps/accounts/export_pdf.py:172
 msgid "Requested"
 msgstr "Pedido em"
 
-#: apps/accounts/export_pdf.py:160
+#: apps/accounts/export_pdf.py:172
 msgid "Reason for refusal"
 msgstr "Motivo da recusa"
 
-#: apps/accounts/export_pdf.py:175
+#: apps/accounts/export_pdf.py:187
 msgid "Staff roles"
 msgstr "Funções na equipe"
 
-#: apps/accounts/export_pdf.py:177
+#: apps/accounts/export_pdf.py:189
 msgid "Role"
 msgstr "Função"
 
-#: apps/accounts/export_pdf.py:177
+#: apps/accounts/export_pdf.py:189
 msgid "Active"
 msgstr "Ativa"
 
-#: apps/accounts/export_pdf.py:190
+#: apps/accounts/export_pdf.py:202
 msgid "Loans"
 msgstr "Empréstimos"
 
-#: apps/accounts/export_pdf.py:192 apps/accounts/export_pdf.py:208
+#: apps/accounts/export_pdf.py:204 apps/accounts/export_pdf.py:220
 msgid "Item"
 msgstr "Item"
 
-#: apps/accounts/export_pdf.py:192
+#: apps/accounts/export_pdf.py:204
 msgid "Picked up"
 msgstr "Retirado em"
 
-#: apps/accounts/export_pdf.py:192
+#: apps/accounts/export_pdf.py:204
 msgid "Due"
 msgstr "Prazo"
 
-#: apps/accounts/export_pdf.py:192 apps/loans/models.py:51
+#: apps/accounts/export_pdf.py:204 apps/loans/models.py:104
 msgid "Returned"
 msgstr "Devolvido"
 
-#: apps/accounts/export_pdf.py:206
+#: apps/accounts/export_pdf.py:218
 msgid "Waiting lines"
 msgstr "Filas de espera"
 
-#: apps/accounts/export_pdf.py:220
+#: apps/accounts/export_pdf.py:232
 msgid "Fines"
 msgstr "Multas"
 
-#: apps/accounts/export_pdf.py:222 apps/accounts/export_pdf.py:238
+#: apps/accounts/export_pdf.py:234 apps/accounts/export_pdf.py:250
 msgid "Reason"
 msgstr "Motivo"
 
-#: apps/accounts/export_pdf.py:222
+#: apps/accounts/export_pdf.py:234
 msgid "Amount"
 msgstr "Valor"
 
-#: apps/accounts/export_pdf.py:222
+#: apps/accounts/export_pdf.py:234
 msgid "Charged"
 msgstr "Cobrada em"
 
-#: apps/accounts/export_pdf.py:222
+#: apps/accounts/export_pdf.py:234
 msgid "Payment"
 msgstr "Pagamento"
 
-#: apps/accounts/export_pdf.py:236
+#: apps/accounts/export_pdf.py:248
 msgid "Blocks"
 msgstr "Bloqueios"
 
-#: apps/accounts/export_pdf.py:238
+#: apps/accounts/export_pdf.py:250
 msgid "Blocked"
 msgstr "Bloqueado em"
 
-#: apps/accounts/export_pdf.py:238
+#: apps/accounts/export_pdf.py:250
 msgid "Until"
 msgstr "Até"
 
-#: apps/accounts/export_pdf.py:238
+#: apps/accounts/export_pdf.py:250
 msgid "Lifted"
 msgstr "Desbloqueado em"
 
-#: apps/accounts/export_pdf.py:251 apps/audit/models.py:17
+#: apps/accounts/export_pdf.py:263 apps/audit/models.py:17
 msgid "Terms accepted"
 msgstr "Termos aceitos"
 
-#: apps/accounts/export_pdf.py:253
+#: apps/accounts/export_pdf.py:265
 msgid "Document"
 msgstr "Documento"
 
-#: apps/accounts/export_pdf.py:253
+#: apps/accounts/export_pdf.py:265
 msgid "Version"
 msgstr "Versão"
 
-#: apps/accounts/export_pdf.py:253
+#: apps/accounts/export_pdf.py:265
 msgid "Accepted"
 msgstr "Aceito em"
 
-#: apps/accounts/export_pdf.py:253 apps/accounts/export_pdf.py:270
-#: apps/audit/models.py:107 apps/legal/models.py:69
+#: apps/accounts/export_pdf.py:265 apps/accounts/export_pdf.py:282
+#: apps/audit/models.py:110 apps/legal/models.py:69
 msgid "IP address"
 msgstr "endereço IP"
 
-#: apps/accounts/export_pdf.py:256 apps/legal/models.py:8
+#: apps/accounts/export_pdf.py:268 apps/legal/models.py:8
 msgid "Terms of Use"
 msgstr "Termos de Uso"
 
-#: apps/accounts/export_pdf.py:256 apps/legal/models.py:9
+#: apps/accounts/export_pdf.py:268 apps/legal/models.py:9
 msgid "Privacy Policy"
 msgstr "Política de Privacidade"
 
-#: apps/accounts/export_pdf.py:265
+#: apps/accounts/export_pdf.py:277
 msgid "Access records"
 msgstr "Registros de acesso"
 
-#: apps/accounts/export_pdf.py:267
+#: apps/accounts/export_pdf.py:279
 msgid "Kept for 1 year, as required by the Marco Civil da Internet (Art. 15)."
 msgstr "Guardados por 1 ano, como exige o Marco Civil da Internet (art. 15)."
 
-#: apps/accounts/export_pdf.py:270
+#: apps/accounts/export_pdf.py:282
 msgid "Date and time"
 msgstr "Data e hora"
 
-#: apps/accounts/export_pdf.py:270
+#: apps/accounts/export_pdf.py:282
 msgid "Event"
 msgstr "Evento"
 
@@ -340,7 +340,7 @@ msgstr "CEP"
 msgid "street"
 msgstr "logradouro"
 
-#: apps/accounts/models.py:77 apps/catalog/models.py:152
+#: apps/accounts/models.py:77 apps/catalog/models.py:170
 #: apps/libraries/models.py:18
 msgid "number"
 msgstr "número"
@@ -366,7 +366,7 @@ msgid "email verified at"
 msgstr "e-mail confirmado em"
 
 #: apps/accounts/models.py:86 apps/catalog/models.py:62
-#: apps/catalog/models.py:110
+#: apps/catalog/models.py:119
 msgid "language"
 msgstr "idioma"
 
@@ -395,10 +395,10 @@ msgid "anonymized at"
 msgstr "anonimizada em"
 
 #: apps/accounts/models.py:103 apps/catalog/models.py:35
-#: apps/catalog/models.py:78 apps/catalog/models.py:125
-#: apps/catalog/models.py:158 apps/catalog/models.py:219
+#: apps/catalog/models.py:87 apps/catalog/models.py:143
+#: apps/catalog/models.py:176 apps/catalog/models.py:237
 #: apps/libraries/models.py:25 apps/libraries/models.py:52
-#: apps/libraries/models.py:74
+#: apps/libraries/models.py:74 apps/loans/models.py:81
 msgid "active"
 msgstr "ativo"
 
@@ -432,7 +432,7 @@ msgstr "Pai"
 msgid "Mother"
 msgstr "Mãe"
 
-#: apps/accounts/models.py:156 apps/catalog/models.py:194
+#: apps/accounts/models.py:156 apps/catalog/models.py:212
 msgid "Other"
 msgstr "Outro"
 
@@ -454,7 +454,7 @@ msgid "guardians"
 msgstr "responsáveis"
 
 #: apps/accounts/photos.py:24 apps/accounts/photos.py:30
-#: apps/catalog/magazine_views.py:272 apps/catalog/views.py:317
+#: apps/catalog/magazine_views.py:285 apps/catalog/views.py:349
 msgid "Use a JPEG, PNG or WebP image up to 5 MB."
 msgstr "Use uma imagem JPEG, PNG ou WebP de até 5 MB."
 
@@ -776,120 +776,132 @@ msgid "Loan rules changed"
 msgstr "Regras de empréstimo alteradas"
 
 #: apps/audit/models.py:58
+msgid "Loan rule profile created"
+msgstr "Perfil de regra criado"
+
+#: apps/audit/models.py:59
+msgid "Loan rule profile changed"
+msgstr "Perfil de regra alterado"
+
+#: apps/audit/models.py:60
+msgid "Loan rule profile deleted"
+msgstr "Perfil de regra excluído"
+
+#: apps/audit/models.py:61
 msgid "Joined a waiting line"
 msgstr "Entrou em uma fila de espera"
 
-#: apps/audit/models.py:59
+#: apps/audit/models.py:62
 msgid "Left a waiting line"
 msgstr "Saiu de uma fila de espera"
 
-#: apps/audit/models.py:60
+#: apps/audit/models.py:63
 msgid "Copy set aside from a waiting line"
 msgstr "Exemplar separado da fila de espera"
 
-#: apps/audit/models.py:61
+#: apps/audit/models.py:64
 msgid "Loan registered as lost"
 msgstr "Empréstimo registrado como perdido"
 
-#: apps/audit/models.py:62 apps/notifications/models.py:14
+#: apps/audit/models.py:65 apps/notifications/models.py:14
 msgid "Fine charged"
 msgstr "Multa cobrada"
 
-#: apps/audit/models.py:63
+#: apps/audit/models.py:66
 msgid "Fine paid online (simulated)"
 msgstr "Multa paga online (simulado)"
 
-#: apps/audit/models.py:64
+#: apps/audit/models.py:67
 msgid "Online payment confirmed"
 msgstr "Pagamento online confirmado"
 
-#: apps/audit/models.py:65
+#: apps/audit/models.py:68
 msgid "Fine paid at the counter"
 msgstr "Multa paga no balcão"
 
-#: apps/audit/models.py:66 apps/notifications/models.py:18
+#: apps/audit/models.py:69 apps/notifications/models.py:18
 msgid "Fine waived"
 msgstr "Multa perdoada"
 
-#: apps/audit/models.py:68
+#: apps/audit/models.py:71
 msgid "Personal data viewed"
 msgstr "Dados pessoais visualizados"
 
-#: apps/audit/models.py:69
+#: apps/audit/models.py:72
 msgid "Guardian data deleted (turned 18)"
 msgstr "Dados do responsável excluídos (completou 18 anos)"
 
 #
-#: apps/audit/models.py:70
+#: apps/audit/models.py:73
 msgid "Profile updated"
 msgstr "Perfil atualizado"
 
 #
-#: apps/audit/models.py:71
+#: apps/audit/models.py:74
 msgid "Email change requested"
 msgstr "Troca de e-mail pedida"
 
-#: apps/audit/models.py:72
+#: apps/audit/models.py:75
 msgid "Email changed"
 msgstr "E-mail alterado"
 
-#: apps/audit/models.py:73
+#: apps/audit/models.py:76
 msgid "Personal data downloaded"
 msgstr "Dados pessoais baixados"
 
-#: apps/audit/models.py:74
+#: apps/audit/models.py:77
 msgid "Account deletion requested"
 msgstr "Exclusão da conta pedida"
 
-#: apps/audit/models.py:75
+#: apps/audit/models.py:78
 msgid "Account deletion cancelled"
 msgstr "Exclusão da conta cancelada"
 
-#: apps/audit/models.py:76
+#: apps/audit/models.py:79
 msgid "Account anonymized"
 msgstr "Conta anonimizada"
 
-#: apps/audit/models.py:86
+#: apps/audit/models.py:89
 msgid "date and time"
 msgstr "data e hora"
 
-#: apps/audit/models.py:89
+#: apps/audit/models.py:92
 msgid "actor"
 msgstr "autor"
 
-#: apps/audit/models.py:95
+#: apps/audit/models.py:98
 msgid "action"
 msgstr "ação"
 
-#: apps/audit/models.py:98 apps/libraries/models.py:30
+#: apps/audit/models.py:101 apps/libraries/models.py:30
 msgid "library"
 msgstr "biblioteca"
 
-#: apps/audit/models.py:104
+#: apps/audit/models.py:107
 msgid "target type"
 msgstr "tipo do alvo"
 
-#: apps/audit/models.py:105
+#: apps/audit/models.py:108
 msgid "target id"
 msgstr "id do alvo"
 
-#: apps/audit/models.py:108 apps/legal/models.py:70
+#: apps/audit/models.py:111 apps/legal/models.py:70
 msgid "user agent"
 msgstr "navegador"
 
-#: apps/audit/models.py:109
+#: apps/audit/models.py:112
 msgid "details"
 msgstr "detalhes"
 
-#: apps/audit/models.py:112
+#: apps/audit/models.py:115
 msgid "audit event"
 msgstr "evento de auditoria"
 
-#: apps/audit/models.py:113
+#: apps/audit/models.py:116
 msgid "audit events"
 msgstr "eventos de auditoria"
 
-#: apps/catalog/magazine_views.py:268 apps/catalog/views.py:313
+#: apps/catalog/magazine_views.py:281 apps/catalog/views.py:345
 #: apps/libraries/card_views.py:125
 msgid "Choose an image file."
 msgstr "Escolha um arquivo de imagem."
@@ -940,7 +952,7 @@ msgstr "gêneros"
 msgid "ISBN"
 msgstr "ISBN"
 
-#: apps/catalog/models.py:55 apps/catalog/models.py:108
+#: apps/catalog/models.py:55 apps/catalog/models.py:117
 msgid "title"
 msgstr "título"
 
@@ -953,11 +965,11 @@ msgid "authors"
 msgstr "autores"
 
 #
-#: apps/catalog/models.py:58 apps/catalog/models.py:109
+#: apps/catalog/models.py:58 apps/catalog/models.py:118
 msgid "publisher"
 msgstr "editora"
 
-#: apps/catalog/models.py:59 apps/catalog/models.py:153
+#: apps/catalog/models.py:59 apps/catalog/models.py:171
 msgid "year"
 msgstr "ano"
 
@@ -974,192 +986,200 @@ msgstr "páginas"
 msgid "synopsis"
 msgstr "sinopse"
 
-#: apps/catalog/models.py:64 apps/catalog/models.py:156
+#: apps/catalog/models.py:64 apps/catalog/models.py:174
 msgid "cover"
 msgstr "capa"
 
-#: apps/catalog/models.py:65 apps/catalog/models.py:112
+#: apps/catalog/models.py:65 apps/catalog/models.py:121
 msgid "age rating"
 msgstr "classificação indicativa"
 
-#: apps/catalog/models.py:67 apps/catalog/models.py:114
+#: apps/catalog/models.py:67 apps/catalog/models.py:123
 msgid "shelf location"
 msgstr "localização na estante"
 
-#: apps/catalog/models.py:68 apps/catalog/models.py:115
+#: apps/catalog/models.py:68 apps/catalog/models.py:124
 msgid "classification (CDD/CDU)"
 msgstr "classificação (CDD/CDU)"
 
-#: apps/catalog/models.py:70 apps/catalog/models.py:117
+#: apps/catalog/models.py:70 apps/catalog/models.py:126
 msgid "replacement value"
 msgstr "valor de reposição"
 
-#: apps/catalog/models.py:76 apps/catalog/models.py:123
+#: apps/catalog/models.py:76 apps/catalog/models.py:132
 msgid "Used for late fees and damage or loss. Empty: the library's default."
 msgstr ""
 "Usado nas multas por atraso, dano ou perda. Vazio: o padrão da biblioteca."
 
-#: apps/catalog/models.py:86
+#: apps/catalog/models.py:80 apps/catalog/models.py:136
+msgid "loan rule"
+msgstr "regra de empréstimo"
+
+#: apps/catalog/models.py:85 apps/catalog/models.py:141
+msgid "Empty: the library's general rule."
+msgstr "Vazio: a regra geral da biblioteca."
+
+#: apps/catalog/models.py:95
 msgid "book"
 msgstr "livro"
 
-#: apps/catalog/models.py:87
+#: apps/catalog/models.py:96
 msgid "books"
 msgstr "livros"
 
-#: apps/catalog/models.py:107
+#: apps/catalog/models.py:116
 msgid "ISSN"
 msgstr "ISSN"
 
 #
 #
-#: apps/catalog/models.py:111
+#: apps/catalog/models.py:120
 msgid "description"
 msgstr "descrição"
 
-#: apps/catalog/models.py:133
+#: apps/catalog/models.py:151
 msgid "magazine"
 msgstr "revista"
 
-#: apps/catalog/models.py:134
+#: apps/catalog/models.py:152
 msgid "magazines"
 msgstr "revistas"
 
-#: apps/catalog/models.py:154
+#: apps/catalog/models.py:172
 msgid "month"
 msgstr "mês"
 
-#: apps/catalog/models.py:155
+#: apps/catalog/models.py:173
 msgid "cover headline"
 msgstr "chamada de capa"
 
-#: apps/catalog/models.py:157 apps/catalog/models.py:218
-#: apps/catalog/models.py:263
+#: apps/catalog/models.py:175 apps/catalog/models.py:236
+#: apps/catalog/models.py:281
 msgid "notes"
 msgstr "observações"
 
-#: apps/catalog/models.py:162
+#: apps/catalog/models.py:180
 msgid "issue"
 msgstr "edição"
 
-#: apps/catalog/models.py:163
+#: apps/catalog/models.py:181
 msgid "issues"
 msgstr "edições"
 
-#: apps/catalog/models.py:185
+#: apps/catalog/models.py:203
 msgid "Good"
 msgstr "Bom"
 
-#: apps/catalog/models.py:186
+#: apps/catalog/models.py:204
 msgid "Damaged"
 msgstr "Danificado"
 
-#: apps/catalog/models.py:187
+#: apps/catalog/models.py:205
 msgid "Under repair"
 msgstr "Em reparo"
 
-#: apps/catalog/models.py:188 apps/loans/models.py:54
+#: apps/catalog/models.py:206 apps/loans/models.py:107
 msgid "Lost"
 msgstr "Extraviado"
 
-#: apps/catalog/models.py:192
+#: apps/catalog/models.py:210
 msgid "Purchase"
 msgstr "Compra"
 
 #
-#: apps/catalog/models.py:193
+#: apps/catalog/models.py:211
 msgid "Donation"
 msgstr "Doação"
 
-#: apps/catalog/models.py:210
+#: apps/catalog/models.py:228
 msgid "registration number"
 msgstr "número de tombo"
 
 #
-#: apps/catalog/models.py:212 apps/catalog/models.py:255
+#: apps/catalog/models.py:230 apps/catalog/models.py:273
 msgid "condition"
 msgstr "estado de conservação"
 
 #
-#: apps/catalog/models.py:215
+#: apps/catalog/models.py:233
 msgid "acquisition"
 msgstr "forma de aquisição"
 
-#: apps/catalog/models.py:217
+#: apps/catalog/models.py:235
 msgid "acquired on"
 msgstr "adquirido em"
 
-#: apps/catalog/models.py:223
+#: apps/catalog/models.py:241
 msgid "copy"
 msgstr "exemplar"
 
-#: apps/catalog/models.py:224
+#: apps/catalog/models.py:242
 msgid "copies"
 msgstr "exemplares"
 
 #
 #
-#: apps/catalog/models.py:244
+#: apps/catalog/models.py:262
 msgid "Registered"
 msgstr "Cadastrado"
 
-#: apps/catalog/models.py:245
+#: apps/catalog/models.py:263
 msgid "Changed by staff"
 msgstr "Alterado pela equipe"
 
-#: apps/catalog/models.py:246
+#: apps/catalog/models.py:264
 msgid "Checked at pickup"
 msgstr "Conferido na retirada"
 
-#: apps/catalog/models.py:247
+#: apps/catalog/models.py:265
 msgid "Checked at return"
 msgstr "Conferido na devolução"
 
 #
 #
-#: apps/catalog/models.py:257
+#: apps/catalog/models.py:275
 msgid "previous condition"
 msgstr "estado anterior"
 
-#: apps/catalog/models.py:259
+#: apps/catalog/models.py:277
 msgid "source"
 msgstr "origem"
 
 #
 #
-#: apps/catalog/models.py:270
+#: apps/catalog/models.py:288
 msgid "copy condition record"
 msgstr "registro de estado do exemplar"
 
-#: apps/catalog/models.py:271
+#: apps/catalog/models.py:289
 msgid "copy condition history"
 msgstr "histórico de estado dos exemplares"
 
-#: apps/catalog/serializers.py:131 apps/catalog/views.py:123
+#: apps/catalog/serializers.py:160 apps/catalog/views.py:123
 msgid "Enter a valid ISBN (10 or 13 digits)."
 msgstr "Informe um ISBN válido (10 ou 13 dígitos)."
 
-#: apps/catalog/serializers.py:137
+#: apps/catalog/serializers.py:166
 msgid "This library already has a book with this ISBN."
 msgstr "Esta biblioteca já tem um livro com este ISBN."
 
 #
-#: apps/catalog/serializers.py:143 apps/catalog/serializers.py:316
+#: apps/catalog/serializers.py:172 apps/catalog/serializers.py:353
 msgid "Choose genres from this library's list."
 msgstr "Escolha gêneros da lista desta biblioteca."
 
 #
-#: apps/catalog/serializers.py:303
+#: apps/catalog/serializers.py:340
 msgid "Enter a valid ISSN (8 digits)."
 msgstr "Informe um ISSN válido (8 dígitos)."
 
 #
-#: apps/catalog/serializers.py:309
+#: apps/catalog/serializers.py:346
 msgid "This library already has a magazine with this ISSN."
 msgstr "Esta biblioteca já tem uma revista com este ISSN."
 
 #
-#: apps/catalog/serializers.py:352
+#: apps/catalog/serializers.py:389
 msgid "This magazine already has an issue with this number."
 msgstr "Esta revista já tem uma edição com este número."
 
@@ -1173,7 +1193,7 @@ msgstr ""
 msgid "No service knows this ISBN. Fill in the data by hand."
 msgstr "Nenhum serviço conhece este ISBN. Preencha os dados manualmente."
 
-#: apps/catalog/views.py:384
+#: apps/catalog/views.py:416
 msgid ""
 "This copy is on loan or waiting for pickup. Deactivate it after it returns."
 msgstr ""
@@ -1181,7 +1201,7 @@ msgstr ""
 "voltar."
 
 #
-#: apps/catalog/views.py:457
+#: apps/catalog/views.py:489
 msgid "This genre already exists."
 msgstr "Este gênero já existe."
 
@@ -1202,7 +1222,7 @@ msgid "Enter a valid phone number with area code."
 msgstr "Informe um telefone válido com DDD."
 
 #: apps/core/mail.py:65 apps/libraries/emails.py:57
-#: apps/notifications/notify.py:111 apps/notifications/notify.py:281
+#: apps/notifications/notify.py:112 apps/notifications/notify.py:329
 msgid "Open Hub dos Livros"
 msgstr "Abrir o Hub dos Livros"
 
@@ -1259,7 +1279,7 @@ msgid "Online"
 msgstr "Online"
 
 #: apps/fines/models.py:35 apps/libraries/models.py:149
-#: apps/loans/models.py:163
+#: apps/loans/models.py:222
 msgid "reason"
 msgstr "motivo"
 
@@ -1283,8 +1303,8 @@ msgstr "valor"
 msgid "billed to the guardian"
 msgstr "cobrada do responsável"
 
-#: apps/fines/models.py:46 apps/libraries/models.py:106 apps/loans/models.py:78
-#: apps/loans/models.py:152
+#: apps/fines/models.py:46 apps/libraries/models.py:106
+#: apps/loans/models.py:131 apps/loans/models.py:211
 msgid "status"
 msgstr "situação"
 
@@ -1304,7 +1324,7 @@ msgstr "forma de pagamento"
 msgid "reason for waiving"
 msgstr "motivo do perdão"
 
-#: apps/fines/models.py:57 apps/loans/models.py:161
+#: apps/fines/models.py:57 apps/loans/models.py:220
 msgid "closed at"
 msgstr "encerrada em"
 
@@ -1316,23 +1336,23 @@ msgstr "multa"
 msgid "fines"
 msgstr "multas"
 
-#: apps/fines/services.py:95
+#: apps/fines/services.py:97
 #, python-format
 msgid "You have %(amount)s in unpaid fines. Pay them to borrow again."
 msgstr ""
 "Você tem %(amount)s em multas em aberto. Pague para voltar a pegar "
 "emprestado."
 
-#: apps/fines/services.py:115 apps/fines/services.py:140
+#: apps/fines/services.py:117 apps/fines/services.py:142
 msgid "This fine is not waiting for payment."
 msgstr "Esta multa não está aguardando pagamento."
 
-#: apps/fines/services.py:127
+#: apps/fines/services.py:129
 msgid "This fine has no online payment to confirm."
 msgstr "Esta multa não tem pagamento online para confirmar."
 
 #
-#: apps/fines/services.py:156
+#: apps/fines/services.py:158
 msgid "This fine is already closed."
 msgstr "Esta multa já foi encerrada."
 
@@ -1481,7 +1501,7 @@ msgstr "Entrada aprovada em %(library)s - Hub dos Livros"
 msgid "Membership request at %(library)s - Hub dos Livros"
 msgstr "Pedido de entrada em %(library)s - Hub dos Livros"
 
-#: apps/libraries/models.py:11
+#: apps/libraries/models.py:11 apps/loans/models.py:60
 msgid "name"
 msgstr "nome"
 
@@ -1553,11 +1573,12 @@ msgstr "Aprovado"
 msgid "Rejected"
 msgstr "Recusado"
 
-#: apps/libraries/models.py:93 apps/loans/models.py:52 apps/loans/models.py:115
+#: apps/libraries/models.py:93 apps/loans/models.py:105
+#: apps/loans/models.py:173
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: apps/libraries/models.py:108 apps/loans/models.py:80
+#: apps/libraries/models.py:108 apps/loans/models.py:133
 msgid "requested at"
 msgstr "pedido em"
 
@@ -1708,11 +1729,11 @@ msgstr ""
 "Pedido enviado. Vá à biblioteca com seu responsável legal para que a equipe "
 "possa aprová-lo."
 
-#: apps/loans/models.py:15
+#: apps/loans/models.py:15 apps/loans/models.py:67
 msgid "loan length (days)"
 msgstr "prazo do empréstimo (dias)"
 
-#: apps/loans/models.py:18
+#: apps/loans/models.py:18 apps/loans/models.py:73
 msgid "renewals allowed"
 msgstr "renovações permitidas"
 
@@ -1732,108 +1753,140 @@ msgstr "valor de reposição padrão"
 msgid "reservations per member"
 msgstr "reservas por membro"
 
-#: apps/loans/models.py:41 apps/loans/models.py:42
+#: apps/loans/models.py:39 apps/loans/models.py:76
+msgid "days late until the fine reaches the replacement value"
+msgstr "dias de atraso até a multa chegar ao valor de reposição"
+
+#: apps/loans/models.py:46 apps/loans/models.py:47
 msgid "loan settings"
 msgstr "regras de empréstimo"
 
-#: apps/loans/models.py:49
+#: apps/loans/models.py:62
+msgid "reading at the library only"
+msgstr "só consulta local"
+
+#: apps/loans/models.py:64
+msgid "Not lent: the item can only be read at the library."
+msgstr "Não empresta: o item só pode ser lido na biblioteca."
+
+#: apps/loans/models.py:86
+msgid "loan rule profile"
+msgstr "perfil de regra de empréstimo"
+
+#: apps/loans/models.py:87
+msgid "loan rule profiles"
+msgstr "perfis de regra de empréstimo"
+
+#: apps/loans/models.py:102
 msgid "Waiting for pickup"
 msgstr "Aguardando retirada"
 
-#: apps/loans/models.py:50
+#: apps/loans/models.py:103
 msgid "On loan"
 msgstr "Emprestado"
 
-#: apps/loans/models.py:53
+#: apps/loans/models.py:106
 msgid "Not picked up"
 msgstr "Não retirado"
 
-#: apps/loans/models.py:81
+#: apps/loans/models.py:134
 msgid "pick up by"
 msgstr "retirar até"
 
-#: apps/loans/models.py:82
+#: apps/loans/models.py:135
 msgid "picked up at"
 msgstr "retirado em"
 
 #
 #
 #
-#: apps/loans/models.py:86
+#: apps/loans/models.py:139
 msgid "due date"
 msgstr "data de devolução"
 
-#: apps/loans/models.py:87
+#: apps/loans/models.py:140
 msgid "renewals"
 msgstr "renovações"
 
 #
-#: apps/loans/models.py:88
+#: apps/loans/models.py:141
 msgid "returned at"
 msgstr "devolvido em"
 
-#: apps/loans/models.py:92
+#: apps/loans/models.py:145
 msgid "cancelled or expired at"
 msgstr "cancelado ou expirado em"
 
-#: apps/loans/models.py:95
+#: apps/loans/models.py:153
 msgid "loan"
 msgstr "empréstimo"
 
-#: apps/loans/models.py:96
+#: apps/loans/models.py:154
 msgid "loans"
 msgstr "empréstimos"
 
-#: apps/loans/models.py:113
+#: apps/loans/models.py:171
 msgid "In line"
 msgstr "Na fila"
 
-#: apps/loans/models.py:114
+#: apps/loans/models.py:172
 msgid "Copy set aside"
 msgstr "Exemplar separado"
 
-#: apps/loans/models.py:121
+#: apps/loans/models.py:179
 msgid "Left the line"
 msgstr "Saiu da fila"
 
-#: apps/loans/models.py:122
+#: apps/loans/models.py:180
 msgid "Removed by staff"
 msgstr "Removido pela equipe"
 
-#: apps/loans/models.py:123
+#: apps/loans/models.py:181
 msgid "Left the library"
 msgstr "Saiu da biblioteca"
 
-#: apps/loans/models.py:124
+#: apps/loans/models.py:182
 msgid "Item removed from the catalog"
 msgstr "Item retirado do acervo"
 
-#: apps/loans/models.py:157
+#: apps/loans/models.py:183
+msgid "Now for reading at the library only"
+msgstr "Passou a ser só consulta local"
+
+#: apps/loans/models.py:216
 msgid "joined the line at"
 msgstr "entrou na fila em"
 
 #
 #
-#: apps/loans/models.py:167
+#: apps/loans/models.py:226
 msgid "reservation"
 msgstr "reserva"
 
-#: apps/loans/models.py:168
+#: apps/loans/models.py:227
 msgid "reservations"
 msgstr "reservas"
 
-#: apps/loans/services.py:60 apps/loans/services.py:262
+#: apps/loans/serializers.py:36
+msgid "Give the profile a name."
+msgstr "Dê um nome ao perfil."
+
+#: apps/loans/serializers.py:44
+msgid "This library already has a profile with this name."
+msgstr "Esta biblioteca já tem um perfil com este nome."
+
+#: apps/loans/services.py:61 apps/loans/services.py:277
 msgid "Join this library to borrow from it."
 msgstr "Entre nesta biblioteca para pegar itens emprestados."
 
-#: apps/loans/services.py:64 apps/loans/services.py:266
-#: apps/loans/services.py:373
+#: apps/loans/services.py:65 apps/loans/services.py:281
+#: apps/loans/services.py:402
 msgid "Return your overdue items first. Then you can borrow and renew again."
 msgstr ""
 "Devolva primeiro os itens atrasados. Depois você poderá pedir e renovar "
 "empréstimos de novo."
 
-#: apps/loans/services.py:75
+#: apps/loans/services.py:76
 #, python-format
 msgid ""
 "You already have %(count)d items borrowed or waiting for pickup, this "
@@ -1842,58 +1895,62 @@ msgstr ""
 "Você já tem %(count)d itens emprestados ou aguardando retirada, o limite "
 "desta biblioteca."
 
-#: apps/loans/services.py:120 apps/loans/services.py:229
-#: apps/loans/services.py:260
+#: apps/loans/services.py:119
+msgid "This item is for reading at the library only: it is not lent."
+msgstr "Este item é só para consulta local: não é emprestado."
+
+#: apps/loans/services.py:129 apps/loans/services.py:242
+#: apps/loans/services.py:275
 msgid "This item is not available for your age."
 msgstr "Este item não está disponível para a sua idade."
 
-#: apps/loans/services.py:227 apps/loans/services.py:258
+#: apps/loans/services.py:238 apps/loans/services.py:271
 msgid "This item is no longer in the catalog."
 msgstr "Este item não está mais no acervo."
 
-#: apps/loans/services.py:233 apps/loans/services.py:275
+#: apps/loans/services.py:246 apps/loans/services.py:290
 msgid "You already have this item borrowed or waiting for pickup."
 msgstr "Você já tem este item emprestado ou aguardando retirada."
 
-#: apps/loans/services.py:243
+#: apps/loans/services.py:256
 msgid "No copy is available right now."
 msgstr "Nenhum exemplar está disponível agora."
 
-#: apps/loans/services.py:278
+#: apps/loans/services.py:293
 msgid "You are already in line for this item."
 msgstr "Você já está na fila deste item."
 
-#: apps/loans/services.py:280
+#: apps/loans/services.py:295
 msgid "This library does not take reservations."
 msgstr "Esta biblioteca não aceita reservas."
 
-#: apps/loans/services.py:287
+#: apps/loans/services.py:302
 #, python-format
 msgid "You are already in %(count)d lines, this library's limit."
 msgstr "Você já está em %(count)d filas, o limite desta biblioteca."
 
-#: apps/loans/services.py:293
+#: apps/loans/services.py:308
 msgid "A copy is available: request the loan instead."
 msgstr "Há um exemplar disponível: peça o empréstimo."
 
-#: apps/loans/services.py:301
+#: apps/loans/services.py:316
 msgid "You are no longer in this line."
 msgstr "Você não está mais nesta fila."
 
 #
-#: apps/loans/services.py:329
+#: apps/loans/services.py:344
 msgid "This request was not picked up in time and has expired."
 msgstr "Este pedido não foi retirado a tempo e expirou."
 
-#: apps/loans/services.py:331
+#: apps/loans/services.py:346
 msgid "This loan can no longer be changed this way."
 msgstr "Este empréstimo não pode mais ser alterado desta forma."
 
-#: apps/loans/services.py:363
+#: apps/loans/services.py:392
 msgid "Only items on loan can be renewed."
 msgstr "Só itens emprestados podem ser renovados."
 
-#: apps/loans/services.py:368
+#: apps/loans/services.py:397
 msgid ""
 "The due date has passed: return the item to the library. It can be borrowed "
 "again."
@@ -1901,7 +1958,7 @@ msgstr ""
 "O prazo já passou: devolva o item à biblioteca. Ele pode ser emprestado de "
 "novo."
 
-#: apps/loans/services.py:383
+#: apps/loans/services.py:412
 #, python-format
 msgid ""
 "Someone is waiting for this item, so it cannot be renewed. Return it by "
@@ -1910,12 +1967,12 @@ msgstr ""
 "Há alguém na fila por este item, então ele não pode ser renovado. Devolva "
 "até %(date)s."
 
-#: apps/loans/services.py:389
+#: apps/loans/services.py:418
 #, python-format
 msgid "This loan cannot be renewed again. Return it by %(date)s."
 msgstr "Este empréstimo não pode ser renovado de novo. Devolva até %(date)s."
 
-#: apps/loans/services.py:436
+#: apps/loans/services.py:505
 msgid "Only requests waiting for pickup can be cancelled."
 msgstr "Só pedidos aguardando retirada podem ser cancelados."
 
@@ -1967,23 +2024,27 @@ msgstr "Bloqueado pela biblioteca"
 msgid "Block lifted by the library"
 msgstr "Bloqueio retirado pela biblioteca"
 
-#: apps/notifications/models.py:30
+#: apps/notifications/models.py:21
+msgid "Item now for reading at the library only"
+msgstr "Item passou a ser só consulta local"
+
+#: apps/notifications/models.py:31
 msgid "kind"
 msgstr "tipo"
 
-#: apps/notifications/models.py:32
+#: apps/notifications/models.py:33
 msgid "sent to the guardian"
 msgstr "enviado ao responsável"
 
-#: apps/notifications/models.py:46
+#: apps/notifications/models.py:47
 msgid "sent at"
 msgstr "enviado em"
 
-#: apps/notifications/models.py:49
+#: apps/notifications/models.py:50
 msgid "email notice"
 msgstr "aviso por e-mail"
 
-#: apps/notifications/models.py:50
+#: apps/notifications/models.py:51
 msgid "email notices"
 msgstr "avisos por e-mail"
 
@@ -2057,20 +2118,25 @@ msgstr "Conta bloqueada - %(library)s"
 msgid "Block lifted - %(library)s"
 msgstr "Bloqueio retirado - %(library)s"
 
-#: apps/notifications/notify.py:59
+#: apps/notifications/notify.py:57
+#, python-format
+msgid "Now for reading at the library only: %(item)s - %(library)s"
+msgstr "Agora só consulta local: %(item)s - %(library)s"
+
+#: apps/notifications/notify.py:60
 msgid "See my loans"
 msgstr "Ver meus empréstimos"
 
-#: apps/notifications/notify.py:60
+#: apps/notifications/notify.py:61
 msgid "See my fines"
 msgstr "Ver minhas multas"
 
-#: apps/notifications/notify.py:93
+#: apps/notifications/notify.py:94
 msgid "You can turn these reminders off in Preferências on Hub dos Livros."
 msgstr ""
 "Você pode desativar estes lembretes em Preferências, no Hub dos Livros."
 
-#: apps/notifications/notify.py:223
+#: apps/notifications/notify.py:271
 #, python-format
 msgid "returned %(days)d day late"
 msgid_plural "returned %(days)d days late"
@@ -2097,6 +2163,7 @@ msgstr[1] "devolvido com %(days)d dias de atraso"
 #: templates/notifications/emails/fine_reminder.txt:1
 #: templates/notifications/emails/fine_waived.txt:1
 #: templates/notifications/emails/line_arrived.txt:1
+#: templates/notifications/emails/local_only.txt:1
 #: templates/notifications/emails/member_blocked.txt:1
 #: templates/notifications/emails/member_unblocked.txt:1
 #: templates/notifications/emails/overdue.txt:1
@@ -2111,50 +2178,64 @@ msgstr "Olá, %(name)s!"
 msgid ""
 "You logged in again, so the deletion of your Hub dos Livros account was "
 "cancelled. Your account and your libraries are back."
-msgstr "Você entrou de novo, então a exclusão da sua conta no Hub dos Livros foi cancelada. Sua conta e suas bibliotecas estão de volta."
+msgstr ""
+"Você entrou de novo, então a exclusão da sua conta no Hub dos Livros foi "
+"cancelada. Sua conta e suas bibliotecas estão de volta."
 
 #: templates/accounts/emails/deletion_cancelled.txt:5
 msgid ""
 "Requests waiting for pickup and places in waiting lines were cancelled when "
 "you asked for the deletion; ask for them again if you still want them."
-msgstr "Os pedidos aguardando retirada e os lugares nas filas foram cancelados quando você pediu a exclusão; peça de novo se ainda quiser."
+msgstr ""
+"Os pedidos aguardando retirada e os lugares nas filas foram cancelados "
+"quando você pediu a exclusão; peça de novo se ainda quiser."
 
 #: templates/accounts/emails/deletion_scheduled.txt:3
 #, python-format
 msgid ""
 "As you asked, your Hub dos Livros account was deactivated. On %(date)s your "
 "personal data (name, CPF, contacts and photo) will be deleted for good."
-msgstr "Como você pediu, sua conta no Hub dos Livros foi desativada. Em %(date)s seus dados pessoais (nome, CPF, contatos e foto) serão apagados de vez."
+msgstr ""
+"Como você pediu, sua conta no Hub dos Livros foi desativada. Em %(date)s "
+"seus dados pessoais (nome, CPF, contatos e foto) serão apagados de vez."
 
 #: templates/accounts/emails/deletion_scheduled.txt:5
 msgid ""
 "Changed your mind? Log in again before that date and the deletion is "
 "cancelled."
-msgstr "Mudou de ideia? Entre de novo antes dessa data e a exclusão é cancelada."
+msgstr ""
+"Mudou de ideia? Entre de novo antes dessa data e a exclusão é cancelada."
 
 #: templates/accounts/emails/email_change.txt:3
 #, python-format
 msgid ""
 "You asked to use %(new_email)s as your email on Hub dos Livros. Confirm it "
 "by opening the link below:"
-msgstr "Você pediu para usar %(new_email)s como seu e-mail no Hub dos Livros. Confirme abrindo o link abaixo:"
+msgstr ""
+"Você pediu para usar %(new_email)s como seu e-mail no Hub dos Livros. "
+"Confirme abrindo o link abaixo:"
 
 #: templates/accounts/emails/email_change.txt:7
 msgid ""
 "Until you confirm, notices keep going to your current email. If you did not "
 "ask for this, ignore this email."
-msgstr "Até você confirmar, os avisos continuam indo para o e-mail atual. Se não foi você que pediu, ignore este e-mail."
+msgstr ""
+"Até você confirmar, os avisos continuam indo para o e-mail atual. Se não foi "
+"você que pediu, ignore este e-mail."
 
 #: templates/accounts/emails/email_changed.txt:3
 #, python-format
 msgid ""
 "The email of your Hub dos Livros account was changed to %(new_email)s. From "
 "now on, notices go to that address."
-msgstr "O e-mail da sua conta no Hub dos Livros foi alterado para %(new_email)s. A partir de agora, os avisos vão para esse endereço."
+msgstr ""
+"O e-mail da sua conta no Hub dos Livros foi alterado para %(new_email)s. A "
+"partir de agora, os avisos vão para esse endereço."
 
 #: templates/accounts/emails/email_changed.txt:5
 msgid "If you did not make this change, contact your library right away."
-msgstr "Se não foi você que fez esta alteração, fale com sua biblioteca agora mesmo."
+msgstr ""
+"Se não foi você que fez esta alteração, fale com sua biblioteca agora mesmo."
 
 #: templates/accounts/emails/password_reset.txt:3
 msgid ""
@@ -2454,6 +2535,24 @@ msgid ""
 msgstr ""
 "Retire no balcão da biblioteca até %(date)s. Depois disso, o exemplar vai "
 "para a próxima pessoa da fila."
+
+#: templates/notifications/emails/local_only.txt:3
+#, python-format
+msgid ""
+"%(library)s now keeps %(item)s for reading at the library only, so it is no "
+"longer lent. Your place in the waiting line was cancelled."
+msgstr "A %(library)s agora deixa %(item)s só para consulta local, então ele não é mais emprestado. Seu lugar na fila de espera foi cancelado."
+
+#: templates/notifications/emails/local_only.txt:3
+#, python-format
+msgid ""
+"%(library)s now keeps %(item)s for reading at the library only, so it is no "
+"longer lent. Your request waiting for pickup was cancelled."
+msgstr "A %(library)s agora deixa %(item)s só para consulta local, então ele não é mais emprestado. Seu pedido aguardando retirada foi cancelado."
+
+#: templates/notifications/emails/local_only.txt:5
+msgid "You can still read it at the library during its opening hours."
+msgstr "Você ainda pode lê-lo na biblioteca, no horário de funcionamento."
 
 #: templates/notifications/emails/member_blocked.txt:3
 #, python-format

@@ -18,6 +18,7 @@ class NoticeKind(models.TextChoices):
     FINE_WAIVED = "fine_waived", _("Fine waived")
     MEMBER_BLOCKED = "member_blocked", _("Blocked by the library")
     MEMBER_UNBLOCKED = "member_unblocked", _("Block lifted by the library")
+    LOCAL_ONLY = "local_only", _("Item now for reading at the library only")
 
 
 class Notice(models.Model):

@@ -11,6 +11,12 @@ urlpatterns = [
     path(f"{lib}books/<int:book_id>/loan/", views.RequestBookLoan.as_view(), name="book-loan"),
     path(f"{lib}issues/<int:issue_id>/loan/", views.RequestIssueLoan.as_view(), name="issue-loan"),
     path(f"{lib}loan-settings/", views.LoanRules.as_view(), name="loan-settings"),
+    path(f"{lib}loan-profiles/", views.LoanProfileList.as_view(), name="loan-profiles"),
+    path(
+        f"{lib}loan-profiles/<int:profile_id>/",
+        views.LoanProfileDetail.as_view(),
+        name="loan-profile",
+    ),
     path("reservations/", views.MyReservations.as_view(), name="my-reservations"),
     path(
         "reservations/<int:reservation_id>/cancel/",
