@@ -185,6 +185,53 @@ describe('loans', () => {
     expect(screen.queryByRole('button', { name: 'Renovar' })).not.toBeInTheDocument()
   })
 
+  it('with two libraries, loans come in one block per library and can be filtered', async () => {
+    const user = userEvent.setup()
+    const bairro = { id: 4, name: 'Bairro' }
+    mockApi({
+      'GET /api/auth/me/': {
+        body: {
+          ...MEMBER,
+          memberships: [...MEMBER.memberships, { library_id: 4, library_name: 'Bairro' }],
+        },
+      },
+      'GET /api/fines/': { body: [] },
+      'GET /api/reservations/': { body: [] },
+      'GET /api/loans/': {
+        body: [
+          loan(),
+          loan({
+            id: 31,
+            library: bairro,
+            status: 'requested',
+            due_date: null,
+            item: { kind: 'book', id: 9, title: 'Vidas Secas', detail: '', cover_url: '' },
+          }),
+        ],
+      },
+      'GET /api/loans/?scope=history': { body: [] },
+    })
+    renderWithProviders(<App />, { route: '/loans' })
+    const central = await screen.findByRole('region', { name: 'Central' })
+    expect(within(central).getByText('Dom Casmurro')).toBeInTheDocument()
+    expect(within(central).getByText('1 emprestado')).toBeInTheDocument()
+    const other = screen.getByRole('region', { name: 'Bairro' })
+    expect(within(other).getByText('Vidas Secas')).toBeInTheDocument()
+    expect(within(other).getByText('1 aguardando retirada')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /^Bairro/ }))
+    expect(screen.queryByRole('region', { name: 'Central' })).not.toBeInTheDocument()
+    expect(screen.getByText('Vidas Secas')).toBeInTheDocument()
+    // The filter stays when switching tabs.
+    await user.click(screen.getByText('Histórico'))
+    expect(await screen.findByText('Nada por aqui ainda.')).toBeInTheDocument()
+    await user.click(screen.getByText('Atuais'))
+    expect(await screen.findByRole('button', { name: /^Bairro/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   it('staff confirm a pickup starting from the last condition', async () => {
     const user = userEvent.setup()
     const pending = loan({

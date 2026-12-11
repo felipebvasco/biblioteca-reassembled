@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 JOBS = [
     ("00:10", "expire_loan_requests"),
     ("03:00", "end_guardianships"),
+    ("03:30", "anonymize_deleted_accounts"),
     ("04:00", "prune_audit_log"),
     ("08:00", "send_notices"),
 ]

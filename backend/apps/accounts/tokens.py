@@ -11,3 +11,15 @@ class EmailVerificationTokenGenerator(PasswordResetTokenGenerator):
 
 
 email_verification_token = EmailVerificationTokenGenerator()
+
+
+class EmailChangeTokenGenerator(PasswordResetTokenGenerator):
+    """For the link sent to a new address: stops working once that address changes."""
+
+    key_salt = "apps.accounts.tokens.EmailChangeTokenGenerator"
+
+    def _make_hash_value(self, user, timestamp: int) -> str:
+        return f"{user.pk}{user.email}{user.pending_email}{timestamp}"
+
+
+email_change_token = EmailChangeTokenGenerator()

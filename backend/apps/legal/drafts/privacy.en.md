@@ -40,7 +40,7 @@ We do not sell personal data.
 
 ## 5. How long we keep data
 
-- **Account data:** while the account is active.
+- **Account data:** while the account is active. If you delete your account, it is deactivated right away and, after 30 (thirty) days, name, CPF, contacts and photo are erased; loan history stays, without identifying you, for the libraries' statistics.
 - **Activity and access records:** 1 (one) year; the Marco Civil requires at least 6 (six) months.
 - **Data tied to pending fines or obligations:** as long as needed to settle them or as required by law.
 
@@ -50,7 +50,9 @@ After these periods, data is deleted or anonymized.
 
 At any time you may: confirm whether we process your data; access it; correct incomplete or outdated data; request anonymization, blocking or deletion of unnecessary data; request portability; learn who we share it with; and withdraw consent.
 
-To exercise your rights, contact the data protection officer (section 9). Requests about data a library controls may be forwarded to that library.
+In **My profile** you can correct your contact details and address, download a copy of your data (a PDF to read, or JSON for portability) and delete your account. Deletion is possible only with no items on loan, no unpaid fines and no staff role at a library; logging in again within 30 days cancels it. Name and birth date are corrected at the library desk, with an ID.
+
+For other requests, contact the data protection officer (section 9). Requests about data a library controls may be forwarded to that library.
 
 ## 7. Minors
 

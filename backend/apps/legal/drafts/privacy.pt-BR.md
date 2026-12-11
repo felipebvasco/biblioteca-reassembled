@@ -40,7 +40,7 @@ Não vendemos dados pessoais.
 
 ## 5. Por quanto tempo guardamos
 
-- **Dados da conta:** enquanto a conta estiver ativa.
+- **Dados da conta:** enquanto a conta estiver ativa. Se você excluir a conta, ela é desativada na hora e, depois de 30 (trinta) dias, nome, CPF, contatos e foto são apagados; o histórico de empréstimos fica, sem identificar você, para as estatísticas das bibliotecas.
 - **Registros de atividade e de acesso:** 1 (um) ano; o Marco Civil exige pelo menos 6 (seis) meses.
 - **Dados ligados a multas ou obrigações pendentes:** pelo tempo necessário para resolvê-las ou exigido por lei.
 
@@ -50,7 +50,9 @@ Depois desses prazos, os dados são excluídos ou anonimizados.
 
 Você pode, a qualquer momento: confirmar se tratamos seus dados; acessá-los; corrigir dados incompletos ou desatualizados; pedir anonimização, bloqueio ou eliminação de dados desnecessários; pedir a portabilidade; saber com quem compartilhamos; e revogar consentimentos.
 
-Para exercer seus direitos, fale com o encarregado (seção 9). Pedidos sobre dados que uma biblioteca controla podem ser encaminhados a ela.
+Em **Meu perfil** você corrige seus contatos e endereço, baixa uma cópia dos seus dados (PDF para ler ou JSON, para portabilidade) e exclui sua conta. A exclusão só é possível sem itens emprestados, multas em aberto ou função na equipe de uma biblioteca; se você entrar de novo em até 30 dias, ela é cancelada. Nome e data de nascimento são corrigidos no balcão da biblioteca, com documento.
+
+Para os demais pedidos, fale com o encarregado (seção 9). Pedidos sobre dados que uma biblioteca controla podem ser encaminhados a ela.
 
 ## 7. Menores de idade
 

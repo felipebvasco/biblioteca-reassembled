@@ -53,6 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authApi.me())
   }, [])
 
+  const forget = useCallback(() => setUser(null), [])
+
   // A new terms version published while logged in: reload the user to show the consent screen.
   useEffect(() => {
     const onConsentRequired = () => void refresh().catch(() => setUser(null))
@@ -61,8 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refresh])
 
   const value = useMemo(
-    () => ({ user, loading, login, logout, refresh }),
-    [user, loading, login, logout, refresh],
+    () => ({ user, loading, login, logout, refresh, forget }),
+    [user, loading, login, logout, refresh, forget],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

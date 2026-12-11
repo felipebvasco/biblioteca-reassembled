@@ -88,7 +88,7 @@ AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = [
     # django-axes must come first so it can block locked-out CPFs.
     "axes.backends.AxesStandaloneBackend",
-    "django.contrib.auth.backends.ModelBackend",
+    "apps.accounts.backends.AccountBackend",
 ]
 # Brute-force protection: 5 wrong passwords lock that CPF for 15 minutes.
 AXES_FAILURE_LIMIT = 5
