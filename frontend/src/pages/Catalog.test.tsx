@@ -50,6 +50,54 @@ function page(results: unknown[], isStaff = false) {
 }
 
 describe('catalog', () => {
+  it('members of two libraries switch library or see all, one block per library', async () => {
+    const user = userEvent.setup()
+    const both = {
+      ...MARIA,
+      memberships: [
+        { library_id: 2, library_name: 'Biblioteca Central' },
+        { library_id: 4, library_name: 'Biblioteca do Bairro' },
+      ],
+    }
+    const rule = { local_only: false, loan_days: null, renewals_allowed: null }
+    const central = page([{ ...BOOK, loan_rule: rule }])
+    const bairro = {
+      body: {
+        ...page([]).body,
+        count: 1,
+        results: [{ ...BOOK, id: 30, title: 'Vidas Secas', loan_rule: rule }],
+        library: { id: 4, name: 'Biblioteca do Bairro', is_staff: false },
+      },
+    }
+    mockApi({
+      'GET /api/auth/me/': { body: both },
+      'GET /api/libraries/2/books/': central,
+      'GET /api/libraries/4/books/': bairro,
+      'GET /api/libraries/2/genres/': { body: GENRES },
+      'GET /api/libraries/4/genres/': { body: GENRES },
+      'GET /api/blocks/': { body: [] },
+    })
+    renderWithProviders(<App />, { route: '/libraries/2/catalog' })
+    expect(await screen.findByRole('link', { name: /O Cemitério/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Vidas Secas/ })).not.toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: /^Todas/ }))
+    const other = await screen.findByRole('region', { name: 'Biblioteca do Bairro' })
+    expect(within(other).getByRole('link', { name: /Vidas Secas/ })).toHaveAttribute(
+      'href',
+      '/libraries/4/catalog/30',
+    )
+    expect(screen.getByRole('region', { name: 'Biblioteca Central' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /^Biblioteca do Bairro/ }))
+    expect(await screen.findByRole('link', { name: /Vidas Secas/ })).toBeInTheDocument()
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Biblioteca do Bairro/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   it('lists books with availability and lets staff register new ones', async () => {
     mockApi({
       'GET /api/auth/me/': { body: WORKER },
