@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import { ApiError } from '../api/client'
+import { DateField } from '../components/DateField'
 import { MONEY_INPUT } from '../utils/money'
 import {
   ACQUISITIONS,
@@ -452,8 +453,7 @@ function BookForm({ libraryId, book }: { libraryId: number; book: Book | null })
                     }))}
                     {...form.getInputProps('acquisition')}
                   />
-                  <TextInput
-                    type="date"
+                  <DateField
                     label={t('catalog.fields.acquiredOn')}
                     w={180}
                     {...form.getInputProps('acquired_on')}

@@ -40,6 +40,7 @@ import { BookCover } from '../components/BookCover'
 import { BorrowPanel } from '../components/BorrowPanel'
 import { CopiesSection } from '../components/CopiesSection'
 import { CoverActions } from '../components/CoverActions'
+import { DateField } from '../components/DateField'
 import { QueueButton } from '../components/QueueButton'
 import { ArrowLeftIcon, LockIcon, PlusIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
@@ -540,8 +541,7 @@ function IssueModal({
                   }))}
                   {...form.getInputProps('acquisition')}
                 />
-                <TextInput
-                  type="date"
+                <DateField
                   label={t('catalog.fields.acquiredOn')}
                   w={170}
                   {...form.getInputProps('acquired_on')}

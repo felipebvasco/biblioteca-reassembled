@@ -1,4 +1,4 @@
-import { Button, Group, Loader, NumberInput, Select, Stack, Switch, Table, Text, TextInput, Title } from '@mantine/core'
+import { Button, Group, Loader, NumberInput, Select, Stack, Switch, Table, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +14,7 @@ import {
   type CopyCondition,
 } from '../api/catalog'
 import { useApiData } from '../hooks/useApiData'
+import { DateField } from './DateField'
 import { HistoryIcon, PlusIcon } from './icons'
 import { CopyHistoryModal } from './CopyHistoryModal'
 
@@ -171,12 +172,11 @@ export function CopiesSection({ cacheKey, load, add: addCopies, libraryId, onCha
             allowDeselect={false}
             onChange={(value) => value && setAcquisition(value as Acquisition)}
           />
-          <TextInput
-            type="date"
+          <DateField
             label={t('catalog.fields.acquiredOn')}
             w={170}
             value={acquiredOn}
-            onChange={(e) => setAcquiredOn(e.currentTarget.value)}
+            onChange={setAcquiredOn}
           />
           <Button leftSection={<PlusIcon />} loading={adding} onClick={() => void add()}>
             {t('catalog.addCopies')}

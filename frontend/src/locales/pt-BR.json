@@ -31,7 +31,8 @@
     "state": "UF",
     "libraryName": "Nome da biblioteca",
     "cnpj": "CNPJ",
-    "contactEmail": "E-mail de contato"
+    "contactEmail": "E-mail de contato",
+    "togglePassword": "Mostrar ou esconder a senha"
   },
   "validation": {
     "required": "Campo obrigatório",
@@ -46,7 +47,8 @@
     "passwordMatch": "As senhas não coincidem",
     "cnpj": "Informe um CNPJ com 14 caracteres",
     "minimumAge_one": "É preciso ter pelo menos {{count}} ano",
-    "minimumAge_other": "É preciso ter pelo menos {{count}} anos para se cadastrar"
+    "minimumAge_other": "É preciso ter pelo menos {{count}} anos para se cadastrar",
+    "dateFrom": "A data não pode ser antes de {{date}}"
   },
   "errors": {
     "unexpected": "Algo deu errado. Tente novamente em instantes."

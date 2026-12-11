@@ -61,11 +61,15 @@ describe('member blocks', () => {
     const confirm = within(dialog).getByRole('button', { name: 'Bloquear' })
     expect(confirm).toBeDisabled()
     await user.type(within(dialog).getByRole('textbox', { name: /Motivo/ }), 'Danificou dois livros')
+    // Typed as DD/MM/AAAA whatever the browser's language.
+    const until = within(dialog).getByRole('textbox', { name: /Bloqueado até/ })
+    await user.type(until, '31122099')
+    expect(until).toHaveValue('31/12/2099')
     await user.click(confirm)
     expect(await screen.findByText('Carla Teste foi bloqueado(a).')).toBeInTheDocument()
     expect(requestBody(fetchMock, 'POST /api/libraries/2/members/5/block/')).toEqual({
       reason: 'Danificou dois livros',
-      ends_on: null,
+      ends_on: '2099-12-31',
     })
 
     expect(await screen.findByText('Membro bloqueado nesta biblioteca')).toBeInTheDocument()

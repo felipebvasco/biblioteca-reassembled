@@ -31,7 +31,8 @@
     "state": "State",
     "libraryName": "Library name",
     "cnpj": "CNPJ",
-    "contactEmail": "Contact email"
+    "contactEmail": "Contact email",
+    "togglePassword": "Show or hide password"
   },
   "validation": {
     "required": "Required field",
@@ -46,7 +47,8 @@
     "passwordMatch": "Passwords do not match",
     "cnpj": "Enter a 14-character CNPJ",
     "minimumAge_one": "You must be at least {{count}} year old",
-    "minimumAge_other": "You must be at least {{count}} years old to register"
+    "minimumAge_other": "You must be at least {{count}} years old to register",
+    "dateFrom": "The date cannot be before {{date}}"
   },
   "errors": {
     "unexpected": "Something went wrong. Please try again shortly."
