@@ -16,6 +16,8 @@ import { LibraryLoansPage } from './pages/LibraryLoansPage'
 import { MembersPage } from './pages/MembersPage'
 import { QueuesPage } from './pages/QueuesPage'
 import { PreferencesPage } from './pages/PreferencesPage'
+import { ProfilePage } from './pages/ProfilePage'
+import { ConfirmEmailPage } from './pages/ConfirmEmailPage'
 import { LibraryFinesPage } from './pages/LibraryFinesPage'
 import { LibrarySettingsPage } from './pages/LibrarySettingsPage'
 import { LoginPage } from './pages/LoginPage'
@@ -41,6 +43,7 @@ export default function App() {
           <Route path="libraries" element={<LibrariesPage />} />
           <Route path="loans" element={<MyLoansPage />} />
           <Route path="card" element={<MyCardPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="preferences" element={<PreferencesPage />} />
           <Route path="libraries/:libraryId" element={<LibraryInfoPage />} />
           <Route path="libraries/:libraryId/catalog" element={<CatalogPage />} />
@@ -86,6 +89,7 @@ export default function App() {
         </Route>
         {/* Reached from email links, whether or not someone is logged in. */}
         <Route path="verify-email" element={<VerifyEmailPage />} />
+        <Route path="confirm-email" element={<ConfirmEmailPage />} />
         <Route path="resend-verification" element={<ResendVerificationPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         {/* Readable by anyone, including from the consent screen. */}

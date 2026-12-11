@@ -126,7 +126,8 @@
       "members": "Todos os membros, com quem está atrasado, deve multa ou está bloqueado.",
       "card": "Sua carteirinha digital para mostrar no balcão.",
       "fines": "Multas em aberto, pagamentos online para confirmar e perdões.",
-      "preferences": "Idioma, tema e quais e-mails você quer receber."
+      "preferences": "Idioma, tema e quais e-mails você quer receber.",
+      "profile": "Seus dados, uma cópia deles e a exclusão da conta."
     },
     "loansTitle": "Seus empréstimos",
     "loansActive_one": "{{count}} emprestado",
@@ -186,7 +187,8 @@
     "fines": "Multas",
     "preferences": "Preferências",
     "members": "Membros",
-    "card": "Carteirinha"
+    "card": "Carteirinha",
+    "profile": "Meu perfil"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -950,5 +952,47 @@
     "view": "Ver carteirinha",
     "viewTitle": "Carteirinha de {{name}}",
     "printPdf": "Baixar PDF para imprimir"
+  },
+  "profile": {
+    "title": "Meu perfil",
+    "personal": "Dados pessoais",
+    "personalHint": "Nome e data de nascimento só mudam com um pedido no balcão da biblioteca, com documento. O CPF é o seu login e não muda.",
+    "contact": "Contato e endereço",
+    "contactHint": "O CEP preenche rua, bairro e cidade. Idioma, tema e quais e-mails receber ficam em Preferências.",
+    "save": "Salvar alterações",
+    "saved": "Alterações salvas.",
+    "changeEmail": "Alterar e-mail",
+    "newEmail": "Novo e-mail",
+    "sendLink": "Enviar link",
+    "emailSent": "Enviamos um link para {{email}}. Abra-o para confirmar a troca.",
+    "emailPending": "Enviamos um link para <b>{{email}}</b>. Até você confirmar, os avisos continuam indo para o e-mail atual. O link vale por 3 dias.",
+    "resendLink": "Reenviar link",
+    "cancelEmailChange": "Desistir da troca",
+    "confirmEmailTitle": "Confirmar novo e-mail",
+    "backToProfile": "Voltar ao meu perfil",
+    "export": "Baixar meus dados",
+    "exportText": "Uma cópia de tudo o que guardamos sobre você: conta, bibliotecas, carteirinhas, empréstimos, filas, multas, bloqueios e aceites dos termos.",
+    "exportPdf": "PDF para ler",
+    "exportJson": "JSON (portabilidade)",
+    "exportHint": "Cada download fica no registro de atividades.",
+    "delete": "Excluir minha conta",
+    "blockersTitle": "Ainda não dá para excluir. Resolva antes:",
+    "blockers": {
+      "openLoan_one": "{{count}} item emprestado na {{library}}. Devolva no balcão.",
+      "openLoan_other": "{{count}} itens emprestados na {{library}}. Devolva no balcão.",
+      "unpaidFine_one": "Multa em aberto de {{amount}} na {{library}}. Pague em Multas ou no balcão.",
+      "unpaidFine_other": "{{count}} multas em aberto ({{amount}}) na {{library}}. Pague em Multas ou no balcão.",
+      "staffRole": "Você é da equipe da {{library}} ({{role}}). Peça ao proprietário para retirar sua função.",
+      "platformAdmin": "Você administra a plataforma. Esse acesso precisa ser retirado antes."
+    },
+    "deleteText_one": "Sua conta é desativada na hora e você sai do sistema. Se entrar de novo em até <b>{{count}} dia</b>, a exclusão é cancelada. Depois disso, nome, CPF, contatos e foto são apagados de vez.",
+    "deleteText_other": "Sua conta é desativada na hora e você sai do sistema. Se entrar de novo em até <b>{{count}} dias</b>, a exclusão é cancelada. Depois disso, nome, CPF, contatos e foto são apagados de vez.",
+    "deleteKept": "O histórico de empréstimos fica, sem identificar você, para as estatísticas das bibliotecas. O registro de atividades segue a guarda de 1 ano exigida por lei.",
+    "deleteConfirmTitle": "Tem certeza?",
+    "deletePassword": "Digite sua senha para confirmar",
+    "deleteAgree_one": "Entendo que, depois de {{count}} dia, meus dados são apagados e não dá para recuperar a conta.",
+    "deleteAgree_other": "Entendo que, depois de {{count}} dias, meus dados são apagados e não dá para recuperar a conta.",
+    "deletionScheduled": "Sua conta foi desativada e será excluída em {{date}}. Enviamos um e-mail com esta data. Para cancelar, é só entrar de novo até lá.",
+    "welcomeBack": "Que bom ter você de volta! A exclusão da sua conta foi cancelada."
   }
 }

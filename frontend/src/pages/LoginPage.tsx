@@ -1,6 +1,7 @@
 import { Alert, Anchor, Button, Checkbox, Group, Stack, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { useState } from 'react'
+import { notifications } from '@mantine/notifications'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 
@@ -9,6 +10,8 @@ import { AuthCard } from '../components/AuthCard'
 import { PasswordInput } from '../components/PasswordInput'
 import { useAuth } from '../auth/useAuth'
 import { formatCpf, isValidCpf, onlyDigits } from '../utils/br'
+import { fullDate } from '../utils/dates'
+import { DELETION_DATE_KEY } from '../utils/deletion'
 
 interface LoginValues {
   cpf: string
@@ -17,11 +20,14 @@ interface LoginValues {
 }
 
 export function LoginPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [error, setError] = useState<{ code?: string; message: string } | null>(null)
+  // Just deleted the account: say until when logging in again cancels it.
+  const [deletionDate] = useState(() => sessionStorage.getItem(DELETION_DATE_KEY))
+  useEffect(() => sessionStorage.removeItem(DELETION_DATE_KEY), [])
 
   const form = useForm<LoginValues>({
     initialValues: { cpf: '', password: '', rememberMe: false },
@@ -34,7 +40,10 @@ export function LoginPage() {
   async function handleSubmit(values: LoginValues) {
     setError(null)
     try {
-      await login(onlyDigits(values.cpf), values.password, values.rememberMe)
+      const user = await login(onlyDigits(values.cpf), values.password, values.rememberMe)
+      if (user.deletion_cancelled) {
+        notifications.show({ color: 'green', autoClose: 10000, message: t('profile.welcomeBack') })
+      }
       const from = (location.state as { from?: string } | null)?.from
       await navigate(from ?? '/', { replace: true })
     } catch (err) {
@@ -50,6 +59,11 @@ export function LoginPage() {
     <AuthCard title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
       <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
         <Stack>
+          {deletionDate && !error && (
+            <Alert color="yellow">
+              {t('profile.deletionScheduled', { date: fullDate(deletionDate, i18n.language) })}
+            </Alert>
+          )}
           {error && (
             <Alert color={error.code === 'email_not_verified' ? 'yellow' : 'red'}>
               {error.message}

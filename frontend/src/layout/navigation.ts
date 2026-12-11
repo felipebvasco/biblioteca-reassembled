@@ -27,8 +27,12 @@ export function activeItemFor(items: NavItem[], pathname: string): string | unde
  * new items are added here as each feature is built.
  */
 export function navItemsFor(context: AppContext): NavItem[] {
-  // Everyone's email language and reminders, last in every menu.
-  return [...contextItems(context), { to: '/preferences', labelKey: 'nav.preferences' }]
+  // Everyone's own data, and email language and reminders, last in every menu.
+  return [
+    ...contextItems(context),
+    { to: '/profile', labelKey: 'nav.profile' },
+    { to: '/preferences', labelKey: 'nav.preferences' },
+  ]
 }
 
 function contextItems(context: AppContext): NavItem[] {

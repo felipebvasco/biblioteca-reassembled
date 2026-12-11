@@ -126,7 +126,8 @@
       "members": "Every member, with who is late, owes a fine or is blocked.",
       "card": "Your digital card to show at the desk.",
       "fines": "Open fines, online payments to confirm and waivers.",
-      "preferences": "Language, theme and which emails you want."
+      "preferences": "Language, theme and which emails you want.",
+      "profile": "Your data, a copy of it and account deletion."
     },
     "loansTitle": "Your loans",
     "loansActive_one": "{{count}} on loan",
@@ -186,7 +187,8 @@
     "fines": "Fines",
     "preferences": "Preferences",
     "members": "Members",
-    "card": "Library card"
+    "card": "Library card",
+    "profile": "My profile"
   },
   "libraries": {
     "title": "Libraries",
@@ -954,5 +956,47 @@
     "view": "View card",
     "viewTitle": "{{name}}'s card",
     "printPdf": "Download PDF to print"
+  },
+  "profile": {
+    "title": "My profile",
+    "personal": "Personal data",
+    "personalHint": "Name and birth date only change by a request at the library desk, with an ID. Your CPF is your login and doesn't change.",
+    "contact": "Contact and address",
+    "contactHint": "The CEP fills in street, neighborhood and city. Language, theme and which emails you get are in Preferences.",
+    "save": "Save changes",
+    "saved": "Changes saved.",
+    "changeEmail": "Change email",
+    "newEmail": "New email",
+    "sendLink": "Send link",
+    "emailSent": "We sent a link to {{email}}. Open it to confirm the change.",
+    "emailPending": "We sent a link to <b>{{email}}</b>. Until you confirm, notices keep going to your current email. The link is valid for 3 days.",
+    "resendLink": "Resend link",
+    "cancelEmailChange": "Keep my current email",
+    "confirmEmailTitle": "Confirm new email",
+    "backToProfile": "Back to my profile",
+    "export": "Download my data",
+    "exportText": "A copy of everything we keep about you: account, libraries, cards, loans, waiting lines, fines, blocks and terms accepted.",
+    "exportPdf": "PDF to read",
+    "exportJson": "JSON (portability)",
+    "exportHint": "Each download is recorded in the activity log.",
+    "delete": "Delete my account",
+    "blockersTitle": "You can't delete it yet. Settle these first:",
+    "blockers": {
+      "openLoan_one": "{{count}} item on loan from {{library}}. Return it at the desk.",
+      "openLoan_other": "{{count}} items on loan from {{library}}. Return them at the desk.",
+      "unpaidFine_one": "Unpaid fine of {{amount}} at {{library}}. Pay it in Fines or at the desk.",
+      "unpaidFine_other": "{{count}} unpaid fines ({{amount}}) at {{library}}. Pay them in Fines or at the desk.",
+      "staffRole": "You are on the staff of {{library}} ({{role}}). Ask the owner to remove your role.",
+      "platformAdmin": "You administer the platform. That access must be removed first."
+    },
+    "deleteText_one": "Your account is deactivated right away and you are logged out. If you log in again within <b>{{count}} day</b>, the deletion is cancelled. After that, name, CPF, contacts and photo are erased for good.",
+    "deleteText_other": "Your account is deactivated right away and you are logged out. If you log in again within <b>{{count}} days</b>, the deletion is cancelled. After that, name, CPF, contacts and photo are erased for good.",
+    "deleteKept": "Loan history stays, without identifying you, for the libraries' statistics. The activity log keeps the 1-year retention required by law.",
+    "deleteConfirmTitle": "Are you sure?",
+    "deletePassword": "Type your password to confirm",
+    "deleteAgree_one": "I understand that after {{count}} day my data is erased and the account can't be recovered.",
+    "deleteAgree_other": "I understand that after {{count}} days my data is erased and the account can't be recovered.",
+    "deletionScheduled": "Your account was deactivated and will be deleted on {{date}}. We sent you an email with this date. To cancel, just log in again before then.",
+    "welcomeBack": "Good to have you back! Your account deletion was cancelled."
   }
 }

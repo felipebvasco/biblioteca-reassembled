@@ -42,6 +42,39 @@ export interface User {
   language: EmailLanguage | ''
   /** Off: no due-date reminders or receipts (line arrivals and fines are always sent). */
   email_reminders: boolean
+  /** New email waiting for the person to open the link sent to it ('' when none). */
+  pending_email: string
+}
+
+/** The login answer: the user, and whether logging in cancelled a pending deletion. */
+export type LoginResult = User & { deletion_cancelled?: boolean }
+
+/** Contact data the person changes themselves (name and birth date only at a library). */
+export interface ContactData {
+  phone: string
+  cep: string
+  street: string
+  number: string
+  complement: string
+  neighborhood: string
+  city: string
+  state: string
+}
+
+export type DeletionBlockerCode = 'open_loan' | 'unpaid_fine' | 'staff_role' | 'platform_admin'
+
+export interface DeletionBlocker {
+  code: DeletionBlockerCode
+  library: string
+  count: number
+  /** Total of the unpaid fines ("12.50"), for unpaid_fine. */
+  amount: string | null
+  role?: StaffRole
+}
+
+export interface DeletionCheck {
+  blockers: DeletionBlocker[]
+  grace_days: number
 }
 
 export type EmailLanguage = 'pt-br' | 'en'
@@ -95,8 +128,17 @@ interface Detail {
 export const authApi = {
   me: () => api<User>('/auth/me/'),
   updatePreferences: (data: Preferences) => api<User>('/auth/me/preferences/', 'PATCH', data),
+  updateContact: (data: Partial<ContactData>) => api<User>('/auth/me/', 'PATCH', data),
+  requestEmailChange: (email: string) => api<User>('/auth/me/email/', 'POST', { email }),
+  cancelEmailChange: () => api<User>('/auth/me/email/', 'DELETE'),
+  confirmEmailChange: (uid: string, token: string) =>
+    api<Detail>('/auth/confirm-email/', 'POST', { uid, token }),
+  exportUrl: (kind: 'pdf' | 'json') => `/api/auth/me/export/?kind=${kind}`,
+  deletionCheck: () => api<DeletionCheck>('/auth/me/delete/'),
+  deleteAccount: (password: string) =>
+    api<{ deletion_date: string }>('/auth/me/delete/', 'POST', { password }),
   login: (cpf: string, password: string, rememberMe: boolean) =>
-    api<User>('/auth/login/', 'POST', { cpf, password, remember_me: rememberMe }),
+    api<LoginResult>('/auth/login/', 'POST', { cpf, password, remember_me: rememberMe }),
   logout: () => api<void>('/auth/logout/', 'POST'),
   register: (data: RegisterData) => api<Detail>('/auth/register/', 'POST', data),
   verifyEmail: (uid: string, token: string) =>
