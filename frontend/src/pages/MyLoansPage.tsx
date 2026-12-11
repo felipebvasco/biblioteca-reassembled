@@ -15,12 +15,14 @@ import {
   Title,
 } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
 import { formatRegistration } from '../api/catalog'
 import { ApiError } from '../api/client'
+import type { Fine } from '../api/fines'
+import { useAuth } from '../auth/useAuth'
 import { finesApi } from '../api/fines'
 import { loansApi, type Loan, type Reservation } from '../api/loans'
 import { BookCover } from '../components/BookCover'
@@ -36,9 +38,28 @@ import { brl } from '../utils/money'
 
 type Scope = 'current' | 'line' | 'fines' | 'history'
 
+type Item = Loan | Reservation | Fine
+
+interface LibraryRef {
+  id: number
+  name: string
+}
+
+/** The person's libraries and any other library in the items (e.g. one they left), by name. */
+function librariesOf(
+  memberships: { library_id: number; library_name: string }[],
+  items: Item[],
+): LibraryRef[] {
+  const byId = new Map<number, string>()
+  for (const m of memberships) byId.set(m.library_id, m.library_name)
+  for (const item of items) byId.set(item.library.id, item.library.name)
+  return [...byId].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** The member's requests and loans in every library, places in line, fines and history. */
 export function MyLoansPage() {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const [params] = useSearchParams()
   const [scope, setScope] = useState<Scope>(
     (['current', 'line', 'fines', 'history'] as const).find((s) => s === params.get('tab')) ??
@@ -58,43 +79,114 @@ export function MyLoansPage() {
   }
   const lineCount = lines?.length ?? 0
   const fineCount = fines?.filter(isUnsettled).length ?? 0
+  // Which library to show; kept when switching tabs.
+  const [libraryId, setLibraryId] = useState<number | 'all'>('all')
 
-  let content
-  if (scope === 'fines') {
-    content = fines === null ? <Loader /> : <MyFines fines={fines} onChange={refresh} />
-  } else if (scope === 'line') {
-    content =
-      lines === null ? (
-        <Loader />
-      ) : lines.length === 0 ? (
-        <Text c="dimmed" py="lg">
-          {t('line.myEmpty')}
-        </Text>
-      ) : (
+  // The current tab's items, all with their library.
+  const items: Item[] | null =
+    scope === 'fines' ? fines : scope === 'line' ? lines : loans
+  const libraries = librariesOf(user?.memberships ?? [], items ?? [])
+  // With items in 2+ libraries: a filter, and one block per library.
+  const split = libraries.length >= 2
+  // A library no longer in the list (e.g. after leaving it) falls back to all.
+  const selected = libraries.some((l) => l.id === libraryId) ? libraryId : 'all'
+
+  function list(subset: Item[]): ReactNode {
+    if (scope === 'fines') return <MyFines fines={subset as Fine[]} onChange={refresh} />
+    if (scope === 'line') {
+      return (
         <Stack>
-          {lines.map((reservation) => (
+          {(subset as Reservation[]).map((reservation) => (
             <ReservationCard key={reservation.id} reservation={reservation} onChange={refresh} />
           ))}
         </Stack>
       )
-  } else if (loans === null) {
+    }
+    if (scope === 'current') {
+      return (
+        <Stack>
+          {(subset as Loan[]).map((loan) => (
+            <LoanCard key={loan.id} loan={loan} onChange={refresh} />
+          ))}
+        </Stack>
+      )
+    }
+    return <HistoryTable loans={subset as Loan[]} withLibrary={!split} />
+  }
+
+  function summary(subset: Item[]): string {
+    if (scope === 'current') {
+      const loansOut = (subset as Loan[]).filter((loan) => loan.status === 'active').length
+      const requested = subset.length - loansOut
+      return [
+        loansOut > 0 ? t('home.loansActive', { count: loansOut }) : '',
+        requested > 0 ? t('home.loansRequested', { count: requested }) : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    }
+    if (scope === 'line') return t('home.loansInLine', { count: subset.length })
+    if (scope === 'fines') {
+      const open = (subset as Fine[]).filter(isUnsettled).length
+      return open > 0 ? t('myLoans.summaryFines', { count: open }) : t('myLoans.summaryNoFines')
+    }
+    return t('myLoans.summaryHistory', { count: subset.length })
+  }
+
+  const emptyText =
+    scope === 'fines'
+      ? t('fines.myEmpty')
+      : scope === 'line'
+        ? t('line.myEmpty')
+        : t(scope === 'current' ? 'myLoans.empty' : 'myLoans.emptyHistory')
+
+  let content
+  if (items === null) {
     content = <Loader />
-  } else if (loans.length === 0) {
+  } else if (items.length === 0) {
     content = (
       <Text c="dimmed" py="lg">
-        {t(scope === 'current' ? 'myLoans.empty' : 'myLoans.emptyHistory')}
+        {emptyText}
       </Text>
     )
-  } else if (scope === 'current') {
+  } else if (!split) {
+    content = list(items)
+  } else {
+    const shown = selected === 'all' ? libraries : libraries.filter((l) => l.id === selected)
+    const memberOf = new Set((user?.memberships ?? []).map((m) => m.library_id))
     content = (
-      <Stack>
-        {loans.map((loan) => (
-          <LoanCard key={loan.id} loan={loan} onChange={refresh} />
-        ))}
+      <Stack gap="xl">
+        {shown.map((library) => {
+          const subset = items.filter((item) => item.library.id === library.id)
+          return (
+            <Stack key={library.id} gap="sm" component="section" aria-label={library.name}>
+              <Group justify="space-between" align="baseline" gap="xs">
+                <Group align="baseline" gap="sm">
+                  <Title order={3} size="h4">
+                    {library.name}
+                  </Title>
+                  <Text size="sm" c="dimmed">
+                    {subset.length > 0 ? summary(subset) : ''}
+                  </Text>
+                </Group>
+                {memberOf.has(library.id) && (
+                  <Anchor component={Link} to={`/libraries/${library.id}/catalog`} size="sm" fw={700}>
+                    {t('myLoans.seeCatalog')}
+                  </Anchor>
+                )}
+              </Group>
+              {subset.length > 0 ? (
+                list(subset)
+              ) : (
+                <Text c="dimmed" size="sm">
+                  {t('myLoans.nothingHere')}
+                </Text>
+              )}
+            </Stack>
+          )
+        })}
       </Stack>
     )
-  } else {
-    content = <HistoryTable loans={loans} />
   }
 
   return (
@@ -119,6 +211,36 @@ export function MyLoansPage() {
         aria-label={t('myLoans.title')}
         style={{ alignSelf: 'flex-start' }}
       />
+      {split && items !== null && items.length > 0 && (
+        <Group gap="xs" role="group" aria-label={t('myLoans.libraryFilter')}>
+          {[{ id: 'all' as const, name: t('myLoans.allLibraries') }, ...libraries].map(
+            (library) => {
+              const count =
+                library.id === 'all'
+                  ? items.length
+                  : items.filter((item) => item.library.id === library.id).length
+              const active = selected === library.id
+              return (
+                  <Button
+                    key={library.id}
+                    radius="xl"
+                    size="sm"
+                    variant={active ? 'filled' : 'default'}
+                    aria-pressed={active}
+                    onClick={() => setLibraryId(library.id)}
+                    rightSection={
+                      <Badge size="sm" variant={active ? 'white' : 'light'} circle>
+                        {count}
+                      </Badge>
+                    }
+                  >
+                    {library.name}
+                  </Button>
+              )
+            },
+          )}
+        </Group>
+      )}
       {content}
     </Stack>
   )
@@ -270,7 +392,7 @@ const STATUS_COLORS: Record<string, string> = {
   lost: 'red',
 }
 
-function HistoryTable({ loans }: { loans: Loan[] }) {
+function HistoryTable({ loans, withLibrary }: { loans: Loan[]; withLibrary: boolean }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? 'pt-BR'
   const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(language) : '—')
@@ -281,7 +403,7 @@ function HistoryTable({ loans }: { loans: Loan[] }) {
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('myLoans.item')}</Table.Th>
-              <Table.Th>{t('myLoans.library')}</Table.Th>
+              {withLibrary && <Table.Th>{t('myLoans.library')}</Table.Th>}
               <Table.Th>{t('myLoans.pickedUp')}</Table.Th>
               <Table.Th>{t('myLoans.returned')}</Table.Th>
               <Table.Th>{t('myLoans.status')}</Table.Th>
@@ -295,7 +417,7 @@ function HistoryTable({ loans }: { loans: Loan[] }) {
                     {itemTitle(loan, t)}
                   </Anchor>
                 </Table.Td>
-                <Table.Td>{loan.library.name}</Table.Td>
+                {withLibrary && <Table.Td>{loan.library.name}</Table.Td>}
                 <Table.Td>{when(loan.picked_up_at)}</Table.Td>
                 <Table.Td>{when(loan.returned_at)}</Table.Td>
                 <Table.Td>

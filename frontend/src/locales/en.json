@@ -570,7 +570,16 @@
     "library": "Library",
     "pickedUp": "Picked up",
     "returned": "Returned",
-    "status": "Status"
+    "status": "Status",
+    "libraryFilter": "Filter by library",
+    "allLibraries": "All",
+    "seeCatalog": "See catalog →",
+    "nothingHere": "Nothing at this library.",
+    "summaryFines_one": "{{count}} unpaid fine",
+    "summaryFines_other": "{{count}} unpaid fines",
+    "summaryNoFines": "None unpaid",
+    "summaryHistory_one": "{{count}} in history",
+    "summaryHistory_other": "{{count}} in history"
   },
   "loanStatus": {
     "requested": "Waiting for pickup",

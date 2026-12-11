@@ -570,7 +570,16 @@
     "library": "Biblioteca",
     "pickedUp": "Retirado",
     "returned": "Devolvido",
-    "status": "Situação"
+    "status": "Situação",
+    "libraryFilter": "Filtrar por biblioteca",
+    "allLibraries": "Todas",
+    "seeCatalog": "Ver acervo →",
+    "nothingHere": "Nada nesta biblioteca.",
+    "summaryFines_one": "{{count}} multa em aberto",
+    "summaryFines_other": "{{count}} multas em aberto",
+    "summaryNoFines": "Nenhuma em aberto",
+    "summaryHistory_one": "{{count}} no histórico",
+    "summaryHistory_other": "{{count}} no histórico"
   },
   "loanStatus": {
     "requested": "Aguardando retirada",
