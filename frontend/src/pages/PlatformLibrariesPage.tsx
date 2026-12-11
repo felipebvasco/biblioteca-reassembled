@@ -221,6 +221,7 @@ export function PlatformLibrariesPage() {
   const [query] = useDebouncedValue(search, 300)
   const { data: libraries, reload } = useApiData(() => platformApi.libraries(query), query)
   const [editing, setEditing] = useState<PlatformLibrary | null | undefined>(undefined)
+  const [suspending, setSuspending] = useState<PlatformLibrary | null>(null)
 
   async function toggleActive(library: PlatformLibrary) {
     try {
@@ -283,7 +284,10 @@ export function PlatformLibrariesPage() {
                         size="xs"
                         variant="subtle"
                         color={library.is_active ? 'red' : 'green'}
-                        onClick={() => void toggleActive(library)}
+                        // Suspending locks everyone out, so it asks first; reactivating doesn't.
+                        onClick={() =>
+                          library.is_active ? setSuspending(library) : void toggleActive(library)
+                        }
                       >
                         {library.is_active ? t('platform.suspend') : t('platform.reactivate')}
                       </Button>
@@ -295,6 +299,29 @@ export function PlatformLibrariesPage() {
           </Table>
         </Table.ScrollContainer>
       )}
+      <Modal
+        opened={suspending !== null}
+        onClose={() => setSuspending(null)}
+        title={t('platform.suspendTitle', { name: suspending?.name ?? '' })}
+      >
+        <Stack>
+          <Text size="sm">{t('platform.suspendText')}</Text>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={() => setSuspending(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              color="red"
+              onClick={() => {
+                if (suspending) void toggleActive(suspending)
+                setSuspending(null)
+              }}
+            >
+              {t('platform.suspend')}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
       <LibraryFormModal
         // A fresh form (and error state) each time the modal opens for another library.
         key={editing === undefined ? 'closed' : (editing?.id ?? 'new')}

@@ -245,7 +245,9 @@
     "suspended": "Suspended",
     "suspend": "Suspend",
     "reactivate": "Reactivate",
-    "saved": "Library saved."
+    "saved": "Library saved.",
+    "suspendTitle": "Suspend {{name}}?",
+    "suspendText": "Staff and members lose access to this library until it is reactivated. No data is deleted."
   },
   "legal": {
     "terms": "Terms of Use",

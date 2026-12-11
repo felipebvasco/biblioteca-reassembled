@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitForElementToBeRemoved, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import App from '../App'
 import { MARIA, mockApi, renderWithProviders, requestBody } from '../test/render'
@@ -64,5 +64,36 @@ describe('PlatformLibrariesPage', () => {
     mockApi({ 'GET /api/auth/me/': { body: MARIA } })
     renderWithProviders(<App />, { route: '/platform/libraries' })
     expect(await screen.findByText('Página não encontrada')).toBeInTheDocument()
+  })
+
+  it('asks before suspending a library', async () => {
+    const library = {
+      id: 3,
+      name: 'Biblioteca do Bairro',
+      cnpj: '11222333000181',
+      city: 'São Paulo',
+      state: 'SP',
+      is_active: true,
+      owners: [{ full_name: 'Dona Ana' }],
+    }
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': { body: ADMIN },
+      'GET /api/platform/libraries/': { body: [library] },
+      'PATCH /api/platform/libraries/3/': { body: { ...library, is_active: false } },
+    })
+    renderWithProviders(<App />, { route: '/platform/libraries' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Suspender' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Suspender Biblioteca do Bairro?' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await waitForElementToBeRemoved(dialog)
+    expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/3/') && init?.method === 'PATCH')).toBe(false)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Suspender' }))
+    const again = await screen.findByRole('dialog', { name: 'Suspender Biblioteca do Bairro?' })
+    await userEvent.click(within(again).getByRole('button', { name: 'Suspender' }))
+    await vi.waitFor(() =>
+      expect(requestBody(fetchMock, 'PATCH /api/platform/libraries/3/')).toEqual({ is_active: false }),
+    )
   })
 })

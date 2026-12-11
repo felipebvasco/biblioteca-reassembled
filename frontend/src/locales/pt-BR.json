@@ -245,7 +245,9 @@
     "suspended": "Suspensa",
     "suspend": "Suspender",
     "reactivate": "Reativar",
-    "saved": "Biblioteca salva."
+    "saved": "Biblioteca salva.",
+    "suspendTitle": "Suspender {{name}}?",
+    "suspendText": "A equipe e os membros deixam de acessar esta biblioteca até ela ser reativada. Nenhum dado é apagado."
   },
   "legal": {
     "terms": "Termos de Uso",
