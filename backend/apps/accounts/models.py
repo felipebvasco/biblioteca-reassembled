@@ -12,6 +12,8 @@ from apps.core.storage import private_storage
 
 MINIMUM_AGE = 15
 ADULT_AGE = 18
+# Days between asking for account deletion and the personal data being anonymized.
+DELETION_GRACE_DAYS = 30
 
 
 def age_on(birth_date: date, today: date) -> int:
@@ -90,6 +92,14 @@ class User(AbstractBaseUser, PermissionsMixin):
     # Kept in private storage and only served to them and to staff of their libraries.
     photo = models.ImageField(_("photo"), upload_to="photos/", storage=private_storage, blank=True)
     photo_consent_at = models.DateTimeField(_("photo consent given at"), null=True, blank=True)
+    # New address waiting for the person to open the confirmation link sent to it. Until
+    # then, emails keep going to `email`.
+    pending_email = models.EmailField(_("new email (not confirmed yet)"), blank=True)
+    # Account deletion asked by the person: the account is inactive from then on, and
+    # logging in again within DELETION_GRACE_DAYS cancels it. After that, the daily job
+    # anonymizes the personal data (anonymized_at).
+    deletion_requested_at = models.DateTimeField(_("deletion requested at"), null=True, blank=True)
+    anonymized_at = models.DateTimeField(_("anonymized at"), null=True, blank=True)
     is_active = models.BooleanField(_("active"), default=True)
     is_staff = models.BooleanField(
         _("platform admin site access"),
@@ -119,6 +129,10 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def get_short_name(self) -> str:
         return self.full_name.split(" ")[0] if self.full_name else ""
+
+    @property
+    def deletion_pending(self) -> bool:
+        return self.deletion_requested_at is not None and self.anonymized_at is None
 
     @property
     def email_verified(self) -> bool:

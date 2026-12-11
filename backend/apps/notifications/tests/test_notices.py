@@ -207,6 +207,7 @@ def test_scheduler_runs_each_job_once_a_day() -> None:
     assert [c.args[0] for c in run.call_args_list] == [
         "expire_loan_requests",
         "end_guardianships",
+        "anonymize_deleted_accounts",
         "prune_audit_log",
         "send_notices",
     ]

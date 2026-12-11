@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 16:38-0300\n"
+"POT-Creation-Date: 2026-12-11 14:40-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,11 +18,13 @@ msgstr ""
 msgid "Personal data"
 msgstr "Dados pessoais"
 
-#: apps/accounts/admin.py:28
+#: apps/accounts/admin.py:28 apps/accounts/export_pdf.py:98
 msgid "Address"
 msgstr "Endereço"
 
-#: apps/accounts/admin.py:32
+#: apps/accounts/admin.py:32 apps/accounts/export_pdf.py:160
+#: apps/accounts/export_pdf.py:192 apps/accounts/export_pdf.py:208
+#: apps/accounts/export_pdf.py:222
 msgid "Status"
 msgstr "Situação"
 
@@ -64,145 +66,390 @@ msgstr "Nova função em %(library)s - Hub dos Livros"
 msgid "Log in"
 msgstr "Entrar"
 
-#: apps/accounts/lockout.py:10 apps/accounts/views.py:146
+#: apps/accounts/emails.py:88
+msgid "Confirm your new email - Hub dos Livros"
+msgstr "Confirme seu novo e-mail - Hub dos Livros"
+
+#: apps/accounts/emails.py:92
+msgid "Confirm my new email"
+msgstr "Confirmar meu novo e-mail"
+
+#: apps/accounts/emails.py:100
+msgid "Your email was changed - Hub dos Livros"
+msgstr "Seu e-mail foi alterado - Hub dos Livros"
+
+#: apps/accounts/emails.py:110
+msgid "Your account will be deleted - Hub dos Livros"
+msgstr "Sua conta será excluída - Hub dos Livros"
+
+#: apps/accounts/emails.py:114
+msgid "Log in to cancel"
+msgstr "Entrar para cancelar"
+
+#: apps/accounts/emails.py:121
+msgid "Account deletion cancelled - Hub dos Livros"
+msgstr "Exclusão da conta cancelada - Hub dos Livros"
+
+#: apps/accounts/export_pdf.py:60
+msgid "Nothing recorded."
+msgstr "Nada registrado."
+
+#: apps/accounts/export_pdf.py:81 apps/accounts/export_pdf.py:286
+msgid "My data on Hub dos Livros"
+msgstr "Meus dados no Hub dos Livros"
+
+#: apps/accounts/export_pdf.py:83
+#, python-format
+msgid "Copy generated on %(date)s, as provided for in the LGPD (Art. 18)."
+msgstr "Cópia gerada em %(date)s, como prevê a LGPD (art. 18)."
+
+#: apps/accounts/export_pdf.py:88
+msgid "Account"
+msgstr "Conta"
+
+#: apps/accounts/export_pdf.py:90 apps/accounts/export_pdf.py:123
+msgid "Data"
+msgstr "Dado"
+
+#: apps/accounts/export_pdf.py:90 apps/accounts/export_pdf.py:123
+msgid "Value"
+msgstr "Valor"
+
+#: apps/accounts/export_pdf.py:92 apps/accounts/export_pdf.py:125
+msgid "Full name"
+msgstr "Nome completo"
+
+#: apps/accounts/export_pdf.py:94 apps/accounts/export_pdf.py:128
+msgid "Email"
+msgstr "E-mail"
+
+#: apps/accounts/export_pdf.py:95
+msgid "Birth date"
+msgstr "Data de nascimento"
+
+#: apps/accounts/export_pdf.py:96 apps/accounts/export_pdf.py:127
+msgid "Phone"
+msgstr "Telefone"
+
+#: apps/accounts/export_pdf.py:112
+msgid "Card photo"
+msgstr "Foto da carteirinha"
+
+#: apps/accounts/export_pdf.py:112 apps/accounts/export_pdf.py:182
+msgid "Yes"
+msgstr "Sim"
+
+#: apps/accounts/export_pdf.py:112 apps/accounts/export_pdf.py:182
+msgid "No"
+msgstr "Não"
+
+#: apps/accounts/export_pdf.py:113
+msgid "Account created"
+msgstr "Conta criada em"
+
+#: apps/accounts/export_pdf.py:121 apps/accounts/models.py:155
+msgid "Legal guardian"
+msgstr "Tutor(a) legal"
+
+#: apps/accounts/export_pdf.py:134
+msgid "Libraries"
+msgstr "Bibliotecas"
+
+#: apps/accounts/export_pdf.py:136 apps/accounts/export_pdf.py:160
+#: apps/accounts/export_pdf.py:177 apps/accounts/export_pdf.py:192
+#: apps/accounts/export_pdf.py:208 apps/accounts/export_pdf.py:222
+#: apps/accounts/export_pdf.py:238
+msgid "Library"
+msgstr "Biblioteca"
+
+#: apps/accounts/export_pdf.py:136 apps/accounts/export_pdf.py:208
+msgid "Joined"
+msgstr "Entrada"
+
+#: apps/accounts/export_pdf.py:136
+msgid "Left"
+msgstr "Saída"
+
+#: apps/accounts/export_pdf.py:136 apps/fines/models.py:22
+msgid "Card"
+msgstr "Cartão"
+
+#: apps/accounts/export_pdf.py:158
+msgid "Requests to join"
+msgstr "Pedidos de entrada"
+
+#: apps/accounts/export_pdf.py:160
+msgid "Requested"
+msgstr "Pedido em"
+
+#: apps/accounts/export_pdf.py:160
+msgid "Reason for refusal"
+msgstr "Motivo da recusa"
+
+#: apps/accounts/export_pdf.py:175
+msgid "Staff roles"
+msgstr "Funções na equipe"
+
+#: apps/accounts/export_pdf.py:177
+msgid "Role"
+msgstr "Função"
+
+#: apps/accounts/export_pdf.py:177
+msgid "Active"
+msgstr "Ativa"
+
+#: apps/accounts/export_pdf.py:190
+msgid "Loans"
+msgstr "Empréstimos"
+
+#: apps/accounts/export_pdf.py:192 apps/accounts/export_pdf.py:208
+msgid "Item"
+msgstr "Item"
+
+#: apps/accounts/export_pdf.py:192
+msgid "Picked up"
+msgstr "Retirado em"
+
+#: apps/accounts/export_pdf.py:192
+msgid "Due"
+msgstr "Prazo"
+
+#: apps/accounts/export_pdf.py:192 apps/loans/models.py:51
+msgid "Returned"
+msgstr "Devolvido"
+
+#: apps/accounts/export_pdf.py:206
+msgid "Waiting lines"
+msgstr "Filas de espera"
+
+#: apps/accounts/export_pdf.py:220
+msgid "Fines"
+msgstr "Multas"
+
+#: apps/accounts/export_pdf.py:222 apps/accounts/export_pdf.py:238
+msgid "Reason"
+msgstr "Motivo"
+
+#: apps/accounts/export_pdf.py:222
+msgid "Amount"
+msgstr "Valor"
+
+#: apps/accounts/export_pdf.py:222
+msgid "Charged"
+msgstr "Cobrada em"
+
+#: apps/accounts/export_pdf.py:222
+msgid "Payment"
+msgstr "Pagamento"
+
+#: apps/accounts/export_pdf.py:236
+msgid "Blocks"
+msgstr "Bloqueios"
+
+#: apps/accounts/export_pdf.py:238
+msgid "Blocked"
+msgstr "Bloqueado em"
+
+#: apps/accounts/export_pdf.py:238
+msgid "Until"
+msgstr "Até"
+
+#: apps/accounts/export_pdf.py:238
+msgid "Lifted"
+msgstr "Desbloqueado em"
+
+#: apps/accounts/export_pdf.py:251 apps/audit/models.py:17
+msgid "Terms accepted"
+msgstr "Termos aceitos"
+
+#: apps/accounts/export_pdf.py:253
+msgid "Document"
+msgstr "Documento"
+
+#: apps/accounts/export_pdf.py:253
+msgid "Version"
+msgstr "Versão"
+
+#: apps/accounts/export_pdf.py:253
+msgid "Accepted"
+msgstr "Aceito em"
+
+#: apps/accounts/export_pdf.py:253 apps/accounts/export_pdf.py:270
+#: apps/audit/models.py:107 apps/legal/models.py:69
+msgid "IP address"
+msgstr "endereço IP"
+
+#: apps/accounts/export_pdf.py:256 apps/legal/models.py:8
+msgid "Terms of Use"
+msgstr "Termos de Uso"
+
+#: apps/accounts/export_pdf.py:256 apps/legal/models.py:9
+msgid "Privacy Policy"
+msgstr "Política de Privacidade"
+
+#: apps/accounts/export_pdf.py:265
+msgid "Access records"
+msgstr "Registros de acesso"
+
+#: apps/accounts/export_pdf.py:267
+msgid "Kept for 1 year, as required by the Marco Civil da Internet (Art. 15)."
+msgstr "Guardados por 1 ano, como exige o Marco Civil da Internet (art. 15)."
+
+#: apps/accounts/export_pdf.py:270
+msgid "Date and time"
+msgstr "Data e hora"
+
+#: apps/accounts/export_pdf.py:270
+msgid "Event"
+msgstr "Evento"
+
+#: apps/accounts/lockout.py:10 apps/accounts/views.py:153
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Muitas tentativas sem sucesso. Tente novamente em 15 minutos."
 
-#: apps/accounts/models.py:59 apps/accounts/models.py:154
+#: apps/accounts/models.py:61 apps/accounts/models.py:168
 msgid "CPF"
 msgstr "CPF"
 
-#: apps/accounts/models.py:63
+#: apps/accounts/models.py:65
 msgid "Digits only."
 msgstr "Somente números."
 
-#: apps/accounts/models.py:65 apps/accounts/models.py:153
+#: apps/accounts/models.py:67 apps/accounts/models.py:167
 msgid "full name"
 msgstr "nome completo"
 
-#: apps/accounts/models.py:66 apps/accounts/models.py:156
+#: apps/accounts/models.py:68 apps/accounts/models.py:170
 msgid "email"
 msgstr "e-mail"
 
-#: apps/accounts/models.py:69
+#: apps/accounts/models.py:71
 msgid "birth date"
 msgstr "data de nascimento"
 
-#: apps/accounts/models.py:70 apps/accounts/models.py:155
+#: apps/accounts/models.py:72 apps/accounts/models.py:169
 #: apps/libraries/models.py:13
 msgid "phone"
 msgstr "telefone"
 
-#: apps/accounts/models.py:73 apps/libraries/models.py:16
+#: apps/accounts/models.py:75 apps/libraries/models.py:16
 msgid "CEP"
 msgstr "CEP"
 
-#: apps/accounts/models.py:74 apps/libraries/models.py:17
+#: apps/accounts/models.py:76 apps/libraries/models.py:17
 msgid "street"
 msgstr "logradouro"
 
-#: apps/accounts/models.py:75 apps/catalog/models.py:152
+#: apps/accounts/models.py:77 apps/catalog/models.py:152
 #: apps/libraries/models.py:18
 msgid "number"
 msgstr "número"
 
-#: apps/accounts/models.py:76 apps/libraries/models.py:19
+#: apps/accounts/models.py:78 apps/libraries/models.py:19
 msgid "complement"
 msgstr "complemento"
 
-#: apps/accounts/models.py:77 apps/libraries/models.py:20
+#: apps/accounts/models.py:79 apps/libraries/models.py:20
 msgid "neighborhood"
 msgstr "bairro"
 
-#: apps/accounts/models.py:78 apps/libraries/models.py:21
+#: apps/accounts/models.py:80 apps/libraries/models.py:21
 msgid "city"
 msgstr "cidade"
 
-#: apps/accounts/models.py:79 apps/libraries/models.py:22
+#: apps/accounts/models.py:81 apps/libraries/models.py:22
 msgid "state"
 msgstr "UF"
 
-#: apps/accounts/models.py:81
+#: apps/accounts/models.py:83
 msgid "email verified at"
 msgstr "e-mail confirmado em"
 
-#: apps/accounts/models.py:84 apps/catalog/models.py:62
+#: apps/accounts/models.py:86 apps/catalog/models.py:62
 #: apps/catalog/models.py:110
 msgid "language"
 msgstr "idioma"
 
-#: apps/accounts/models.py:88
+#: apps/accounts/models.py:90
 msgid "email reminders"
 msgstr "lembretes por e-mail"
 
-#: apps/accounts/models.py:91
+#: apps/accounts/models.py:93
 msgid "photo"
 msgstr "foto"
 
-#: apps/accounts/models.py:92
+#: apps/accounts/models.py:94
 msgid "photo consent given at"
 msgstr "consentimento da foto em"
 
-#: apps/accounts/models.py:93 apps/catalog/models.py:35
+#: apps/accounts/models.py:97
+msgid "new email (not confirmed yet)"
+msgstr "novo e-mail (ainda não confirmado)"
+
+#: apps/accounts/models.py:101
+msgid "deletion requested at"
+msgstr "exclusão pedida em"
+
+#: apps/accounts/models.py:102
+msgid "anonymized at"
+msgstr "anonimizada em"
+
+#: apps/accounts/models.py:103 apps/catalog/models.py:35
 #: apps/catalog/models.py:78 apps/catalog/models.py:125
-#: apps/catalog/models.py:158 apps/catalog/models.py:214
+#: apps/catalog/models.py:158 apps/catalog/models.py:219
 #: apps/libraries/models.py:25 apps/libraries/models.py:52
 #: apps/libraries/models.py:74
 msgid "active"
 msgstr "ativo"
 
-#: apps/accounts/models.py:95
+#: apps/accounts/models.py:105
 msgid "platform admin site access"
 msgstr "acesso ao painel administrativo da plataforma"
 
-#: apps/accounts/models.py:97
+#: apps/accounts/models.py:107
 msgid "Can log into the Django admin site. Not a library role."
 msgstr ""
 "Pode acessar o painel administrativo do Django. Não é uma função de "
 "biblioteca."
 
-#: apps/accounts/models.py:99
+#: apps/accounts/models.py:109
 msgid "date joined"
 msgstr "data de cadastro"
 
-#: apps/accounts/models.py:108
+#: apps/accounts/models.py:118
 msgid "user"
 msgstr "usuário"
 
-#: apps/accounts/models.py:109
+#: apps/accounts/models.py:119
 msgid "users"
 msgstr "usuários"
 
-#: apps/accounts/models.py:139
+#: apps/accounts/models.py:153
 msgid "Father"
 msgstr "Pai"
 
-#: apps/accounts/models.py:140
+#: apps/accounts/models.py:154
 msgid "Mother"
 msgstr "Mãe"
 
-#: apps/accounts/models.py:141
-msgid "Legal guardian"
-msgstr "Tutor(a) legal"
-
-#: apps/accounts/models.py:142 apps/catalog/models.py:189
+#: apps/accounts/models.py:156 apps/catalog/models.py:194
 msgid "Other"
 msgstr "Outro"
 
-#: apps/accounts/models.py:158
+#: apps/accounts/models.py:172
 msgid "relationship"
 msgstr "parentesco"
 
-#: apps/accounts/models.py:160 apps/libraries/models.py:26
+#: apps/accounts/models.py:174 apps/libraries/models.py:26
 #: apps/libraries/models.py:53 apps/libraries/models.py:194
 msgid "created at"
 msgstr "criado em"
 
-#: apps/accounts/models.py:163
+#: apps/accounts/models.py:177
 msgid "guardian"
 msgstr "responsável"
 
-#: apps/accounts/models.py:164
+#: apps/accounts/models.py:178
 msgid "guardians"
 msgstr "responsáveis"
 
@@ -220,82 +467,116 @@ msgstr "Confirme que a foto pode ser usada nas suas carteirinhas."
 msgid "A photo was added to %(member)s's library card - Hub dos Livros"
 msgstr "Foto adicionada à carteirinha de %(member)s - Hub dos Livros"
 
+#: apps/accounts/privacy.py:163
+msgid "Deleted account"
+msgstr "Conta excluída"
+
 #: apps/accounts/serializers.py:33
 msgid "Enter the guardian's full name."
 msgstr "Informe o nome completo do responsável."
 
-#: apps/accounts/serializers.py:172
+#: apps/accounts/serializers.py:173
 msgid "Accept the current Terms of Use and Privacy Policy to sign up."
 msgstr ""
 "Aceite os Termos de Uso e a Política de Privacidade atuais para se cadastrar."
 
-#: apps/accounts/serializers.py:180
+#: apps/accounts/serializers.py:181
 msgid "An account with this CPF already exists."
 msgstr "Já existe uma conta com este CPF."
 
-#: apps/accounts/serializers.py:186 apps/libraries/services.py:60
+#: apps/accounts/serializers.py:187 apps/libraries/services.py:60
 msgid "An account with this email already exists."
 msgstr "Já existe uma conta com este e-mail."
 
-#: apps/accounts/serializers.py:192
+#: apps/accounts/serializers.py:193
 msgid "Enter your full name."
 msgstr "Informe seu nome completo."
 
-#: apps/accounts/serializers.py:198
+#: apps/accounts/serializers.py:199
 msgid "Birth date cannot be in the future."
 msgstr "A data de nascimento não pode estar no futuro."
 
-#: apps/accounts/serializers.py:202
+#: apps/accounts/serializers.py:203
 #, python-format
 msgid "You must be at least %(age)d years old to register."
 msgstr "É preciso ter pelo menos %(age)d anos para se cadastrar."
 
-#: apps/accounts/serializers.py:236
+#: apps/accounts/serializers.py:237
 msgid "People under 18 must provide a legal guardian's details."
 msgstr "Menores de 18 anos precisam informar os dados de um responsável legal."
 
-#: apps/accounts/serializers.py:243
+#: apps/accounts/serializers.py:244
 msgid "The guardian must be another person."
 msgstr "O responsável deve ser outra pessoa."
 
-#: apps/accounts/serializers.py:245
+#: apps/accounts/serializers.py:246
 msgid "Use the guardian's own email, not yours."
 msgstr "Use o e-mail do próprio responsável, não o seu."
 
-#: apps/accounts/views.py:90
+#: apps/accounts/serializers.py:315
+msgid "Choose a valid state."
+msgstr "Escolha uma UF válida."
+
+#
+#: apps/accounts/serializers.py:325
+msgid "This field is required."
+msgstr "Este campo é obrigatório."
+
+#
+#: apps/accounts/serializers.py:342
+msgid "This is already your email."
+msgstr "Este já é o seu e-mail."
+
+#: apps/accounts/serializers.py:344 apps/accounts/views.py:264
+msgid "This email is already in use by another account."
+msgstr "Este e-mail já é usado por outra conta."
+
+#: apps/accounts/views.py:97
 msgid "Account created. Check your email to confirm your address."
 msgstr "Conta criada. Verifique seu e-mail para confirmar o endereço."
 
-#: apps/accounts/views.py:105
+#: apps/accounts/views.py:112 apps/accounts/views.py:254
 msgid "This confirmation link is invalid or has expired."
 msgstr "Este link de confirmação é inválido ou expirou."
 
-#: apps/accounts/views.py:111
+#: apps/accounts/views.py:118
 msgid "Email confirmed. You can now log in."
 msgstr "E-mail confirmado. Agora você já pode entrar."
 
-#: apps/accounts/views.py:129
+#: apps/accounts/views.py:136
 msgid "If this email needs confirmation, a new link has been sent."
 msgstr "Se este e-mail precisar de confirmação, um novo link foi enviado."
 
-#: apps/accounts/views.py:151
+#: apps/accounts/views.py:158
 msgid "Invalid CPF or password."
 msgstr "CPF ou senha inválidos."
 
-#: apps/accounts/views.py:156
+#: apps/accounts/views.py:163
 msgid "Confirm your email before logging in."
 msgstr "Confirme seu e-mail antes de entrar."
 
-#: apps/accounts/views.py:211
+#: apps/accounts/views.py:217
+msgid "Wrong password."
+msgstr "Senha incorreta."
+
+#: apps/accounts/views.py:274
+msgid "Email changed. Notices now go to your new address."
+msgstr "E-mail alterado. Os avisos agora vão para o novo endereço."
+
+#: apps/accounts/views.py:329
+msgid "Settle what is listed before deleting your account."
+msgstr "Resolva o que está na lista antes de excluir sua conta."
+
+#: apps/accounts/views.py:367
 msgid "If an account uses this email, a reset link has been sent."
 msgstr ""
 "Se houver uma conta com este e-mail, um link de redefinição foi enviado."
 
-#: apps/accounts/views.py:223
+#: apps/accounts/views.py:379
 msgid "This reset link is invalid or has expired."
 msgstr "Este link de redefinição é inválido ou expirou."
 
-#: apps/accounts/views.py:238
+#: apps/accounts/views.py:394
 msgid "Password changed. You can now log in."
 msgstr "Senha alterada. Agora você já pode entrar."
 
@@ -330,10 +611,6 @@ msgstr "Redefinição de senha solicitada"
 #: apps/audit/models.py:15
 msgid "Password changed"
 msgstr "Senha alterada"
-
-#: apps/audit/models.py:17
-msgid "Terms accepted"
-msgstr "Termos aceitos"
 
 #: apps/audit/models.py:18
 msgid "Legal document published"
@@ -542,52 +819,78 @@ msgstr "Dados pessoais visualizados"
 msgid "Guardian data deleted (turned 18)"
 msgstr "Dados do responsável excluídos (completou 18 anos)"
 
-#: apps/audit/models.py:79
+#
+#: apps/audit/models.py:70
+msgid "Profile updated"
+msgstr "Perfil atualizado"
+
+#
+#: apps/audit/models.py:71
+msgid "Email change requested"
+msgstr "Troca de e-mail pedida"
+
+#: apps/audit/models.py:72
+msgid "Email changed"
+msgstr "E-mail alterado"
+
+#: apps/audit/models.py:73
+msgid "Personal data downloaded"
+msgstr "Dados pessoais baixados"
+
+#: apps/audit/models.py:74
+msgid "Account deletion requested"
+msgstr "Exclusão da conta pedida"
+
+#: apps/audit/models.py:75
+msgid "Account deletion cancelled"
+msgstr "Exclusão da conta cancelada"
+
+#: apps/audit/models.py:76
+msgid "Account anonymized"
+msgstr "Conta anonimizada"
+
+#: apps/audit/models.py:86
 msgid "date and time"
 msgstr "data e hora"
 
-#: apps/audit/models.py:82
+#: apps/audit/models.py:89
 msgid "actor"
 msgstr "autor"
 
-#: apps/audit/models.py:88
+#: apps/audit/models.py:95
 msgid "action"
 msgstr "ação"
 
-#: apps/audit/models.py:91 apps/libraries/models.py:30
+#: apps/audit/models.py:98 apps/libraries/models.py:30
 msgid "library"
 msgstr "biblioteca"
 
-#: apps/audit/models.py:97
+#: apps/audit/models.py:104
 msgid "target type"
 msgstr "tipo do alvo"
 
-#: apps/audit/models.py:98
+#: apps/audit/models.py:105
 msgid "target id"
 msgstr "id do alvo"
 
-#: apps/audit/models.py:100 apps/legal/models.py:69
-msgid "IP address"
-msgstr "endereço IP"
-
-#: apps/audit/models.py:101 apps/legal/models.py:70
+#: apps/audit/models.py:108 apps/legal/models.py:70
 msgid "user agent"
 msgstr "navegador"
 
-#: apps/audit/models.py:102
+#: apps/audit/models.py:109
 msgid "details"
 msgstr "detalhes"
 
-#: apps/audit/models.py:105
+#: apps/audit/models.py:112
 msgid "audit event"
 msgstr "evento de auditoria"
 
-#: apps/audit/models.py:106
+#: apps/audit/models.py:113
 msgid "audit events"
 msgstr "eventos de auditoria"
 
 #: apps/catalog/magazine_views.py:268 apps/catalog/views.py:313
-#: apps/libraries/card_views.py:116
+#: apps/libraries/card_views.py:125
 msgid "Choose an image file."
 msgstr "Escolha um arquivo de imagem."
 
@@ -730,8 +1033,8 @@ msgstr "mês"
 msgid "cover headline"
 msgstr "chamada de capa"
 
-#: apps/catalog/models.py:157 apps/catalog/models.py:213
-#: apps/catalog/models.py:258
+#: apps/catalog/models.py:157 apps/catalog/models.py:218
+#: apps/catalog/models.py:263
 msgid "notes"
 msgstr "observações"
 
@@ -743,92 +1046,92 @@ msgstr "edição"
 msgid "issues"
 msgstr "edições"
 
-#: apps/catalog/models.py:180
+#: apps/catalog/models.py:185
 msgid "Good"
 msgstr "Bom"
 
-#: apps/catalog/models.py:181
+#: apps/catalog/models.py:186
 msgid "Damaged"
 msgstr "Danificado"
 
-#: apps/catalog/models.py:182
+#: apps/catalog/models.py:187
 msgid "Under repair"
 msgstr "Em reparo"
 
-#: apps/catalog/models.py:183 apps/loans/models.py:54
+#: apps/catalog/models.py:188 apps/loans/models.py:54
 msgid "Lost"
 msgstr "Extraviado"
 
-#: apps/catalog/models.py:187
+#: apps/catalog/models.py:192
 msgid "Purchase"
 msgstr "Compra"
 
 #
-#: apps/catalog/models.py:188
+#: apps/catalog/models.py:193
 msgid "Donation"
 msgstr "Doação"
 
-#: apps/catalog/models.py:205
+#: apps/catalog/models.py:210
 msgid "registration number"
 msgstr "número de tombo"
 
 #
-#: apps/catalog/models.py:207 apps/catalog/models.py:250
+#: apps/catalog/models.py:212 apps/catalog/models.py:255
 msgid "condition"
 msgstr "estado de conservação"
 
 #
-#: apps/catalog/models.py:210
+#: apps/catalog/models.py:215
 msgid "acquisition"
 msgstr "forma de aquisição"
 
-#: apps/catalog/models.py:212
+#: apps/catalog/models.py:217
 msgid "acquired on"
 msgstr "adquirido em"
 
-#: apps/catalog/models.py:218
+#: apps/catalog/models.py:223
 msgid "copy"
 msgstr "exemplar"
 
-#: apps/catalog/models.py:219
+#: apps/catalog/models.py:224
 msgid "copies"
 msgstr "exemplares"
 
 #
 #
-#: apps/catalog/models.py:239
+#: apps/catalog/models.py:244
 msgid "Registered"
 msgstr "Cadastrado"
 
-#: apps/catalog/models.py:240
+#: apps/catalog/models.py:245
 msgid "Changed by staff"
 msgstr "Alterado pela equipe"
 
-#: apps/catalog/models.py:241
+#: apps/catalog/models.py:246
 msgid "Checked at pickup"
 msgstr "Conferido na retirada"
 
-#: apps/catalog/models.py:242
+#: apps/catalog/models.py:247
 msgid "Checked at return"
 msgstr "Conferido na devolução"
 
 #
 #
-#: apps/catalog/models.py:252
+#: apps/catalog/models.py:257
 msgid "previous condition"
 msgstr "estado anterior"
 
-#: apps/catalog/models.py:254
+#: apps/catalog/models.py:259
 msgid "source"
 msgstr "origem"
 
 #
 #
-#: apps/catalog/models.py:265
+#: apps/catalog/models.py:270
 msgid "copy condition record"
 msgstr "registro de estado do exemplar"
 
-#: apps/catalog/models.py:266
+#: apps/catalog/models.py:271
 msgid "copy condition history"
 msgstr "histórico de estado dos exemplares"
 
@@ -951,10 +1254,6 @@ msgstr "Dinheiro"
 msgid "Pix"
 msgstr "Pix"
 
-#: apps/fines/models.py:22
-msgid "Card"
-msgstr "Cartão"
-
 #: apps/fines/models.py:23
 msgid "Online"
 msgstr "Online"
@@ -1042,14 +1341,6 @@ msgid "Accept the updated Terms of Use and Privacy Policy to continue."
 msgstr ""
 "Aceite os Termos de Uso e a Política de Privacidade atualizados para "
 "continuar."
-
-#: apps/legal/models.py:8
-msgid "Terms of Use"
-msgstr "Termos de Uso"
-
-#: apps/legal/models.py:9
-msgid "Privacy Policy"
-msgstr "Política de Privacidade"
 
 #: apps/legal/models.py:19
 msgid "document"
@@ -1159,24 +1450,24 @@ msgstr "Este membro já está bloqueado."
 msgid "This block has already ended."
 msgstr "Este bloqueio já terminou."
 
-#: apps/libraries/card_render.py:40
+#: apps/libraries/card_render.py:41
 #, python-format
 msgid "Library card - %(library)s"
 msgstr "Carteirinha - %(library)s"
 
-#: apps/libraries/card_render.py:71
+#: apps/libraries/card_render.py:79
 msgid "Member number"
 msgstr "Nº do membro"
 
-#: apps/libraries/card_render.py:77
+#: apps/libraries/card_render.py:85
 msgid "Member since"
 msgstr "Membro desde"
 
-#: apps/libraries/card_render.py:89
+#: apps/libraries/card_render.py:97
 msgid "Print at actual size, cut along the edge and show it at the desk."
 msgstr "Imprima em tamanho real, recorte na borda e mostre no balcão."
 
-#: apps/libraries/card_render.py:91
+#: apps/libraries/card_render.py:99
 msgid "Blocks and other status changes are only shown in the app."
 msgstr "Bloqueios e outras mudanças de situação aparecem só no app."
 
@@ -1452,10 +1743,6 @@ msgstr "Aguardando retirada"
 #: apps/loans/models.py:50
 msgid "On loan"
 msgstr "Emprestado"
-
-#: apps/loans/models.py:51
-msgid "Returned"
-msgstr "Devolvido"
 
 #: apps/loans/models.py:53
 msgid "Not picked up"
@@ -1790,6 +2077,10 @@ msgid_plural "returned %(days)d days late"
 msgstr[0] "devolvido com %(days)d dia de atraso"
 msgstr[1] "devolvido com %(days)d dias de atraso"
 
+#: templates/accounts/emails/deletion_cancelled.txt:1
+#: templates/accounts/emails/deletion_scheduled.txt:1
+#: templates/accounts/emails/email_change.txt:1
+#: templates/accounts/emails/email_changed.txt:1
 #: templates/accounts/emails/password_reset.txt:1
 #: templates/accounts/emails/photo_added_guardian.txt:1
 #: templates/accounts/emails/staff_added.txt:1
@@ -1816,6 +2107,55 @@ msgstr[1] "devolvido com %(days)d dias de atraso"
 msgid "Hello, %(name)s!"
 msgstr "Olá, %(name)s!"
 
+#: templates/accounts/emails/deletion_cancelled.txt:3
+msgid ""
+"You logged in again, so the deletion of your Hub dos Livros account was "
+"cancelled. Your account and your libraries are back."
+msgstr "Você entrou de novo, então a exclusão da sua conta no Hub dos Livros foi cancelada. Sua conta e suas bibliotecas estão de volta."
+
+#: templates/accounts/emails/deletion_cancelled.txt:5
+msgid ""
+"Requests waiting for pickup and places in waiting lines were cancelled when "
+"you asked for the deletion; ask for them again if you still want them."
+msgstr "Os pedidos aguardando retirada e os lugares nas filas foram cancelados quando você pediu a exclusão; peça de novo se ainda quiser."
+
+#: templates/accounts/emails/deletion_scheduled.txt:3
+#, python-format
+msgid ""
+"As you asked, your Hub dos Livros account was deactivated. On %(date)s your "
+"personal data (name, CPF, contacts and photo) will be deleted for good."
+msgstr "Como você pediu, sua conta no Hub dos Livros foi desativada. Em %(date)s seus dados pessoais (nome, CPF, contatos e foto) serão apagados de vez."
+
+#: templates/accounts/emails/deletion_scheduled.txt:5
+msgid ""
+"Changed your mind? Log in again before that date and the deletion is "
+"cancelled."
+msgstr "Mudou de ideia? Entre de novo antes dessa data e a exclusão é cancelada."
+
+#: templates/accounts/emails/email_change.txt:3
+#, python-format
+msgid ""
+"You asked to use %(new_email)s as your email on Hub dos Livros. Confirm it "
+"by opening the link below:"
+msgstr "Você pediu para usar %(new_email)s como seu e-mail no Hub dos Livros. Confirme abrindo o link abaixo:"
+
+#: templates/accounts/emails/email_change.txt:7
+msgid ""
+"Until you confirm, notices keep going to your current email. If you did not "
+"ask for this, ignore this email."
+msgstr "Até você confirmar, os avisos continuam indo para o e-mail atual. Se não foi você que pediu, ignore este e-mail."
+
+#: templates/accounts/emails/email_changed.txt:3
+#, python-format
+msgid ""
+"The email of your Hub dos Livros account was changed to %(new_email)s. From "
+"now on, notices go to that address."
+msgstr "O e-mail da sua conta no Hub dos Livros foi alterado para %(new_email)s. A partir de agora, os avisos vão para esse endereço."
+
+#: templates/accounts/emails/email_changed.txt:5
+msgid "If you did not make this change, contact your library right away."
+msgstr "Se não foi você que fez esta alteração, fale com sua biblioteca agora mesmo."
+
 #: templates/accounts/emails/password_reset.txt:3
 msgid ""
 "We received a request to reset your password. Choose a new password by "
@@ -1836,13 +2176,16 @@ msgstr ""
 msgid ""
 "%(member_name)s added a photo to their digital library card on Hub dos "
 "Livros."
-msgstr "%(member_name)s adicionou uma foto à carteirinha digital no Hub dos Livros."
+msgstr ""
+"%(member_name)s adicionou uma foto à carteirinha digital no Hub dos Livros."
 
 #: templates/accounts/emails/photo_added_guardian.txt:5
 msgid ""
 "The photo is only shown on the card, to the member and to the staff of their "
 "libraries, so they can be identified at the desk."
-msgstr "A foto aparece só na carteirinha, para o membro e para a equipe das bibliotecas dele, para identificá-lo no balcão."
+msgstr ""
+"A foto aparece só na carteirinha, para o membro e para a equipe das "
+"bibliotecas dele, para identificá-lo no balcão."
 
 #: templates/accounts/emails/photo_added_guardian.txt:7
 msgid "Libraries:"
@@ -1853,7 +2196,9 @@ msgstr "Bibliotecas:"
 msgid ""
 "If you do not agree, ask %(member_name)s to remove it in the app, or ask any "
 "of these libraries to remove it."
-msgstr "Se não concordar, peça a %(member_name)s para removê-la no app, ou peça a qualquer uma dessas bibliotecas para removê-la."
+msgstr ""
+"Se não concordar, peça a %(member_name)s para removê-la no app, ou peça a "
+"qualquer uma dessas bibliotecas para removê-la."
 
 #: templates/accounts/emails/staff_added.txt:3
 #, python-format

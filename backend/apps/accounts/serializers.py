@@ -132,6 +132,7 @@ class UserSerializer(serializers.ModelSerializer):
             "guardian",
             "language",
             "email_reminders",
+            "pending_email",
         ]
         read_only_fields = fields
 
@@ -281,3 +282,68 @@ class UidTokenSerializer(serializers.Serializer):
 
 class PasswordResetConfirmSerializer(UidTokenSerializer):
     new_password = serializers.CharField(trim_whitespace=False)
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    """Contact data the person changes themselves. Name, birth date and CPF change only at a
+    library (identity and age rules); the email changes through EmailChangeSerializer."""
+
+    # Plain text in, so masked input ("(11) 98765-4321", "rj") is cleaned before checking.
+    phone = serializers.CharField(required=False, allow_blank=True)
+    cep = serializers.CharField(required=False, allow_blank=True)
+    state = serializers.CharField(required=False, allow_blank=True)
+
+    class Meta:
+        model = User
+        fields = ["phone", "cep", "street", "number", "complement", "neighborhood", "city", "state"]
+
+    def validate_phone(self, value: str) -> str:
+        phone = only_digits(value)
+        if phone:
+            _run_django_validator(validate_phone, phone)
+        return phone
+
+    def validate_cep(self, value: str) -> str:
+        cep = only_digits(value)
+        if cep:
+            _run_django_validator(validate_cep, cep)
+        return cep
+
+    def validate_state(self, value: str) -> str:
+        value = value.strip().upper()
+        if value and value not in dict(UF_CHOICES):
+            raise serializers.ValidationError(_("Choose a valid state."))
+        return value
+
+    def validate(self, attrs: dict) -> dict:
+        # Members need a full address and phone (as at sign-up); staff-only accounts don't.
+        user = self.instance
+        if user is not None and user.birth_date is not None:
+            from apps.libraries.services import PROFILE_FIELDS
+
+            errors = {
+                field: [_("This field is required.")]
+                for field in PROFILE_FIELDS
+                if field in self.Meta.fields
+                and not str(attrs.get(field, getattr(user, field))).strip()
+            }
+            if errors:
+                raise serializers.ValidationError(errors)
+        return {k: v.strip() if isinstance(v, str) else v for k, v in attrs.items()}
+
+
+class EmailChangeSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+    def validate_email(self, value: str) -> str:
+        email = value.strip().lower()
+        user = self.context["user"]
+        if email == user.email.lower():
+            raise serializers.ValidationError(_("This is already your email."))
+        if User.objects.filter(email__iexact=email).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError(_("This email is already in use by another account."))
+        return email
+
+
+class PasswordCheckSerializer(serializers.Serializer):
+    password = serializers.CharField(trim_whitespace=False)

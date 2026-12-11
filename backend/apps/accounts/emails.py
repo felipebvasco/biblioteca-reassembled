@@ -11,7 +11,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.core import mail
 
 from .models import User
-from .tokens import email_verification_token
+from .tokens import email_change_token, email_verification_token
 
 
 def _frontend_link(path: str, user: User, token: str) -> str:
@@ -77,4 +77,49 @@ def send_staff_added_email(user: User, library_name: str, role: str) -> None:
         language=user.language or None,
         subject_args={"library": library_name},
         button=_("Log in"),
+    )
+
+
+def send_email_change_confirmation(user: User) -> None:
+    """To the new address: the change only happens when the person opens this link."""
+    link = _frontend_link("/confirm-email", user, email_change_token.make_token(user))
+    mail.send(
+        user.pending_email,
+        _("Confirm your new email - Hub dos Livros"),
+        "accounts/emails/email_change.txt",
+        {"user": user, "link": link, "new_email": user.pending_email},
+        language=user.language or None,
+        button=_("Confirm my new email"),
+    )
+
+
+def send_email_changed_notice(user: User, old_email: str) -> None:
+    """To the old address, so a change the person didn't make doesn't go unnoticed."""
+    mail.send(
+        old_email,
+        _("Your email was changed - Hub dos Livros"),
+        "accounts/emails/email_changed.txt",
+        {"user": user, "new_email": user.email},
+        language=user.language or None,
+    )
+
+
+def send_deletion_scheduled(user: User, on) -> None:
+    mail.send(
+        user.email,
+        _("Your account will be deleted - Hub dos Livros"),
+        "accounts/emails/deletion_scheduled.txt",
+        {"user": user, "date": on, "link": mail.app_link("/login")},
+        language=user.language or None,
+        button=_("Log in to cancel"),
+    )
+
+
+def send_deletion_cancelled(user: User) -> None:
+    mail.send(
+        user.email,
+        _("Account deletion cancelled - Hub dos Livros"),
+        "accounts/emails/deletion_cancelled.txt",
+        {"user": user},
+        language=user.language or None,
     )

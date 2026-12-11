@@ -67,6 +67,13 @@ class Action(models.TextChoices):
     # Privacy
     PERSONAL_DATA_VIEWED = "privacy.personal_data_viewed", _("Personal data viewed")
     GUARDIAN_REMOVED = "privacy.guardian_removed", _("Guardian data deleted (turned 18)")
+    PROFILE_UPDATED = "privacy.profile_updated", _("Profile updated")
+    EMAIL_CHANGE_REQUESTED = "privacy.email_change_requested", _("Email change requested")
+    EMAIL_CHANGED = "privacy.email_changed", _("Email changed")
+    DATA_EXPORTED = "privacy.data_exported", _("Personal data downloaded")
+    DELETION_REQUESTED = "privacy.deletion_requested", _("Account deletion requested")
+    DELETION_CANCELLED = "privacy.deletion_cancelled", _("Account deletion cancelled")
+    ACCOUNT_ANONYMIZED = "privacy.account_anonymized", _("Account anonymized")
 
 
 class AuditEvent(models.Model):

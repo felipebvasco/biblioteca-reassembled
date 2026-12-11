@@ -35,6 +35,7 @@ services:
 
   scheduler:
     # Runs the daily jobs: request expiry (00:10), turning-18 cleanup (03:00),
+    # anonymizing deleted accounts (03:30),
     # audit log pruning (04:00) and the emails (08:00). Missed jobs run at start-up.
     build: ./backend
     command: python manage.py run_scheduler
