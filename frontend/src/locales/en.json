@@ -343,7 +343,7 @@
     "allGenres": "All genres",
     "ageFilter": "Age rating",
     "allAges": "Any age",
-    "availableOnly": "Available now",
+    "availableOnly": "Available to borrow",
     "showInactive": "Show deactivated",
     "noResults": "No book matches this search.",
     "empty": "This library has no books in its catalog yet.",
@@ -466,7 +466,12 @@
     "kind": "Type of item",
     "replacementHint": "Base for late, damage and loss fees. Empty: the library's default value.",
     "replacementPlaceholder": "Library default",
-    "lookupPartial": "Couldn't reach {{services}} right now (it may be the daily query limit). Some data may be missing: search again in a few minutes or fill it in by hand."
+    "lookupPartial": "Couldn't reach {{services}} right now (it may be the daily query limit). Some data may be missing: search again in a few minutes or fill it in by hand.",
+    "libraryDefault": "{{value}} (library default)",
+    "libraryFilter": "Filter by library",
+    "allLibraries": "All your libraries",
+    "seeAll": "See all {{count}} →",
+    "nothingHere": "Nothing found at this library."
   },
   "magazines": {
     "add": "Register magazine",
@@ -635,7 +640,10 @@
     "fines": "Fines",
     "default_replacement_value": "Default replacement value",
     "default_replacement_valueHint": "Used when a book or magazine has no value of its own",
-    "finesHint": "Late: 1/30 of the replacement value per calendar day, up to the replacement value (30 days). Damage or loss: the fee set at the return. Each loan gets one charge, the highest amount."
+    "fine_days": "Fine speed (days)",
+    "fine_daysHint": "Days late until the fine reaches the replacement value.",
+    "finesHint_one": "Late: the replacement value over {{count}} day, per calendar day, up to the replacement value. Damage or loss: the fee set at the return. Each loan gets one charge, the highest.",
+    "finesHint_other": "Late: 1/{{count}} of the replacement value per calendar day, up to the replacement value ({{count}} days). Damage or loss: the fee set at the return. Each loan gets one charge, the highest."
   },
   "copyHistory": {
     "button": "History",
@@ -1007,5 +1015,69 @@
     "deleteAgree_other": "I understand that after {{count}} days my data is erased and the account can't be recovered.",
     "deletionScheduled": "Your account was deactivated and will be deleted on {{date}}. We sent you an email with this date. To cancel, just log in again before then.",
     "welcomeBack": "Good to have you back! Your account deletion was cancelled."
+  },
+  "rules": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "renewals_zero": "no renewals",
+    "renewals_one": "{{count}} renewal",
+    "renewals_other": "{{count}} renewals",
+    "localOnly": "Reading at the library only",
+    "localOnlyFull": "Reading at the library only: not lent",
+    "localOnlyHint": "Not lent: the item can only be read at the library.",
+    "sameAsGeneral": "Same as the general rule in everything",
+    "diff": {
+      "loan_days": "{{value}} loan",
+      "renewals_allowed": "{{value}}",
+      "fine_days": "fine in {{value}}"
+    },
+    "full": "{{loan}} loan · {{renewals}} · fine reaches the replacement value in {{fine}}",
+    "loanOf": "{{value}} loan",
+    "profiles": "Rule profiles",
+    "newProfile": "+ New profile",
+    "profilesHint": "Only managers and owners edit them. Each book (or magazine title) uses the general rule or a profile.",
+    "noProfiles": "No profiles yet. Every book follows the general rule.",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "saved": "Profile \"{{name}}\" saved.",
+    "deleted": "Profile \"{{name}}\" deleted.",
+    "editing": "Editing profile",
+    "creating": "New profile",
+    "name": "Profile name",
+    "namePlaceholder": "E.g. New release, Rare book",
+    "localOnlyWarning_one": "On saving: requests waiting for pickup and waiting lines for this profile's item will be cancelled, with an email notice. Loans already picked up go on until returned.",
+    "localOnlyWarning_other": "On saving: requests waiting for pickup and waiting lines for this profile's {{count}} items will be cancelled, with an email notice. Loans already picked up go on until returned.",
+    "editorHint": "Changes apply only to new loans. \"Same as the general rule\" fields follow changes to the general rule. Every change is kept in the audit log.",
+    "delete": "Delete profile",
+    "deleteTitle": "Delete \"{{name}}\"?",
+    "deleteText_one": "1 item uses this profile and will go back to the general rule. Loans in progress don't change.",
+    "deleteText_other": "{{count}} items use this profile and will go back to the general rule. Loans in progress don't change.",
+    "deleteUnused": "No item uses this profile.",
+    "field": {
+      "loan_days": "Loan length",
+      "renewals_allowed": "Online renewals",
+      "fine_days": "Fine speed"
+    },
+    "fieldHint": {
+      "loan_days": "Weekends move to Monday.",
+      "renewals_allowed": "Each renewal adds the same length.",
+      "fine_days": "Days late until the fine reaches the replacement value."
+    },
+    "sameAs": "Same as the general rule ({{value}})",
+    "custom": "Custom",
+    "bookRule": "Loan rule",
+    "general": "General rule",
+    "withThisRule": "With this rule:",
+    "localOnlyImpact": "This profile is reading at the library only. On saving: {{requests}} and {{lines}} will be cancelled, with an email notice. Copies already picked up stay on loan until returned.",
+    "requests_one": "{{count}} request waiting for pickup",
+    "requests_other": "{{count}} requests waiting for pickup",
+    "lines_one": "{{count}} person in line",
+    "lines_other": "{{count}} people in line",
+    "appliesBook": "Applies to every copy of the book, and only to new loans.",
+    "appliesMagazine": "Applies to every issue and copy of this title, and only to new loans.",
+    "readHere": "Read it at the library",
+    "readHereHint": "This item is for reading at the library only: it is not lent.",
+    "localBadge": "Library only",
+    "save": "Save profile"
   }
 }

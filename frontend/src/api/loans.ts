@@ -145,6 +145,29 @@ export interface LoanSettings {
   pickup_days: number
   max_reservations: number
   default_replacement_value: string | number
+  /** Days late until the fine reaches the replacement value. */
+  fine_days: number
+}
+
+/** A named rule for some books or magazine titles; null fields follow the general rule. */
+export interface LoanProfile {
+  id: number
+  name: string
+  local_only: boolean
+  loan_days: number | null
+  renewals_allowed: number | null
+  fine_days: number | null
+  /** Active books and magazine titles using it. */
+  items: number
+}
+
+export type LoanProfileInput = Omit<LoanProfile, 'id' | 'items'>
+
+/** For members: what differs from the general rule (null = same). */
+export interface LoanRule {
+  local_only: boolean
+  loan_days: number | null
+  renewals_allowed: number | null
 }
 
 export interface MemberPanel {
@@ -225,6 +248,13 @@ export const loansApi = {
   settings: (libraryId: number) => api<LoanSettings>(`${lib(libraryId)}/loan-settings/`),
   updateSettings: (libraryId: number, data: Partial<LoanSettings>) =>
     api<LoanSettings>(`${lib(libraryId)}/loan-settings/`, 'PATCH', data),
+  profiles: (libraryId: number) => api<LoanProfile[]>(`${lib(libraryId)}/loan-profiles/`),
+  createProfile: (libraryId: number, data: LoanProfileInput) =>
+    api<LoanProfile>(`${lib(libraryId)}/loan-profiles/`, 'POST', data),
+  updateProfile: (libraryId: number, id: number, data: Partial<LoanProfileInput>) =>
+    api<LoanProfile>(`${lib(libraryId)}/loan-profiles/${id}/`, 'PATCH', data),
+  deleteProfile: (libraryId: number, id: number) =>
+    api<void>(`${lib(libraryId)}/loan-profiles/${id}/`, 'DELETE'),
   // Circulation desk (staff)
   libraryLoans: (libraryId: number, filters: { status: LoanFilter; q: string; page: number }) => {
     const params = new URLSearchParams()

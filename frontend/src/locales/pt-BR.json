@@ -343,7 +343,7 @@
     "allGenres": "Todos os gêneros",
     "ageFilter": "Classificação",
     "allAges": "Qualquer idade",
-    "availableOnly": "Disponíveis agora",
+    "availableOnly": "Disponíveis para empréstimo",
     "showInactive": "Mostrar desativados",
     "noResults": "Nenhum livro encontrado para esta busca.",
     "empty": "Esta biblioteca ainda não tem livros no acervo.",
@@ -466,7 +466,12 @@
     "kind": "Tipo de item",
     "replacementHint": "Base das multas por atraso, dano ou perda. Vazio: usa o valor padrão da biblioteca.",
     "replacementPlaceholder": "Padrão da biblioteca",
-    "lookupPartial": "Não foi possível consultar {{services}} agora (pode ser o limite diário de consultas). Alguns dados podem estar faltando: busque de novo em alguns minutos ou preencha à mão."
+    "lookupPartial": "Não foi possível consultar {{services}} agora (pode ser o limite diário de consultas). Alguns dados podem estar faltando: busque de novo em alguns minutos ou preencha à mão.",
+    "libraryDefault": "{{value}} (padrão da biblioteca)",
+    "libraryFilter": "Filtrar por biblioteca",
+    "allLibraries": "Todas as suas bibliotecas",
+    "seeAll": "Ver todos os {{count}} →",
+    "nothingHere": "Nada encontrado nesta biblioteca."
   },
   "magazines": {
     "add": "Cadastrar revista",
@@ -635,7 +640,10 @@
     "fines": "Multas",
     "default_replacement_value": "Valor de reposição padrão",
     "default_replacement_valueHint": "Usado quando o livro ou revista não tem valor próprio",
-    "finesHint": "Atraso: 1/30 do valor de reposição por dia corrido, até o valor de reposição (30 dias). Dano ou perda: a taxa definida na devolução. Cada empréstimo gera uma só cobrança, com o maior valor."
+    "fine_days": "Velocidade da multa (dias)",
+    "fine_daysHint": "Dias de atraso até a multa chegar ao valor de reposição.",
+    "finesHint_one": "Atraso: o valor de reposição dividido por {{count}} dia, por dia corrido, até o valor de reposição. Dano ou perda: a taxa definida na devolução. Cada empréstimo gera uma só cobrança, com o maior valor.",
+    "finesHint_other": "Atraso: 1/{{count}} do valor de reposição por dia corrido, até o valor de reposição ({{count}} dias). Dano ou perda: a taxa definida na devolução. Cada empréstimo gera uma só cobrança, com o maior valor."
   },
   "copyHistory": {
     "button": "Histórico",
@@ -1003,5 +1011,69 @@
     "deleteAgree_other": "Entendo que, depois de {{count}} dias, meus dados são apagados e não dá para recuperar a conta.",
     "deletionScheduled": "Sua conta foi desativada e será excluída em {{date}}. Enviamos um e-mail com esta data. Para cancelar, é só entrar de novo até lá.",
     "welcomeBack": "Que bom ter você de volta! A exclusão da sua conta foi cancelada."
+  },
+  "rules": {
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "renewals_zero": "sem renovação",
+    "renewals_one": "{{count}} renovação",
+    "renewals_other": "{{count}} renovações",
+    "localOnly": "Só consulta local",
+    "localOnlyFull": "Só consulta local: não empresta",
+    "localOnlyHint": "Não empresta: o item só pode ser lido na biblioteca.",
+    "sameAsGeneral": "Igual à regra geral em tudo",
+    "diff": {
+      "loan_days": "empréstimo de {{value}}",
+      "renewals_allowed": "{{value}}",
+      "fine_days": "multa em {{value}}"
+    },
+    "full": "Empréstimo de {{loan}} · {{renewals}} · multa chega ao valor de reposição em {{fine}}",
+    "loanOf": "Empréstimo de {{value}}",
+    "profiles": "Perfis de regra",
+    "newProfile": "+ Novo perfil",
+    "profilesHint": "Só gerentes e proprietários editam. Cada livro (ou título de revista) usa a regra geral ou um perfil.",
+    "noProfiles": "Nenhum perfil criado. Todos os livros seguem a regra geral.",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} itens",
+    "saved": "Perfil \"{{name}}\" salvo.",
+    "deleted": "Perfil \"{{name}}\" excluído.",
+    "editing": "Editando perfil",
+    "creating": "Novo perfil",
+    "name": "Nome do perfil",
+    "namePlaceholder": "Ex.: Lançamento, Obra rara",
+    "localOnlyWarning_one": "Ao salvar: os pedidos de retirada e as filas do item deste perfil serão cancelados, com aviso por e-mail. Empréstimos já retirados continuam até a devolução.",
+    "localOnlyWarning_other": "Ao salvar: os pedidos de retirada e as filas dos {{count}} itens deste perfil serão cancelados, com aviso por e-mail. Empréstimos já retirados continuam até a devolução.",
+    "editorHint": "Mudanças valem só para empréstimos novos. Campos \"Igual à regra geral\" acompanham as mudanças da regra geral. Toda alteração fica no registro de auditoria.",
+    "delete": "Excluir perfil",
+    "deleteTitle": "Excluir \"{{name}}\"?",
+    "deleteText_one": "1 item usa este perfil e voltará para a regra geral. Empréstimos em andamento não mudam.",
+    "deleteText_other": "{{count}} itens usam este perfil e voltarão para a regra geral. Empréstimos em andamento não mudam.",
+    "deleteUnused": "Nenhum item usa este perfil.",
+    "field": {
+      "loan_days": "Prazo do empréstimo",
+      "renewals_allowed": "Renovações online",
+      "fine_days": "Velocidade da multa"
+    },
+    "fieldHint": {
+      "loan_days": "Fins de semana passam para segunda.",
+      "renewals_allowed": "Cada renovação soma o mesmo prazo.",
+      "fine_days": "Dias de atraso até a multa chegar ao valor de reposição."
+    },
+    "sameAs": "Igual à regra geral ({{value}})",
+    "custom": "Personalizado",
+    "bookRule": "Regra de empréstimo",
+    "general": "Regra geral",
+    "withThisRule": "Com esta regra:",
+    "localOnlyImpact": "Este perfil é só consulta local. Ao salvar: {{requests}} e {{lines}} serão cancelados, com aviso por e-mail. Exemplares já retirados continuam emprestados até a devolução.",
+    "requests_one": "{{count}} pedido de retirada",
+    "requests_other": "{{count}} pedidos de retirada",
+    "lines_one": "{{count}} pessoa na fila",
+    "lines_other": "{{count}} pessoas na fila",
+    "appliesBook": "Vale para todos os exemplares do livro, e só para empréstimos novos.",
+    "appliesMagazine": "Vale para todas as edições e exemplares deste título, e só para empréstimos novos.",
+    "readHere": "Leia na biblioteca",
+    "readHereHint": "Este item é só para consulta local: não é emprestado.",
+    "localBadge": "Consulta local",
+    "save": "Salvar perfil"
   }
 }

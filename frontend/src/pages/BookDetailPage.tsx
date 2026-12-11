@@ -61,7 +61,9 @@ export function BookDetailPage() {
     ['catalog.fields.shelf_location', book.shelf_location],
     [
       'catalog.fields.replacement_value',
-      book.replacement_value === null ? null : brl(book.replacement_value),
+      book.replacement_value === null
+        ? t('catalog.libraryDefault', { value: brl(book.default_replacement_value) })
+        : brl(book.replacement_value),
     ],
   ]
 
@@ -132,6 +134,7 @@ export function BookDetailPage() {
               available={book.copies_available}
               restricted={book.age_restricted}
               active={book.is_active}
+              rule={book.loan_rule}
               onChange={reload}
             />
             {isStaff && (

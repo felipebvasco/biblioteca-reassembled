@@ -239,9 +239,13 @@ Members edit their **own** personal data; staff cannot edit it.
 
 ### 6.1 Loan rules
 
-- Configured per library on its **settings page** by owners and managers: **loan length** (default 7 days; each renewal adds the same), **online renewals** (default 1), **items per member** (loans plus requests waiting for pickup; default 5) and **days to pick up a request** (default 1).
+- Configured per library on its **settings page** by owners and managers: **loan length** (default 7 days; each renewal adds the same), **online renewals** (default 1), **items per member** (loans plus requests waiting for pickup; default 5), **days to pick up a request** (default 1) and the **fine speed** (days late until the fine reaches the replacement value; default 30). This is the library's **general rule**.
 - Due dates and pickup deadlines that fall on a Saturday or Sunday move to Monday (holidays come with the opening-hours settings).
-- Per-book overrides on the book page (Phase 2); if a book has no override, the library's default applies.
+- **Rule profiles** (Configurações › Perfis de regra; owners and managers): named rules such as "Lançamento" or "Obra rara". Each sets the loan length, online renewals and fine speed, each either *same as the general rule* (follows later changes to it) or a custom value, or makes its items **reading at the library only** (not lent). Staff pick the general rule or a profile on each **book** and each **magazine title** (it covers all its issues and copies). Deleting a profile puts its items back on the general rule (the profile is deactivated, not erased).
+  - Rules are **fixed at pickup**: changes apply only to new loans; a loan keeps its length, renewals and fine speed until returned.
+  - Making items reading-only (a profile switched to it, or an item moved to such a profile) **cancels their requests waiting for pickup and their waiting lines**, with an email to each person; the forms say beforehand how many. Loans already picked up go on until returned.
+  - Members see in the catalog only what differs from the general rule (e.g. "Empréstimo de 3 dias · sem renovação"); reading-only items show **Consulta local** and **Leia na biblioteca** instead of the borrow button, and the *Disponíveis para empréstimo* filter leaves them out.
+  - Every profile change is audited.
 - A copy cannot be deactivated while it is on loan or held for someone.
 - **Leaving a library:** items on loan and unsettled fines (unpaid or awaiting confirmation) block it. Requests waiting for pickup and places in line are cancelled after the member confirms; the leave dialog says what will be cancelled.
 
@@ -259,7 +263,7 @@ Members edit their **own** personal data; staff cannot edit it.
 ### 6.3 Fines
 
 - **Replacement value:** each book or magazine may have its own; otherwise the library's **default replacement value** (settings page, default R$ 50,00) applies.
-- **Late fee:** **1/30 of the replacement value per calendar day late**, capped at the replacement value (reached after 30 days). While the item is late the member and staff see the fine accrued so far; it becomes payable **only once the item is back**.
+- **Late fee:** the replacement value divided by the rule's **fine speed** (30 days by default) **per calendar day late**, capped at the replacement value (reached after that many days). While the item is late the member and staff see the fine accrued so far; it becomes payable **only once the item is back**.
 - **Damage or loss:** when a return is registered as *Danificado* or *Extraviado*, staff are asked **"Cobrar taxa de reposição?"** with the replacement value pre-filled and editable. *Extraviado* ends the loan as **lost**, marks the copy lost and stops the late fee; with no amount given, a loss charges the replacement value.
 - **One charge per loan:** the **highest** of the late fee and the damage or loss fee (not the sum). The return dialog previews it.
 - Statuses: *em aberto* → *aguardando confirmação* (paid online) → *paga*, or *perdoada* (waived by staff with a reason).

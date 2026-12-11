@@ -5,7 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { ApiError } from '../api/client'
-import { loansApi, type Loan, type MyLoan, type MyReservation, type Reservation } from '../api/loans'
+import {
+  loansApi,
+  type Loan,
+  type LoanRule,
+  type MyLoan,
+  type MyReservation,
+  type Reservation,
+} from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { useApiData } from '../hooks/useApiData'
 import { shortDate } from '../utils/dates'
@@ -24,6 +31,8 @@ interface Props {
   available: number
   restricted: boolean
   active: boolean
+  /** What differs from the general rule; reading-only items are not lent. */
+  rule?: LoanRule
   onChange: () => void
   compact?: boolean
 }
@@ -43,6 +52,7 @@ export function BorrowPanel({
   available,
   restricted,
   active,
+  rule,
   onChange,
   compact = false,
 }: Props) {
@@ -52,10 +62,16 @@ export function BorrowPanel({
   const [leaving, setLeaving] = useState(false)
   const [busy, setBusy] = useState(false)
   const isMember = user?.memberships.some((m) => m.library_id === libraryId) ?? false
-  const { data: rules } = useApiData(
+  const { data: general } = useApiData(
     () => (confirming ? loansApi.settings(libraryId) : Promise.resolve(null)),
     `${libraryId}/${confirming}`,
   )
+  // The general rule with this item's differences (e.g. a 3-day loan).
+  const rules = general && {
+    ...general,
+    loan_days: rule?.loan_days ?? general.loan_days,
+    renewals_allowed: rule?.renewals_allowed ?? general.renewals_allowed,
+  }
   const language = i18n.resolvedLanguage ?? 'pt-BR'
 
   if (myLoan) {
@@ -84,6 +100,14 @@ export function BorrowPanel({
   }
 
   if (restricted || !active) return null
+
+  if (rule?.local_only) {
+    return (
+      <Alert color="yellow" p="xs" title={t('rules.readHere')}>
+        <Text size="sm">{t('rules.readHereHint')}</Text>
+      </Alert>
+    )
+  }
 
   function failed(err: unknown) {
     notifications.show({

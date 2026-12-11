@@ -33,7 +33,7 @@ import {
   type Issue,
   type Magazine,
 } from '../api/catalog'
-import { loansApi } from '../api/loans'
+import { loansApi, type LoanRule } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
 import { AgeRatingBadge } from '../components/AgeRatingBadge'
 import { BookCover } from '../components/BookCover'
@@ -75,7 +75,9 @@ export function MagazineDetailPage() {
     ['catalog.fields.shelf_location', magazine.shelf_location],
     [
       'catalog.fields.replacement_value',
-      magazine.replacement_value === null ? '' : brl(magazine.replacement_value),
+      magazine.replacement_value === null
+        ? t('catalog.libraryDefault', { value: brl(magazine.default_replacement_value) })
+        : brl(magazine.replacement_value),
     ],
   ]
 
@@ -164,6 +166,7 @@ export function MagazineDetailPage() {
               isStaff={isStaff}
               restricted={magazine.age_restricted}
               magazineActive={magazine.is_active}
+              loanRule={magazine.loan_rule}
               language={i18n.resolvedLanguage ?? 'pt-BR'}
               onEdit={() => setIssueModal(issue)}
               onChange={reload}
@@ -259,6 +262,7 @@ function IssueCard({
   isStaff,
   restricted,
   magazineActive,
+  loanRule,
   language,
   onEdit,
   onChange,
@@ -268,6 +272,7 @@ function IssueCard({
   isStaff: boolean
   restricted: boolean
   magazineActive: boolean
+  loanRule: LoanRule
   language: string
   onEdit: () => void
   onChange: () => void
@@ -326,6 +331,7 @@ function IssueCard({
             available={issue.copies_available}
             restricted={restricted}
             active={issue.is_active && magazineActive}
+            rule={loanRule}
             onChange={onChange}
             compact
           />

@@ -42,6 +42,7 @@ import { useAuth } from '../auth/useAuth'
 import { BookCover } from '../components/BookCover'
 import { NewGenreModal } from '../components/NewGenreModal'
 import { ArrowLeftIcon, BarcodeIcon, SearchIcon } from '../components/icons'
+import { RuleProfilePicker } from '../components/RuleProfilePicker'
 import { useApiData } from '../hooks/useApiData'
 
 interface FormValues {
@@ -60,6 +61,8 @@ interface FormValues {
   shelf_location: string
   classification: string
   replacement_value: number | string
+  /** Profile id as text; '' for the library's general rule. */
+  rule_profile: string
   copies: number | string
   acquisition: Acquisition
   acquired_on: string
@@ -81,6 +84,7 @@ const EMPTY: FormValues = {
   shelf_location: '',
   classification: '',
   replacement_value: '',
+  rule_profile: '',
   copies: 1,
   acquisition: 'purchase',
   acquired_on: '',
@@ -104,6 +108,7 @@ function fromBook(book: Book): FormValues {
     shelf_location: book.shelf_location,
     classification: book.classification,
     replacement_value: book.replacement_value === null ? '' : Number(book.replacement_value),
+    rule_profile: book.rule_profile === null ? '' : String(book.rule_profile),
   }
 }
 
@@ -190,6 +195,7 @@ function BookForm({ libraryId, book }: { libraryId: number; book: Book | null })
       shelf_location: values.shelf_location.trim(),
       classification: values.classification.trim(),
       replacement_value: values.replacement_value === '' ? null : Number(values.replacement_value),
+      rule_profile: values.rule_profile === '' ? null : Number(values.rule_profile),
     }
     try {
       const saved = book
@@ -429,6 +435,17 @@ function BookForm({ libraryId, book }: { libraryId: number; book: Book | null })
                 />
               </SimpleGrid>
             </Stack>
+          </Card>
+
+          <Card>
+            <RuleProfilePicker
+              libraryId={libraryId}
+              kind="book"
+              value={form.values.rule_profile}
+              savedValue={book?.rule_profile == null ? '' : String(book.rule_profile)}
+              impact={book?.local_only_impact}
+              onChange={(value) => form.setFieldValue('rule_profile', value)}
+            />
           </Card>
 
           {!book && (

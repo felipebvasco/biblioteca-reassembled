@@ -14,6 +14,27 @@ def is_age_restricted(user, item) -> bool:
     return age is not None and age < AgeRating.minimum_age(item.age_rating)
 
 
+def loan_rule(serializer: serializers.Serializer, item) -> dict:
+    """What differs from the library's general rule, for members (None = same as general).
+    The general rule is read once per response."""
+    from apps.loans.rules import differences, general_rules, rules_for
+
+    cache = serializer.context.setdefault("_general_rules", {})
+    general = cache.get(item.library_id)
+    if general is None:
+        general = cache[item.library_id] = general_rules(item.library)
+    return differences(rules_for(item, general), general)
+
+
+class RuleProfileField(serializers.PrimaryKeyRelatedField):
+    """A loan rule profile of the item's library, or null for the general rule."""
+
+    def get_queryset(self):
+        from apps.loans.models import LoanRuleProfile
+
+        return LoanRuleProfile.objects.filter(library=self.context["library"], is_active=True)
+
+
 class GenreSerializer(serializers.ModelSerializer):
     name = serializers.CharField(read_only=True)
     is_standard = serializers.SerializerMethodField()
@@ -34,6 +55,7 @@ class BookListSerializer(serializers.ModelSerializer):
     copies_total = serializers.IntegerField(read_only=True, default=0)
     copies_available = serializers.IntegerField(read_only=True, default=0)
     age_restricted = serializers.SerializerMethodField()
+    loan_rule = serializers.SerializerMethodField()
 
     class Meta:
         model = Book
@@ -50,8 +72,12 @@ class BookListSerializer(serializers.ModelSerializer):
             "copies_total",
             "copies_available",
             "age_restricted",
+            "loan_rule",
             "is_active",
         ]
+
+    def get_loan_rule(self, book: Book) -> dict:
+        return loan_rule(self, book)
 
     def get_genres(self, book: Book) -> list[dict]:
         return [{"id": g.id, "name": g.name} for g in book.genres.all()]
@@ -64,7 +90,19 @@ class BookListSerializer(serializers.ModelSerializer):
         return is_age_restricted(request.user if request else None, book)
 
 
+def library_default_value(serializer: serializers.Serializer, item) -> str:
+    """The library's default replacement value, used when the item has none of its own."""
+    from apps.loans.rules import general_rules
+
+    return str(general_rules(item.library).default_replacement_value)
+
+
 class BookDetailSerializer(BookListSerializer):
+    default_replacement_value = serializers.SerializerMethodField()
+
+    def get_default_replacement_value(self, book: Book) -> str:
+        return library_default_value(self, book)
+
     class Meta(BookListSerializer.Meta):
         fields = [
             *BookListSerializer.Meta.fields,
@@ -77,6 +115,8 @@ class BookDetailSerializer(BookListSerializer):
             "shelf_location",
             "classification",
             "replacement_value",
+            "default_replacement_value",
+            "rule_profile",
         ]
 
 
@@ -96,6 +136,7 @@ class BookWriteSerializer(serializers.ModelSerializer):
         choices=Acquisition.choices, required=False, default=Acquisition.PURCHASE, write_only=True
     )
     acquired_on = serializers.DateField(required=False, allow_null=True, write_only=True)
+    rule_profile = RuleProfileField(required=False, allow_null=True)
 
     class Meta:
         model = Book
@@ -115,6 +156,7 @@ class BookWriteSerializer(serializers.ModelSerializer):
             "shelf_location",
             "classification",
             "replacement_value",
+            "rule_profile",
             "is_active",
             "cover_token",
             "copies",
@@ -195,6 +237,7 @@ class MagazineListSerializer(serializers.ModelSerializer):
     copies_total = serializers.IntegerField(read_only=True, default=0)
     copies_available = serializers.IntegerField(read_only=True, default=0)
     age_restricted = serializers.SerializerMethodField()
+    loan_rule = serializers.SerializerMethodField()
 
     class Meta:
         model = Magazine
@@ -210,8 +253,12 @@ class MagazineListSerializer(serializers.ModelSerializer):
             "copies_total",
             "copies_available",
             "age_restricted",
+            "loan_rule",
             "is_active",
         ]
+
+    def get_loan_rule(self, magazine: Magazine) -> dict:
+        return loan_rule(self, magazine)
 
     def get_genres(self, magazine: Magazine) -> list[dict]:
         return [{"id": g.id, "name": g.name} for g in magazine.genres.all()]
@@ -255,6 +302,10 @@ class IssueSerializer(serializers.ModelSerializer):
 
 class MagazineDetailSerializer(MagazineListSerializer):
     issn = serializers.SerializerMethodField()
+    default_replacement_value = serializers.SerializerMethodField()
+
+    def get_default_replacement_value(self, magazine: Magazine) -> str:
+        return library_default_value(self, magazine)
 
     class Meta(MagazineListSerializer.Meta):
         fields = [
@@ -265,6 +316,8 @@ class MagazineDetailSerializer(MagazineListSerializer):
             "shelf_location",
             "classification",
             "replacement_value",
+            "default_replacement_value",
+            "rule_profile",
         ]
 
     def get_issn(self, magazine: Magazine) -> str:
@@ -277,6 +330,7 @@ class MagazineWriteSerializer(serializers.ModelSerializer):
         many=True, queryset=Genre.objects.filter(is_active=True), required=False
     )
     age_rating = serializers.ChoiceField(choices=AgeRating.choices)
+    rule_profile = RuleProfileField(required=False, allow_null=True)
 
     class Meta:
         model = Magazine
@@ -291,6 +345,7 @@ class MagazineWriteSerializer(serializers.ModelSerializer):
             "shelf_location",
             "classification",
             "replacement_value",
+            "rule_profile",
             "is_active",
         ]
 

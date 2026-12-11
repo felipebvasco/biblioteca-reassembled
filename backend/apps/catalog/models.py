@@ -75,6 +75,15 @@ class Book(models.Model):
         validators=[MinValueValidator(0)],
         help_text=_("Used for late fees and damage or loss. Empty: the library's default."),
     )
+    rule_profile = models.ForeignKey(
+        "loans.LoanRuleProfile",
+        verbose_name=_("loan rule"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="books",
+        help_text=_("Empty: the library's general rule."),
+    )
     is_active = models.BooleanField(_("active"), default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -121,6 +130,15 @@ class Magazine(models.Model):
         blank=True,
         validators=[MinValueValidator(0)],
         help_text=_("Used for late fees and damage or loss. Empty: the library's default."),
+    )
+    rule_profile = models.ForeignKey(
+        "loans.LoanRuleProfile",
+        verbose_name=_("loan rule"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="magazines",
+        help_text=_("Empty: the library's general rule."),
     )
     is_active = models.BooleanField(_("active"), default=True)
     created_at = models.DateTimeField(auto_now_add=True)

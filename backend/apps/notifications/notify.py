@@ -54,6 +54,7 @@ SUBJECTS = {
     NoticeKind.FINE_WAIVED: _("Fine waived - %(library)s"),
     NoticeKind.MEMBER_BLOCKED: _("You were blocked - %(library)s"),
     NoticeKind.MEMBER_UNBLOCKED: _("Block lifted - %(library)s"),
+    NoticeKind.LOCAL_ONLY: _("Now for reading at the library only: %(item)s - %(library)s"),
 }
 BUTTONS = {
     "/loans": _("See my loans"),
@@ -180,6 +181,53 @@ def request_expired(loan_id: int) -> None:
         key=f"expired:{loan.pk}",
         context={"hold_until": loan.hold_until},
     )
+
+
+def request_local_only(loan_id: int) -> None:
+    """A request waiting for pickup was cancelled: the item is no longer lent."""
+    loan = _loan(loan_id)
+    deliver(
+        NoticeKind.LOCAL_ONLY,
+        loan,
+        key=f"localonly:{loan.pk}",
+        context={"was_in_line": False},
+    )
+
+
+def line_local_only(reservation_id: int) -> None:
+    """A place in line was cancelled: the item is no longer lent (always sent)."""
+    from apps.loans.models import Reservation
+
+    reservation = Reservation.objects.select_related(
+        "member", "library", "book", "issue__magazine"
+    ).get(pk=reservation_id)
+    member, library = reservation.member, reservation.library
+    item = (
+        reservation.book.title
+        if reservation.book_id
+        else (f"{reservation.issue.magazine.title} · {reservation.issue.label}")
+    )
+    key = f"localonly-line:{reservation.pk}:m"
+    if Notice.objects.filter(key=key).exists():
+        return
+    mail.send(
+        member.email,
+        SUBJECTS[NoticeKind.LOCAL_ONLY],
+        f"notifications/emails/{NoticeKind.LOCAL_ONLY}.txt",
+        {
+            "name": member.get_short_name(),
+            "item": item,
+            "library": library.name,
+            "was_in_line": True,
+            "link": mail.app_link("/loans"),
+        },
+        language=member.language or None,
+        subject_args={"item": item, "library": library.name},
+        button=BUTTONS["/loans"],
+        library=library,
+    )
+    with contextlib.suppress(IntegrityError):
+        Notice.objects.create(member=member, kind=NoticeKind.LOCAL_ONLY, key=key)
 
 
 def returned(loan_id: int) -> None:

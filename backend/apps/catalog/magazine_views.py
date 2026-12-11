@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import CharField, Count, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
@@ -31,6 +32,8 @@ from .views import (
     error,
     held_copy_ids,
     loan_summary,
+    local_only_impact,
+    local_only_now,
     my_open_loans,
     my_reservations,
     queue_length,
@@ -111,7 +114,9 @@ class MagazineListCreate(LibraryScopedMixin, APIView):
             magazines = magazines.filter(age_rating__in=ratings_up_to(params["age_max"]))
         magazines = with_magazine_counts(magazines.distinct())
         if params.get("available") == "1":
-            magazines = magazines.filter(copies_available__gt=0)
+            magazines = magazines.filter(copies_available__gt=0).exclude(
+                rule_profile__is_active=True, rule_profile__local_only=True
+            )
         paginator = BookPagination()
         page = paginator.paginate_queryset(magazines.order_by("title", "id"), request, view=self)
         data = MagazineListSerializer(page, many=True, context={"request": request}).data
@@ -164,6 +169,8 @@ class MagazineDetail(LibraryScopedMixin, APIView):
             issue["my_reservation"] = lines.get(issue["id"])
             if is_staff:
                 issue["queue_length"] = queue_length({"issue_id": issue["id"]})
+        if is_staff:
+            data["local_only_impact"] = local_only_impact(list(issues.filter(is_active=True)))
         return data
 
     def get(self, request: Request, library_id: int, magazine_id: int) -> Response:
@@ -181,11 +188,17 @@ class MagazineDetail(LibraryScopedMixin, APIView):
         serializer.is_valid(raise_exception=True)
         data = dict(serializer.validated_data)
         genres = data.pop("genres", None)
-        for field, value in data.items():
-            setattr(magazine, field, value)
-        magazine.save()
-        if genres is not None:
-            magazine.genres.set(genres)
+        became_local_only = local_only_now(magazine, data)
+        with transaction.atomic():
+            for field, value in data.items():
+                setattr(magazine, field, value)
+            magazine.save()
+            if genres is not None:
+                magazine.genres.set(genres)
+            if became_local_only:
+                from apps.loans.services import cancel_local_only
+
+                cancel_local_only(list(magazine.issues.filter(is_active=True)))
         if was_active != magazine.is_active:
             action = (
                 Action.MAGAZINE_REACTIVATED if magazine.is_active else Action.MAGAZINE_DEACTIVATED
