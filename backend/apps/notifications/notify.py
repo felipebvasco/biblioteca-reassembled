@@ -65,7 +65,7 @@ def item_label(loan) -> str:
     copy = loan.copy
     if copy.book_id:
         return copy.book.title
-    return f"{copy.issue.magazine.title} · nº {copy.issue.number}"
+    return f"{copy.issue.magazine.title} · {copy.issue.label}"
 
 
 def deliver(kind: str, loan, *, key: str, context: dict, fine=None, path: str = "/loans") -> int:

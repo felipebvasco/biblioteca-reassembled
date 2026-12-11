@@ -5,7 +5,6 @@ import {
   Checkbox,
   Divider,
   Grid,
-  PasswordInput,
   Select,
   Stack,
   Text,
@@ -21,6 +20,7 @@ import { ApiError } from '../api/client'
 import { legalApi } from '../api/legal'
 import { AddressFields } from '../components/AddressFields'
 import { AuthCard } from '../components/AuthCard'
+import { PasswordInput } from '../components/PasswordInput'
 import { useApiData } from '../hooks/useApiData'
 import {
   ADULT_AGE,

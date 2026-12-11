@@ -7,6 +7,7 @@ import {
   Container,
   Group,
   NavLink,
+  Stack,
   Text,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
@@ -22,15 +23,24 @@ import { Logo } from '../components/Logo'
 import { ThemeSwitch } from '../components/ThemeSwitch'
 import { activeItemFor, navItemsFor } from './navigation'
 
-function Header({ burger, withContext = false }: { burger?: ReactNode; withContext?: boolean }) {
-  const { t } = useTranslation()
-  const { user, logout } = useAuth()
+function useLogout() {
+  const { logout } = useAuth()
   const navigate = useNavigate()
-
-  async function handleLogout() {
+  return async () => {
     await logout()
     await navigate('/login')
   }
+}
+
+/**
+ * Logged in (`withContext`), the language, theme and logout controls move into the side
+ * menu on phones, so the header fits narrow screens.
+ */
+function Header({ burger, withContext = false }: { burger?: ReactNode; withContext?: boolean }) {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const handleLogout = useLogout()
+  const wide = withContext ? 'sm' : undefined
 
   return (
     <Group h="100%" px="md" justify="space-between" wrap="nowrap">
@@ -47,13 +57,15 @@ function Header({ burger, withContext = false }: { burger?: ReactNode; withConte
             <Text size="sm" visibleFrom="md">
               {user.full_name}
             </Text>
-            <Button variant="subtle" size="xs" onClick={() => void handleLogout()}>
+            <Button variant="subtle" size="xs" visibleFrom={wide} onClick={() => void handleLogout()}>
               {t('auth.logout')}
             </Button>
           </>
         )}
-        <LanguageSwitcher />
-        <ThemeSwitch />
+        <Group gap="sm" wrap="nowrap" visibleFrom={wide}>
+          <LanguageSwitcher />
+          <ThemeSwitch />
+        </Group>
       </Group>
     </Group>
   )
@@ -67,6 +79,7 @@ export function AppLayout() {
   const [opened, { toggle, close }] = useDisclosure()
   const items = navItemsFor(active)
   const activeTo = activeItemFor(items, location.pathname)
+  const handleLogout = useLogout()
 
   return (
     <AppShell
@@ -106,6 +119,16 @@ export function AppLayout() {
             onClick={close}
           />
         ))}
+        {/* On phones these leave the header (see Header). */}
+        <Stack gap="sm" mt="lg" pt="md" px="xs" hiddenFrom="sm" style={{ borderTop: '1px solid var(--hub-input-border)' }}>
+          <Group gap="sm">
+            <LanguageSwitcher />
+            <ThemeSwitch />
+          </Group>
+          <Button variant="light" onClick={() => void handleLogout()}>
+            {t('auth.logout')}
+          </Button>
+        </Stack>
       </AppShell.Navbar>
       <AppShell.Main>
         <Container size="lg">

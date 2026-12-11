@@ -31,7 +31,8 @@
     "state": "UF",
     "libraryName": "Nome da biblioteca",
     "cnpj": "CNPJ",
-    "contactEmail": "E-mail de contato"
+    "contactEmail": "E-mail de contato",
+    "togglePassword": "Mostrar ou esconder a senha"
   },
   "validation": {
     "required": "Campo obrigatório",
@@ -46,7 +47,8 @@
     "passwordMatch": "As senhas não coincidem",
     "cnpj": "Informe um CNPJ com 14 caracteres",
     "minimumAge_one": "É preciso ter pelo menos {{count}} ano",
-    "minimumAge_other": "É preciso ter pelo menos {{count}} anos para se cadastrar"
+    "minimumAge_other": "É preciso ter pelo menos {{count}} anos para se cadastrar",
+    "dateFrom": "A data não pode ser antes de {{date}}"
   },
   "errors": {
     "unexpected": "Algo deu errado. Tente novamente em instantes."
@@ -122,7 +124,9 @@
       "libraryLoans": "Tudo o que está emprestado ou aguardando retirada, do mais urgente ao menos.",
       "queues": "Livros e revistas com pessoas esperando, de quem espera há mais tempo.",
       "members": "Todos os membros, com quem está atrasado, deve multa ou está bloqueado.",
-      "card": "Sua carteirinha digital para mostrar no balcão."
+      "card": "Sua carteirinha digital para mostrar no balcão.",
+      "fines": "Multas em aberto, pagamentos online para confirmar e perdões.",
+      "preferences": "Idioma, tema e quais e-mails você quer receber."
     },
     "loansTitle": "Seus empréstimos",
     "loansActive_one": "{{count}} emprestado",
@@ -241,7 +245,9 @@
     "suspended": "Suspensa",
     "suspend": "Suspender",
     "reactivate": "Reativar",
-    "saved": "Biblioteca salva."
+    "saved": "Biblioteca salva.",
+    "suspendTitle": "Suspender {{name}}?",
+    "suspendText": "A equipe e os membros deixam de acessar esta biblioteca até ela ser reativada. Nenhum dado é apagado."
   },
   "legal": {
     "terms": "Termos de Uso",
@@ -498,8 +504,8 @@
     "headlinePlaceholder": "ex.: O futuro da IA",
     "issueCoverHint": "Envie a foto da capa depois de salvar, em \"Gerenciar\".",
     "createIssue": "Cadastrar edição",
-    "issueCreated": "Edição {{number}} cadastrada.",
-    "issueSaved": "Edição {{number}} salva.",
+    "issueCreated": "Edição cadastrada: {{label}}.",
+    "issueSaved": "Edição salva: {{label}}.",
     "addTitle": "Cadastrar revista",
     "editTitle": "Editar revista",
     "addHint": "Cadastre a revista uma vez. Depois adicione as edições, cada uma com seus exemplares, na página da revista.",
@@ -710,7 +716,7 @@
     "empty": "Ninguém está esperando por nenhum item agora.",
     "noResults": "Nenhuma fila para esta busca.",
     "book": "Livro",
-    "issue": "Revista · nº {{number}}",
+    "issue": "Revista · {{label}}",
     "waiting_one": "{{count}} na fila",
     "waiting_other": "{{count}} na fila",
     "since": "Esperando desde {{date}}",

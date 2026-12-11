@@ -236,6 +236,13 @@ describe('loans', () => {
     })
     renderWithProviders(<App />, { route: '/library/2/settings' })
     const days = await screen.findByRole('textbox', { name: /Prazo do empréstimo/ })
+    // Money in the Brazilian format, as everywhere else.
+    const money = screen.getByRole('textbox', { name: /Valor de reposição padrão/ })
+    expect(money).toHaveValue('R$ 50,00')
+    await user.clear(money)
+    await user.type(money, '60')
+    await user.tab()
+    expect(money).toHaveValue('R$ 60,00')
     await user.clear(days)
     await user.type(days, '14')
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))

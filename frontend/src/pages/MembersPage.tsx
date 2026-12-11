@@ -65,6 +65,7 @@ export function MembersPage() {
   const { data, reload } = useApiData(
     () => loansApi.libraryMembers(libraryId, { filter, q, period, sort, page }),
     JSON.stringify([libraryId, filter, q, period, sort, page]),
+    { refreshOnFocus: true },
   )
   const counts = data?.counts
   const pages = data ? Math.max(1, Math.ceil(data.count / PAGE_SIZE)) : 1

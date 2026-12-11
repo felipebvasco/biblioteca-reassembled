@@ -16,7 +16,7 @@ The Platform is used by **independent private libraries**. Each library decides 
 | Address (with CEP) | Billing |
 | Phone | Due-date warnings |
 | Email | Sign-up confirmation, password recovery, due-date and reservation notices |
-| Profile photo (optional) | Only as your profile picture |
+| Photo (optional) | Shown on your profile and on your digital library card, so library staff can confirm it is you at the desk |
 | Access records (date, time and IP address) | Security and compliance with the Marco Civil da Internet |
 | Loan, reservation and fine history | Providing the library service |
 
@@ -27,7 +27,7 @@ We collect **only** the data needed for these purposes. People registered only a
 - **Performance of a contract** (item V): registration, loans, reservations, fines and due-date notices.
 - **Compliance with a legal obligation** (item II): keeping access records as required by the Marco Civil da Internet (Law 12,965/2014, Art. 15).
 - **Legitimate interest** (item IX): account security, such as lockout after wrong passwords and activity logging.
-- **Consent** (item I): only for optional uses, which will always be asked separately.
+- **Consent** (item I): only for optional uses, which will always be asked separately, such as the library card photo. You can remove the photo at any time.
 
 ## 4. Who we share data with
 
@@ -54,7 +54,7 @@ To exercise your rights, contact the data protection officer (section 9). Reques
 
 ## 7. Minors
 
-People aged **15 to 17** may register with approval from library staff and with a legal guardian's details. Processing always follows the adolescent's **best interest** (LGPD, Art. 14). People under 15 may not register.
+People aged **15 to 17** may create an account by giving a legal guardian's details. Joining each library needs approval from its staff, after the guardian authorizes it in person. The guardian receives emails about approvals, late items and fines. At 18 the account becomes an adult account and the guardian's details are deleted. Processing always follows the adolescent's **best interest** (LGPD, Art. 14). People under 15 may not register.
 
 ## 8. Security
 

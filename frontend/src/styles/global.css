@@ -56,6 +56,16 @@ body {
   border-color: var(--hub-input-border);
 }
 
+/* Browser autofill paints fields grey or blue; keep them like every other field. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--input-bg, var(--mantine-color-body)) inset;
+  -webkit-text-fill-color: var(--mantine-color-text);
+  caret-color: var(--mantine-color-text);
+  transition: background-color 9999s ease-out 0s;
+}
+
 /* Some people get dizzy from motion: respect their system setting. */
 /* Urgent due-date icon: a gentle pulse that draws the eye (off with reduced motion). */
 .hub-pulse {

@@ -1,9 +1,12 @@
-import { Box, Image, Text } from '@mantine/core'
+import { Box, Image } from '@mantine/core'
 
 import { BookMark } from './Logo'
 
-/** Book cover at 2:3, or a soft placeholder with the title when there is no image. */
-export function BookCover({ src, title, width }: { src?: string; title: string; width?: number | string }) {
+/**
+ * Book cover at 2:3, or a soft placeholder with the book mark when there is no image.
+ * The title is always shown next to the cover, so the placeholder doesn't repeat it.
+ */
+export function BookCover({ src, width }: { src?: string; title?: string; width?: number | string }) {
   return (
     <Box
       w={width ?? '100%'}
@@ -20,20 +23,10 @@ export function BookCover({ src, title, width }: { src?: string; title: string; 
       ) : (
         <Box
           h="100%"
-          p="sm"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            textAlign: 'center',
-          }}
+          aria-hidden
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.85 }}
         >
-          <BookMark size={40} />
-          <Text size="xs" c="dimmed" lineClamp={3} ff="heading">
-            {title}
-          </Text>
+          <BookMark size={44} />
         </Box>
       )}
     </Box>

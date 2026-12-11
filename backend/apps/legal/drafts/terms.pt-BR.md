@@ -14,11 +14,11 @@ A Plataforma é um sistema de gestão usado por **bibliotecas particulares indep
 - Os dados informados devem ser **verdadeiros e atualizados**.
 - Você é responsável por manter sua senha em sigilo e pelas atividades feitas com sua conta.
 - É preciso **confirmar o e-mail** antes do primeiro acesso.
-- Pessoas de **15 a 17 anos** só podem se cadastrar com aprovação de um funcionário da biblioteca e com os dados de um responsável legal. Menores de 15 anos não podem se cadastrar.
+- Pessoas de **15 a 17 anos** podem se cadastrar informando os dados de um responsável legal. A entrada em cada biblioteca depende da aprovação da equipe. Menores de 15 anos não podem se cadastrar.
 
 ## 4. Uso das bibliotecas
 
-- Você pode entrar em uma ou mais bibliotecas. A entrada é imediata.
+- Você pode entrar em uma ou mais bibliotecas. A entrada é imediata para maiores de 18 anos; para menores, depende da aprovação da equipe de cada biblioteca.
 - Empréstimos, renovações, reservas e devoluções seguem as regras de cada biblioteca.
 - **Multas** podem ser cobradas por atraso na devolução e por danos ou perda de livros, conforme os valores definidos pela biblioteca. Multas de membros menores de idade são cobradas do responsável legal.
 - A biblioteca pode bloquear um membro, por exemplo, por atrasos ou multas não pagas.

@@ -23,6 +23,7 @@ import { ClockIcon, SearchIcon } from '../components/icons'
 import { QueueModal } from '../components/QueueButton'
 import { useApiData } from '../hooks/useApiData'
 import { shortDate } from '../utils/dates'
+import { issueLabel } from '../utils/issues'
 import { itemTitle } from '../utils/loans'
 
 /** Staff: every book and magazine issue with people waiting, longest wait first. */
@@ -37,6 +38,7 @@ export function QueuesPage() {
   const { data: lines, reload } = useApiData(
     () => loansApi.queues(libraryId, q),
     `${libraryId}/${q}`,
+    { refreshOnFocus: true },
   )
 
   return (
@@ -114,7 +116,7 @@ function QueueCard({ line, onOpen }: { line: QueueSummary; onOpen: () => void })
             <Badge size="sm" variant="light" color={line.item.kind === 'book' ? 'hub' : 'lilac'}>
               {line.item.kind === 'book'
                 ? t('queues.book')
-                : t('queues.issue', { number: line.item.detail })}
+                : t('queues.issue', { label: issueLabel(line.item.detail, t) })}
             </Badge>
             <Text fw={700} lineClamp={2} lh={1.25}>
               {line.item.title}

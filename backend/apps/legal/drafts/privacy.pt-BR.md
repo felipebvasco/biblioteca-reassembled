@@ -16,7 +16,7 @@ A Plataforma é usada por **bibliotecas particulares independentes**. Cada bibli
 | Endereço (com CEP) | Cobrança |
 | Telefone | Avisos sobre prazos de devolução |
 | E-mail | Confirmação de cadastro, recuperação de senha e avisos sobre prazos e reservas |
-| Foto de perfil (opcional) | Apenas como foto do seu perfil |
+| Foto (opcional) | Mostrada no seu perfil e na sua carteirinha digital, para a equipe da biblioteca confirmar que é você no balcão |
 | Registros de acesso (data, hora e endereço IP) | Segurança e cumprimento do Marco Civil da Internet |
 | Histórico de empréstimos, reservas e multas | Prestar o serviço da biblioteca |
 
@@ -27,7 +27,7 @@ Coletamos **somente** os dados necessários para essas finalidades. Pessoas cada
 - **Execução de contrato** (inciso V): cadastro, empréstimos, reservas, multas e avisos de prazo.
 - **Cumprimento de obrigação legal** (inciso II): guarda de registros de acesso exigida pelo Marco Civil da Internet (Lei nº 12.965/2014, art. 15).
 - **Legítimo interesse** (inciso IX): segurança da conta, como bloqueio após tentativas de senha incorretas e registro de atividades.
-- **Consentimento** (inciso I): somente para usos opcionais, que serão sempre perguntados separadamente.
+- **Consentimento** (inciso I): somente para usos opcionais, que serão sempre perguntados separadamente, como a foto da carteirinha. Você pode remover a foto quando quiser.
 
 ## 4. Com quem compartilhamos
 
@@ -54,7 +54,7 @@ Para exercer seus direitos, fale com o encarregado (seção 9). Pedidos sobre da
 
 ## 7. Menores de idade
 
-Pessoas de **15 a 17 anos** podem se cadastrar com aprovação de um funcionário da biblioteca e com os dados de um responsável legal. O tratamento é feito sempre no **melhor interesse** do adolescente (art. 14 da LGPD). Não é permitido o cadastro de menores de 15 anos.
+Pessoas de **15 a 17 anos** podem criar a conta informando os dados de um responsável legal. Para entrar em cada biblioteca, é preciso a aprovação da equipe, depois que o responsável autorizar pessoalmente. O responsável recebe por e-mail os avisos de aprovação, de atraso e de multas. Ao completar 18 anos, a conta passa a ser de adulto e os dados do responsável são apagados. O tratamento é feito sempre no **melhor interesse** do adolescente (art. 14 da LGPD). Não é permitido o cadastro de menores de 15 anos.
 
 ## 8. Segurança
 

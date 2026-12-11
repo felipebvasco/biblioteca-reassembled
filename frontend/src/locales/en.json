@@ -31,7 +31,8 @@
     "state": "State",
     "libraryName": "Library name",
     "cnpj": "CNPJ",
-    "contactEmail": "Contact email"
+    "contactEmail": "Contact email",
+    "togglePassword": "Show or hide password"
   },
   "validation": {
     "required": "Required field",
@@ -46,7 +47,8 @@
     "passwordMatch": "Passwords do not match",
     "cnpj": "Enter a 14-character CNPJ",
     "minimumAge_one": "You must be at least {{count}} year old",
-    "minimumAge_other": "You must be at least {{count}} years old to register"
+    "minimumAge_other": "You must be at least {{count}} years old to register",
+    "dateFrom": "The date cannot be before {{date}}"
   },
   "errors": {
     "unexpected": "Something went wrong. Please try again shortly."
@@ -122,7 +124,9 @@
       "libraryLoans": "Everything on loan or waiting for pickup, most urgent first.",
       "queues": "Books and magazines with people waiting, longest wait first.",
       "members": "Every member, with who is late, owes a fine or is blocked.",
-      "card": "Your digital card to show at the desk."
+      "card": "Your digital card to show at the desk.",
+      "fines": "Open fines, online payments to confirm and waivers.",
+      "preferences": "Language, theme and which emails you want."
     },
     "loansTitle": "Your loans",
     "loansActive_one": "{{count}} on loan",
@@ -241,7 +245,9 @@
     "suspended": "Suspended",
     "suspend": "Suspend",
     "reactivate": "Reactivate",
-    "saved": "Library saved."
+    "saved": "Library saved.",
+    "suspendTitle": "Suspend {{name}}?",
+    "suspendText": "Staff and members lose access to this library until it is reactivated. No data is deleted."
   },
   "legal": {
     "terms": "Terms of Use",
@@ -498,8 +504,8 @@
     "headlinePlaceholder": "e.g. The future of AI",
     "issueCoverHint": "Upload the cover photo after saving, under \"Manage\".",
     "createIssue": "Register issue",
-    "issueCreated": "Issue {{number}} registered.",
-    "issueSaved": "Issue {{number}} saved.",
+    "issueCreated": "Issue added: {{label}}.",
+    "issueSaved": "Issue saved: {{label}}.",
     "addTitle": "Register magazine",
     "editTitle": "Edit magazine",
     "addHint": "Register the magazine once. Then add its issues, each with its own copies, on the magazine's page.",
@@ -714,7 +720,7 @@
     "empty": "Nobody is waiting for any item right now.",
     "noResults": "No line matches this search.",
     "book": "Book",
-    "issue": "Magazine · no. {{number}}",
+    "issue": "Magazine · {{label}}",
     "waiting_one": "{{count}} in line",
     "waiting_other": "{{count}} in line",
     "since": "Waiting since {{date}}",

@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Modal, Stack, Text, Textarea, TextInput } from '@mantine/core'
+import { Alert, Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import { ApiError } from '../api/client'
 import { librariesApi } from '../api/libraries'
 import type { MemberBlock } from '../api/loans'
 import { fullDate, todayIso } from '../utils/dates'
+import { DateField } from './DateField'
 
 const REASON_MAX = 500
 
@@ -154,15 +155,14 @@ export function MemberBlockSection({ libraryId, member, block, pastBlocks, onCha
             onChange={(e) => setReason(e.currentTarget.value)}
             data-autofocus
           />
-          <TextInput
-            type="date"
+          <DateField
             label={t('blocks.endsOnLabel')}
             description={t('blocks.endsOnHint')}
             min={todayIso()}
             w={220}
             value={endsOn}
             error={errors.ends_on}
-            onChange={(e) => setEndsOn(e.currentTarget.value)}
+            onChange={setEndsOn}
           />
           <Text size="xs" c="dimmed">
             {member.is_minor ? t('blocks.noticeMinor') : t('blocks.notice')}

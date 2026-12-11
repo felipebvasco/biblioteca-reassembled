@@ -40,10 +40,11 @@ import { BookCover } from '../components/BookCover'
 import { BorrowPanel } from '../components/BorrowPanel'
 import { CopiesSection } from '../components/CopiesSection'
 import { CoverActions } from '../components/CoverActions'
+import { DateField } from '../components/DateField'
 import { QueueButton } from '../components/QueueButton'
 import { ArrowLeftIcon, LockIcon, PlusIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
-import { currentYear, issueDate, monthOptions } from '../utils/issues'
+import { currentYear, issueDate, issueLabel, monthOptions } from '../utils/issues'
 import { brl } from '../utils/money'
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -295,7 +296,7 @@ function IssueCard({
         </Box>
         <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
           <Group gap="xs">
-            <Text fw={800}>{t('magazines.issueNumber', { number: issue.number })}</Text>
+            <Text fw={800}>{issueLabel(issue.number, t)}</Text>
             <Text c="dimmed" size="sm">
               {issueDate(issue, language)}
             </Text>
@@ -467,7 +468,7 @@ function IssueModal({
       notifications.show({
         color: 'green',
         message: t(issue ? 'magazines.issueSaved' : 'magazines.issueCreated', {
-          number: data.number,
+          label: issueLabel(data.number, t),
         }),
       })
       onSaved()
@@ -540,8 +541,7 @@ function IssueModal({
                   }))}
                   {...form.getInputProps('acquisition')}
                 />
-                <TextInput
-                  type="date"
+                <DateField
                   label={t('catalog.fields.acquiredOn')}
                   w={170}
                   {...form.getInputProps('acquired_on')}

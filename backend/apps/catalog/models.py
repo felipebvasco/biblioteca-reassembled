@@ -173,7 +173,12 @@ class Issue(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"{self.magazine} - {self.number}"
+        return f"{self.magazine} - {self.label}"
+
+    @property
+    def label(self) -> str:
+        """ "nº 482" for a number; a named issue ("Edição especial") as typed."""
+        return f"nº {self.number}" if self.number[:1].isdigit() else self.number
 
 
 class CopyCondition(models.TextChoices):

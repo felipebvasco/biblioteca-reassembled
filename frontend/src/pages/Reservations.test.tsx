@@ -270,7 +270,7 @@ describe('waiting lines', () => {
     })
     renderWithProviders(<App />, { route: '/library/2/queues' })
     expect(await screen.findByText('2 na fila')).toBeInTheDocument()
-    expect(screen.getByText('Revista · nº 200')).toBeInTheDocument()
+    expect(screen.getByText('Revista · Nº 200')).toBeInTheDocument()
     expect(screen.getByText(/Próxima devolução prevista: .*14\/12/)).toBeInTheDocument()
     expect(screen.getByText(/ninguém da fila pode pegá-lo agora/)).toBeInTheDocument()
 
