@@ -108,11 +108,18 @@ export function LibrariesPage() {
             <Card key={library.id} withBorder>
               <Stack gap="xs" h="100%" justify="space-between">
                 <div>
-                  <Group justify="space-between" wrap="nowrap">
+                  {/* Wraps, so a long badge ("Aguardando aprovação") goes under the name instead of being cut. */}
+                  <Group justify="space-between" gap="xs">
                     <Text fw={600}>{library.name}</Text>
-                    {library.is_member && <Badge color="lilac">{t('libraries.memberBadge')}</Badge>}
+                    {library.is_member && (
+                      <Badge color="lilac" style={{ flexShrink: 0 }}>
+                        {t('libraries.memberBadge')}
+                      </Badge>
+                    )}
                     {!library.is_member && library.request_status === 'pending' && (
-                      <Badge color="yellow">{t('libraries.pendingBadge')}</Badge>
+                      <Badge color="yellow" style={{ flexShrink: 0 }}>
+                        {t('libraries.pendingBadge')}
+                      </Badge>
                     )}
                   </Group>
                   <Text size="sm" c="dimmed">
