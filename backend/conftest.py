@@ -8,3 +8,9 @@ def _clear_cache():
     cache.clear()
     yield
     cache.clear()
+
+
+@pytest.fixture(autouse=True)
+def _offline_holidays(monkeypatch):
+    """National holidays come from the computed list in tests, never from BrasilAPI."""
+    monkeypatch.setattr("apps.libraries.schedule.fetch_holidays", lambda year: None)

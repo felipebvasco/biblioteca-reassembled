@@ -55,6 +55,7 @@ SUBJECTS = {
     NoticeKind.MEMBER_BLOCKED: _("You were blocked - %(library)s"),
     NoticeKind.MEMBER_UNBLOCKED: _("Block lifted - %(library)s"),
     NoticeKind.LOCAL_ONLY: _("Now for reading at the library only: %(item)s - %(library)s"),
+    NoticeKind.DEADLINE_MOVED: _("New date: %(item)s - %(library)s"),
 }
 BUTTONS = {
     "/loans": _("See my loans"),
@@ -228,6 +229,23 @@ def line_local_only(reservation_id: int) -> None:
     )
     with contextlib.suppress(IntegrityError):
         Notice.objects.create(member=member, kind=NoticeKind.LOCAL_ONLY, key=key)
+
+
+def deadline_moved(loan_id: int, old: str) -> None:
+    """The library will be closed on a deadline, which moved to the next open day."""
+    from datetime import date
+
+    from apps.loans.models import LoanStatus
+
+    loan = _loan(loan_id)
+    pickup = loan.status == LoanStatus.REQUESTED
+    new = loan.hold_until if pickup else loan.due_date
+    deliver(
+        NoticeKind.DEADLINE_MOVED,
+        loan,
+        key=f"moved:{loan.pk}:{new.isoformat()}",
+        context={"old": date.fromisoformat(old), "new": new, "pickup": pickup},
+    )
 
 
 def returned(loan_id: int) -> None:

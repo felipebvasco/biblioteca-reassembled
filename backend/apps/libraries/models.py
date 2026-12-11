@@ -221,3 +221,87 @@ class LibraryCard(models.Model):
     @property
     def display_number(self) -> str:
         return f"{self.number[:4]} {self.number[4:]}"
+
+
+class Weekday(models.IntegerChoices):
+    MONDAY = 0, _("Monday")
+    TUESDAY = 1, _("Tuesday")
+    WEDNESDAY = 2, _("Wednesday")
+    THURSDAY = 3, _("Thursday")
+    FRIDAY = 4, _("Friday")
+    SATURDAY = 5, _("Saturday")
+    SUNDAY = 6, _("Sunday")
+
+
+class OpeningHours(models.Model):
+    """A library's hours on one weekday. No times: closed that weekday."""
+
+    library = models.ForeignKey(Library, on_delete=models.CASCADE, related_name="opening_hours")
+    weekday = models.PositiveSmallIntegerField(_("weekday"), choices=Weekday.choices)
+    opens = models.TimeField(_("opens at"), null=True, blank=True)
+    closes = models.TimeField(_("closes at"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("opening hours")
+        verbose_name_plural = _("opening hours")
+        ordering = ["weekday"]
+        constraints = [
+            models.UniqueConstraint(fields=["library", "weekday"], name="libraries_hours_weekday"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.library_id} {self.get_weekday_display()}"
+
+    @property
+    def is_open(self) -> bool:
+        return self.opens is not None
+
+
+class NationalHoliday(models.Model):
+    """Brazilian national holidays, loaded once per year from BrasilAPI (or computed)."""
+
+    date = models.DateField(_("date"), unique=True)
+    name = models.CharField(_("name"), max_length=100)
+
+    class Meta:
+        verbose_name = _("national holiday")
+        verbose_name_plural = _("national holidays")
+        ordering = ["date"]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.name}"
+
+
+class SpecialDay(models.Model):
+    """A day (or range of days) a library is closed, or open with other hours: its own
+    holidays, recesses and closures, and national holidays it opens on anyway."""
+
+    library = models.ForeignKey(Library, on_delete=models.CASCADE, related_name="special_days")
+    date = models.DateField(_("date"))
+    end_date = models.DateField(_("until"), null=True, blank=True)
+    opens = models.TimeField(_("opens at"), null=True, blank=True)
+    closes = models.TimeField(_("closes at"), null=True, blank=True)
+    reason = models.CharField(_("reason"), max_length=120, blank=True)
+    # Opening on a national holiday (shown on the holiday's row, not as the library's own day).
+    for_holiday = models.BooleanField(default=False)
+    is_active = models.BooleanField(_("active"), default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        verbose_name = _("special day")
+        verbose_name_plural = _("special days")
+        ordering = ["date", "-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.reason}"
+
+    @property
+    def last_day(self):
+        return self.end_date or self.date
+
+    @property
+    def is_open(self) -> bool:
+        return self.opens is not None
