@@ -74,7 +74,10 @@ export interface PersonInvite {
   email?: string
 }
 
-export type PlatformLibraryInput = Omit<PlatformLibrary, 'id' | 'is_active' | 'created_at' | 'owners'>
+export type PlatformLibraryInput = Omit<
+  PlatformLibrary,
+  'id' | 'is_active' | 'created_at' | 'owners'
+>
 
 export interface StaffEntry {
   id: number
@@ -164,14 +167,23 @@ export const librariesApi = {
   detail: (id: number) => api<LibraryDetail>(`/libraries/${id}/`),
   /** The person's standing with one library: member, request pending or rejected. */
   membership: (id: number) => api<LibrarySummary>(`/libraries/${id}/membership/`),
-  join: (id: number) => api<JoinResult | undefined>(`/libraries/${id}/join/`, 'POST'),
+  /** policyVersion: the library's privacy policy version the person read and accepted. */
+  join: (id: number, policyVersion?: number) =>
+    api<JoinResult | undefined>(
+      `/libraries/${id}/join/`,
+      'POST',
+      policyVersion === undefined ? undefined : { policy_version: policyVersion },
+    ),
   leave: (id: number) => api<void>(`/libraries/${id}/leave/`, 'POST'),
 
   staff: (libraryId: number) => api<StaffEntry[]>(`/libraries/${libraryId}/staff/`),
   addStaff: (libraryId: number, data: PersonInvite & { role: StaffRole }) =>
     api<StaffEntry>(`/libraries/${libraryId}/staff/`, 'POST', data),
-  updateStaff: (libraryId: number, staffId: number, data: { role?: StaffRole; is_active?: boolean }) =>
-    api<StaffEntry>(`/libraries/${libraryId}/staff/${staffId}/`, 'PATCH', data),
+  updateStaff: (
+    libraryId: number,
+    staffId: number,
+    data: { role?: StaffRole; is_active?: boolean },
+  ) => api<StaffEntry>(`/libraries/${libraryId}/staff/${staffId}/`, 'PATCH', data),
   sendPasswordLink: (libraryId: number, staffId: number) =>
     api<void>(`/libraries/${libraryId}/staff/${staffId}/send-password-link/`, 'POST'),
 

@@ -13,10 +13,12 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { HomePage } from './pages/HomePage'
 import { LibrariesPage } from './pages/LibrariesPage'
 import { LibraryInfoPage } from './pages/LibraryInfoPage'
+import { LibraryPrivacyPage } from './pages/LibraryPrivacyPage'
 import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { CirculationPage } from './pages/CirculationPage'
 import { LibraryAuditPage } from './pages/LibraryAuditPage'
 import { LibraryLoansPage } from './pages/LibraryLoansPage'
+import { MemberPrivacyPage } from './pages/MemberPrivacyPage'
 import { MembersPage } from './pages/MembersPage'
 import { QueuesPage } from './pages/QueuesPage'
 import { PreferencesPage } from './pages/PreferencesPage'
@@ -57,6 +59,7 @@ export default function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="preferences" element={<PreferencesPage />} />
           <Route path="libraries/:libraryId" element={<LibraryInfoPage />} />
+          <Route path="libraries/:libraryId/privacy" element={<MemberPrivacyPage />} />
           <Route path="libraries/:libraryId/catalog" element={<CatalogPage />} />
           <Route path="libraries/:libraryId/catalog/:bookId" element={<BookDetailPage />} />
           <Route
@@ -91,6 +94,7 @@ export default function App() {
             />
             <Route path="library/:libraryId/settings" element={<LibrarySettingsPage />} />
             <Route path="library/:libraryId/audit" element={<LibraryAuditPage />} />
+            <Route path="library/:libraryId/privacy" element={<LibraryPrivacyPage />} />
           </Route>
           <Route element={<RequireLibraryRole roles={['owner']} />}>
             <Route path="library/:libraryId/staff" element={<StaffPage />} />

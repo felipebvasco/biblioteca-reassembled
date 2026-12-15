@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import App from '../App'
-import { MARIA, mockApi, renderWithProviders, requestBody } from '../test/render'
+import { MARIA, mockApi, privacyInfo, renderWithProviders, requestBody } from '../test/render'
 
 const WORKER = {
   ...MARIA,
@@ -145,6 +145,7 @@ describe('catalog', () => {
       'GET /api/libraries/2/membership/': () => ({
         body: { ...status, request_status: requested ? 'pending' : null },
       }),
+      'GET /api/libraries/2/privacy/': privacyInfo(2),
       'POST /api/libraries/2/join/': () => {
         requested = true
         return { status: 202, body: { status: 'pending', detail: 'Pedido enviado.' } }

@@ -48,3 +48,10 @@ class ResizeObserverStub {
 }
 window.ResizeObserver = ResizeObserverStub
 Element.prototype.scrollIntoView = () => {}
+
+// Autosizing textareas listen for web fonts loading (document.fonts), missing in jsdom.
+if (!('fonts' in document)) {
+  Object.defineProperty(document, 'fonts', {
+    value: { addEventListener: () => {}, removeEventListener: () => {} },
+  })
+}
