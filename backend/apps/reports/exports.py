@@ -29,6 +29,14 @@ BRL_FORMAT = '"R$" #,##0.00'
 DATE_FORMAT = "DD/MM/YYYY"
 
 
+def PERSONAL_DATA_NOTE() -> str:  # noqa: N802 - reads as the constant it stands for
+    """Printed on every export that lists members (translated in the active language)."""
+    return _(
+        "Contains personal data (member names). For the library's internal use only, "
+        "as provided for in the LGPD."
+    )
+
+
 def _date(value: str) -> str:
     return formats.date_format(date.fromisoformat(value), "SHORT_DATE_FORMAT")
 
@@ -178,13 +186,7 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
                 _("No items overdue."),
             ),
             Spacer(1, 6 * mm),
-            Paragraph(
-                _(
-                    "Contains personal data (member names). For the library's internal use only, "
-                    "as provided for in the LGPD."
-                ),
-                small,
-            ),
+            Paragraph(PERSONAL_DATA_NOTE(), small),
         ]
 
         buffer = BytesIO()
@@ -263,6 +265,8 @@ def report_xlsx(report: dict, library_name: str, language: str | None) -> bytes:
         )
         summary.cell(row=summary.max_row, column=2).number_format = DATE_FORMAT
         summary.cell(row=summary.max_row, column=3).number_format = DATE_FORMAT
+        summary.append([])
+        summary.append([PERSONAL_DATA_NOTE()])
 
         _sheet(
             wb,

@@ -1153,16 +1153,16 @@
     "loading": "Carregando o painel",
     "change": "{{value}}%",
     "activeNow": "Empréstimos ativos agora",
-    "pickupsInPeriod_one": "{{count}} retirada no período",
-    "pickupsInPeriod_other": "{{count}} retiradas no período",
+    "pickupsInPeriod_one": "{{formatted}} retirada no período",
+    "pickupsInPeriod_other": "{{formatted}} retiradas no período",
     "overdueNow": "Atrasados agora",
     "overdueShare": "{{percent}}% dos ativos",
     "noneActive": "Nenhum empréstimo ativo",
     "fineRevenue": "Receita de multas",
     "fineExtra": "{{outstanding}} em aberto · {{waived}} perdoados",
     "newMembers": "Novos membros",
-    "previousCount_one": "{{count}} no período anterior",
-    "previousCount_other": "{{count}} no período anterior",
+    "previousCount_one": "{{formatted}} no período anterior",
+    "previousCount_other": "{{formatted}} no período anterior",
     "bucket": {
       "day": "por dia",
       "week": "por semana",
@@ -1204,6 +1204,12 @@
     "registration": "tombo {{number}}",
     "daysLate_one": "{{count}} dia",
     "daysLate_other": "{{count}} dias",
-    "privacyNote": "Só nome e nº da carteirinha, nunca CPF ou contato. Abrir esta lista e exportar relatórios fica registrado no log de auditoria."
+    "privacyNote": "Só nome e nº da carteirinha, nunca CPF ou contato. Abrir esta lista (quando há atrasados) e exportar relatórios fica registrado no log de auditoria.",
+    "loadingOverdue": "Carregando os atrasados"
+  },
+  "pageLoadError": {
+    "title": "Não foi possível abrir esta página",
+    "text": "O Hub dos Livros pode ter sido atualizado. Recarregue a página para continuar.",
+    "reload": "Recarregar"
   }
 }

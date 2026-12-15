@@ -1157,16 +1157,16 @@
     "loading": "Loading the dashboard",
     "change": "{{value}}%",
     "activeNow": "Active loans now",
-    "pickupsInPeriod_one": "{{count}} pickup in the period",
-    "pickupsInPeriod_other": "{{count}} pickups in the period",
+    "pickupsInPeriod_one": "{{formatted}} pickup in the period",
+    "pickupsInPeriod_other": "{{formatted}} pickups in the period",
     "overdueNow": "Overdue now",
     "overdueShare": "{{percent}}% of active loans",
     "noneActive": "No active loans",
     "fineRevenue": "Fine revenue",
     "fineExtra": "{{outstanding}} outstanding · {{waived}} waived",
     "newMembers": "New members",
-    "previousCount_one": "{{count}} in the previous period",
-    "previousCount_other": "{{count}} in the previous period",
+    "previousCount_one": "{{formatted}} in the previous period",
+    "previousCount_other": "{{formatted}} in the previous period",
     "bucket": {
       "day": "per day",
       "week": "per week",
@@ -1208,6 +1208,12 @@
     "registration": "reg. {{number}}",
     "daysLate_one": "{{count}} day",
     "daysLate_other": "{{count}} days",
-    "privacyNote": "Name and card number only, never CPF or contact details. Opening this list and exporting reports is recorded in the audit log."
+    "privacyNote": "Name and card number only, never CPF or contact details. Opening this list (when anything is overdue) and exporting reports is recorded in the audit log.",
+    "loadingOverdue": "Loading overdue items"
+  },
+  "pageLoadError": {
+    "title": "This page could not be opened",
+    "text": "Hub dos Livros may have been updated. Reload the page to continue.",
+    "reload": "Reload"
   }
 }

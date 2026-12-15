@@ -391,6 +391,7 @@ def test_export_xlsx(library, manager, member, history) -> None:
     ]
     summary = wb["Resumo"]
     assert summary["A2"].value == "Retiradas" and summary["B2"].value == 3
+    assert "Contém dados pessoais" in summary.cell(row=summary.max_row, column=1).value
     overdue = wb["Atrasados"]
     assert overdue["A2"].value == member.full_name
     assert overdue["E2"].value == "000001"  # tombo as shown in the app
