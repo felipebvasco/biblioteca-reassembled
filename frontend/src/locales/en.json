@@ -1259,6 +1259,8 @@
       "worker": "Worker",
       "member": "Member",
       "platform_admin": "Platform"
-    }
+    },
+    "personMin": "Type at least {{count}} letters.",
+    "optionsError": "The filter categories could not be loaded. The list below still works."
   }
 }

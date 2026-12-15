@@ -8,7 +8,8 @@ export interface AuditRow {
   /** São Paulo time, as recorded (ISO with offset). */
   created_at: string
   /** null for automatic actions (scheduled jobs). */
-  actor: { id: number; name: string; role: ActorRole } | null
+  /** id is null for a platform admin shown to a library (their identity is not shared). */
+  actor: { id: number | null; name: string; role: ActorRole } | null
   action: string
   action_label: string
   category: string

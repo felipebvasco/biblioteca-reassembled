@@ -653,3 +653,17 @@ def test_the_same_data_view_within_a_minute_is_recorded_once(library, worker, me
     AuditEvent.objects.update(created_at=timezone.now() - timedelta(minutes=2))
     client.get(url)
     assert AuditEvent.objects.filter(action=Action.PERSONAL_DATA_VIEWED).count() == 2
+
+
+def test_a_name_search_never_matches_the_platform_admin(library, admin, owner):
+    event(Action.LIBRARY_UPDATED, actor=admin, library=library, target=library, fields=["phone"])
+    url = reverse("library-audit", args=[library.pk])
+    rows = results(client_for(owner).get(url, {"person": "Admin"}))
+    assert [r for r in rows if r["action"] != Action.AUDIT_VIEWED] == []
+
+
+def test_only_applied_filters_are_stored_in_the_view_record(library, owner):
+    url = reverse("library-audit", args=[library.pk])
+    client_for(owner).get(url, {"category": "nonsense", "action": "x" * 500, "person": "Ana"})
+    view = AuditEvent.objects.get(action=Action.AUDIT_VIEWED)
+    assert view.metadata == {"filters": {"person": "Ana"}}

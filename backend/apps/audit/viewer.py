@@ -182,7 +182,8 @@ def library_events(library, params) -> QuerySet[AuditEvent]:
         events = events.filter(action=action)
     person = params.get("person", "").strip()
     if person:
-        events = events.filter(actor__full_name__icontains=person)
+        # Platform admins are not named to libraries: their rows never match a name search.
+        events = events.filter(actor__full_name__icontains=person, actor__is_superuser=False)
     return events.order_by("-created_at", "-id")
 
 

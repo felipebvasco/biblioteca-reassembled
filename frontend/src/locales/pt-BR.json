@@ -1255,6 +1255,8 @@
       "worker": "Funcionário",
       "member": "Membro",
       "platform_admin": "Plataforma"
-    }
+    },
+    "personMin": "Digite ao menos {{count}} letras.",
+    "optionsError": "Não foi possível carregar as categorias do filtro. A lista abaixo continua funcionando."
   }
 }

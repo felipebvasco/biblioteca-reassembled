@@ -28,7 +28,10 @@ import { DateField } from './DateField'
 import { ChevronDownIcon, SearchIcon } from './icons'
 
 const PAGE_SIZE = 50
-const COLUMNS = 7
+// A name is searched once typing pauses, from 3 letters: each search is a recorded look at the
+// log, so the letters typed on the way must not each become one.
+const SEARCH_DELAY_MS = 700
+const SEARCH_MIN_LENGTH = 3
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 interface Props {
@@ -57,7 +60,7 @@ function ActorCell({ row }: { row: AuditRow }) {
   return (
     <Stack gap={2} align="flex-start">
       <Text size="sm">{row.actor.name}</Text>
-      {row.actor.role && (
+      {row.actor.role && row.actor.id !== null && (
         <Badge variant="light" color={row.actor.role === 'member' ? 'pink' : 'lilac'} size="sm">
           {t(`audit.role.${row.actor.role}`)}
         </Badge>
@@ -78,19 +81,31 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
   const [category, setCategory] = useState('')
   const [action, setAction] = useState('')
   const [person, setPerson] = useState('')
-  const [debouncedPerson] = useDebouncedValue(person.trim(), 300)
+  const [debouncedPerson] = useDebouncedValue(person.trim(), SEARCH_DELAY_MS)
+  const searched = debouncedPerson.length >= SEARCH_MIN_LENGTH ? debouncedPerson : ''
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState<number | null>(null)
+  // A new search starts on page 1, when it is actually sent (not on every letter).
+  const [lastSearched, setLastSearched] = useState(searched)
+  if (searched !== lastSearched) {
+    setLastSearched(searched)
+    setPage(1)
+    setOpen(null)
+  }
 
-  // Half-typed dates are not sent: the list keeps the last complete filter.
+  // Half-typed dates are not sent, nor an end before the start (the field says why): the list
+  // keeps the last complete filter.
+  const startDate = ISO_DATE.test(start) ? start : ''
+  const endDate = ISO_DATE.test(end) && !(startDate && end < startDate) ? end : ''
   const filters: AuditFilters = {
-    start: ISO_DATE.test(start) ? start : '',
-    end: ISO_DATE.test(end) ? end : '',
+    start: startDate,
+    end: endDate,
     category,
     action,
-    person: debouncedPerson,
+    person: platform ? '' : searched,
     page,
   }
+  const columns = platform ? 8 : 7
   const key = JSON.stringify([scope, filters])
   const { data: result } = useApiData(
     () =>
@@ -102,7 +117,7 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
   )
   // Rows of another filter are never shown while the new ones load.
   const fresh = result?.key === key ? result : null
-  const { data: options } = useApiData(loadOptions, scope)
+  const { data: options, error: optionsError } = useApiData(loadOptions, scope)
   const categories = options?.categories ?? []
   const actions = categories.find((c) => c.value === category)?.actions ?? []
 
@@ -131,13 +146,18 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
     <Stack gap="md">
       <Card padding="md">
         <Group align="flex-end" gap="sm" wrap="wrap">
-          <DateField label={t('audit.from')} value={start} onChange={change(setStart)} w={150} />
+          <DateField
+            label={t('audit.from')}
+            value={start}
+            onChange={change(setStart)}
+            w={{ base: '100%', xs: 150 }}
+          />
           <DateField
             label={t('audit.to')}
             value={end}
             onChange={change(setEnd)}
             min={ISO_DATE.test(start) ? start : undefined}
-            w={150}
+            w={{ base: '100%', xs: 150 }}
           />
           <Select
             label={t('audit.category')}
@@ -149,7 +169,7 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
               setAction('')
             }}
             clearable
-            w={250}
+            w={{ base: '100%', sm: 250 }}
           />
           {!platform && (
             <Select
@@ -160,7 +180,7 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
               onChange={(value) => change(setAction)(value ?? '')}
               disabled={!category}
               clearable
-              w={250}
+              w={{ base: '100%', sm: 250 }}
             />
           )}
           {!platform && (
@@ -169,7 +189,12 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
               placeholder={t('audit.personPlaceholder')}
               leftSection={<SearchIcon size={16} />}
               value={person}
-              onChange={(event) => change(setPerson)(event.currentTarget.value)}
+              onChange={(event) => setPerson(event.currentTarget.value)}
+              description={
+                person.trim() && person.trim().length < SEARCH_MIN_LENGTH
+                  ? t('audit.personMin', { count: SEARCH_MIN_LENGTH })
+                  : undefined
+              }
               style={{ flex: '1 1 220px' }}
             />
           )}
@@ -179,6 +204,7 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
         </Group>
       </Card>
 
+      {optionsError ? <Alert color="yellow">{t('audit.optionsError')}</Alert> : null}
       {fresh?.error ? (
         <Alert color="red">
           {fresh.error instanceof ApiError ? fresh.error.message : t('errors.unexpected')}
@@ -207,7 +233,8 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
                       <Table.Th w={120}>{t('audit.colWhen')}</Table.Th>
                       <Table.Th>{t('audit.colWho')}</Table.Th>
                       <Table.Th>{t('audit.colAction')}</Table.Th>
-                      <Table.Th>{platform ? t('audit.colLibrary') : t('audit.colAbout')}</Table.Th>
+                      {platform && <Table.Th>{t('audit.colLibrary')}</Table.Th>}
+                      <Table.Th>{t('audit.colAbout')}</Table.Th>
                       <Table.Th>{t('audit.colDetails')}</Table.Th>
                       <Table.Th w={130}>{t('audit.colIp')}</Table.Th>
                       <Table.Th w={44}>
@@ -218,9 +245,7 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
                   <Table.Tbody>
                     {rows.results.map((row) => {
                       const expanded = open === row.id
-                      const about = platform
-                        ? [...new Set([row.library, row.target].filter(Boolean))].join(' · ')
-                        : row.target
+                      const detailsId = `audit-details-${row.id}`
                       return (
                         <Fragment key={row.id}>
                           <Table.Tr
@@ -242,8 +267,16 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
                                 {row.action_label}
                               </Text>
                             </Table.Td>
+                            {platform && (
+                              <Table.Td>
+                                <Text size="sm">{row.library || '—'}</Text>
+                              </Table.Td>
+                            )}
                             <Table.Td>
-                              <Text size="sm">{about || '—'}</Text>
+                              {/* The library itself is already in its own column. */}
+                              <Text size="sm">
+                                {(platform && row.target === row.library ? '' : row.target) || '—'}
+                              </Text>
                             </Table.Td>
                             <Table.Td>
                               <Text size="sm" c="dimmed" lineClamp={2}>
@@ -257,6 +290,7 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
                               <ActionIcon
                                 variant="subtle"
                                 aria-expanded={expanded}
+                                aria-controls={expanded ? detailsId : undefined}
                                 aria-label={
                                   expanded ? t('audit.hideDetails') : t('audit.showDetails')
                                 }
@@ -271,8 +305,8 @@ export function AuditLog({ load, loadOptions, scope, platform = false }: Props) 
                             </Table.Td>
                           </Table.Tr>
                           {expanded && (
-                            <Table.Tr bg="var(--mantine-color-default-hover)">
-                              <Table.Td colSpan={COLUMNS}>
+                            <Table.Tr id={detailsId} bg="var(--mantine-color-default-hover)">
+                              <Table.Td colSpan={columns}>
                                 <SimpleGrid
                                   cols={{ base: 1, sm: 2 }}
                                   spacing="xs"

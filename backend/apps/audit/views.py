@@ -30,8 +30,17 @@ def record_view(request: Request, library) -> None:
     """Who opened the audit log and with which filters. Turning pages, or the same filters
     again within 10 minutes, adds no record; any other filter (a person searched) does."""
     keys = FILTER_KEYS if library is not None else PLATFORM_FILTER_KEYS
-    filters = {key: request.query_params.get(key, "").strip() for key in keys}
-    filters = {key: value for key, value in filters.items() if value}
+    filters = {key: request.query_params.get(key, "").strip()[:100] for key in keys}
+    # Only values the list really applied (unknown categories or actions are ignored there).
+    valid = {
+        "category": viewer.CATEGORIES if library is not None else viewer.PLATFORM_CATEGORIES,
+        "action": Action.values,
+    }
+    filters = {
+        key: value
+        for key, value in filters.items()
+        if value and (key not in valid or value in valid[key])
+    }
     repeated = AuditEvent.objects.filter(
         action=Action.AUDIT_VIEWED,
         actor=request.user,

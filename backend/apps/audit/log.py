@@ -40,8 +40,9 @@ def record(
     target_id = str(target.pk) if target is not None else ""
     try:
         if action == Action.PERSONAL_DATA_VIEWED:
-            # The same list shown again within a minute (a page reloaded, the tab refocused,
-            # React's double run in development) tells nothing new: keep the first record.
+            # The same list shown again within a minute (a page reloaded, the tab refocused)
+            # tells nothing new: keep the first record. Two requests at the very same moment
+            # (React's double run in development) may still both be recorded.
             repeated = AuditEvent.objects.filter(
                 action=action,
                 actor=actor,
