@@ -1,4 +1,5 @@
 from django.http import HttpResponse
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -11,7 +12,7 @@ from apps.libraries.access import MANAGEMENT_ROLES, HasLibraryRole
 from apps.libraries.views import LibraryScopedMixin
 
 from . import exports, periods
-from .services import build_report
+from .services import build_report, overdue_loans
 
 CONTENT_TYPES = {
     "pdf": "application/pdf",
@@ -30,28 +31,38 @@ class ManagementMixin(LibraryScopedMixin):
         return periods.resolve(params.get("period"), params.get("start"), params.get("end"))
 
 
-def _member_ids(report: dict) -> list[int]:
-    return sorted({row["member_id"] for row in report["overdue"]})
+def _member_ids(rows: list[dict]) -> list[int]:
+    return sorted({row["member_id"] for row in rows})
 
 
 class Dashboard(ManagementMixin, APIView):
+    """The numbers only: no member names, so nothing to log as a personal-data view."""
+
     def get(self, request: Request, library_id: int) -> Response:
         library = self.get_library()
         try:
             period = self.get_period(request)
         except periods.PeriodError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        report = build_report(library, period)
-        if report["overdue"]:
-            # The "Overdue now" table shows member names.
+        return Response(build_report(library, period))
+
+
+class DashboardOverdue(ManagementMixin, APIView):
+    """The "Overdue now" table: member names, so opening it is logged as a personal-data view.
+    It does not depend on the period, so the screen loads it once, not on every period change."""
+
+    def get(self, request: Request, library_id: int) -> Response:
+        library = self.get_library()
+        rows = overdue_loans(library)
+        if rows:
             record(
                 Action.PERSONAL_DATA_VIEWED,
                 request=request._request,
                 library=library,
-                view="dashboard",
-                user_ids=_member_ids(report),
+                view="dashboard.overdue",
+                user_ids=_member_ids(rows),
             )
-        return Response(report)
+        return Response(rows)
 
 
 class DashboardExport(ManagementMixin, APIView):
@@ -61,13 +72,15 @@ class DashboardExport(ManagementMixin, APIView):
         library = self.get_library()
         kind = request.query_params.get("kind", "pdf")
         if kind not in CONTENT_TYPES:
-            return Response({"detail": "kind"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": _("Unknown export format.")}, status=status.HTTP_400_BAD_REQUEST
+            )
         try:
             period = self.get_period(request)
         except periods.PeriodError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        report = build_report(library, period)
-        language = request.user.language
+        report = build_report(library, period, with_overdue=True)
+        language = request.user.language or None
         render = exports.report_pdf if kind == "pdf" else exports.report_xlsx
         content = render(report, library.name, language)
         record(
@@ -78,7 +91,7 @@ class DashboardExport(ManagementMixin, APIView):
             format=kind,
             start=report["period"]["start"],
             end=report["period"]["end"],
-            user_ids=_member_ids(report),
+            user_ids=_member_ids(report["overdue"]),
         )
         response = HttpResponse(content, content_type=CONTENT_TYPES[kind])
         response["Content-Disposition"] = f'attachment; filename="{exports.filename(report, kind)}"'

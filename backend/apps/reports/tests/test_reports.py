@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 from apps.audit.models import Action, AuditEvent
 from apps.catalog import services as catalog
 from apps.catalog.models import Book, Issue, Magazine
-from apps.fines.models import Fine, FineReason, FineStatus
+from apps.fines.models import Fine, FineReason, FineStatus, PaymentMethod
 from apps.libraries import cards
 from apps.libraries.models import LibraryMember, StaffRole
 from apps.libraries.tests.factories import give_role, make_library, make_member, make_person
@@ -239,7 +239,9 @@ def test_dashboard_numbers(library, manager, member, book, history) -> None:
     assert len(data["series"]["labels"]) == 30
     top = data["top_items"]
     assert top["all"][0] == {"kind": "book", "id": book.pk, "title": "Dom Casmurro", "loans": 2}
-    assert top["magazines"][0]["issue"] == "312"
+    assert top["magazines"][0]["issue"] == "nº 312"
+    assert "overdue" not in data  # names are loaded separately
+    assert not AuditEvent.objects.filter(action=Action.PERSONAL_DATA_VIEWED).exists()
 
 
 def test_new_members_are_split_into_adults_and_minors(library, manager) -> None:
@@ -266,19 +268,96 @@ def test_previous_period_members_are_counted(library, manager, member) -> None:
 
 def test_overdue_rows_show_name_and_card_but_never_cpf(library, manager, member, history) -> None:
     card = cards.ensure_card(member, library)
-    data = client_for(manager).get(reverse("dashboard", args=[library.pk])).json()
-    (row,) = data["overdue"]
+    data = client_for(manager).get(reverse("dashboard-overdue", args=[library.pk])).json()
+    (row,) = data
     assert row["member_name"] == member.full_name
     assert row["card_number"] == card.display_number
     assert row["days_late"] == 3 and Decimal(row["fine_so_far"]) > 0
     assert member.cpf not in str(data)
     event = AuditEvent.objects.get(action=Action.PERSONAL_DATA_VIEWED)
-    assert event.metadata == {"view": "dashboard", "user_ids": [member.pk]}
+    assert event.metadata == {"view": "dashboard.overdue", "user_ids": [member.pk]}
 
 
 def test_no_personal_data_view_is_logged_without_overdue_items(library, manager) -> None:
-    client_for(manager).get(reverse("dashboard", args=[library.pk]))
+    response = client_for(manager).get(reverse("dashboard-overdue", args=[library.pk]))
+    assert response.json() == []
     assert not AuditEvent.objects.filter(action=Action.PERSONAL_DATA_VIEWED).exists()
+
+
+def test_overdue_list_is_for_management_only(library, worker) -> None:
+    url = reverse("dashboard-overdue", args=[library.pk])
+    assert client_for(worker).get(url).status_code == 403
+
+
+def test_overdue_list_query_count_does_not_grow_per_loan(
+    library, manager, member, book, django_assert_max_num_queries
+) -> None:
+    today = timezone.localdate()
+    catalog.add_copies(book, 7)
+    for copy in book.copies.all():
+        make_loan(
+            library,
+            member,
+            copy,
+            picked=today - timedelta(days=12),
+            due=today - timedelta(days=4),
+            status=LoanStatus.ACTIVE,
+        )
+    url = reverse("dashboard-overdue", args=[library.pk])
+    with django_assert_max_num_queries(12):
+        assert len(client_for(manager).get(url).json()) == 10
+
+
+def test_day_boundaries_follow_sao_paulo_time(library, manager, member, book) -> None:
+    """23:30 in São Paulo is 02:30 UTC the next day: it still counts on the local day."""
+    yesterday = timezone.localdate() - timedelta(days=1)
+    late_evening = timezone.make_aware(datetime.combine(yesterday, time(23, 30)))
+    loan = make_loan(
+        library, member, book.copies.first(), picked=None, due=None, status=LoanStatus.ACTIVE
+    )
+    Loan.objects.filter(pk=loan.pk).update(picked_up_at=late_evening)
+    data = client_for(manager).get(reverse("dashboard", args=[library.pk])).json()
+    labels = data["series"]["labels"]
+    assert data["series"]["pickups"][labels.index(yesterday.isoformat())] == 1
+    data = (
+        client_for(manager)
+        .get(
+            reverse("dashboard", args=[library.pk]),
+            {"period": "custom", "start": yesterday.isoformat(), "end": yesterday.isoformat()},
+        )
+        .json()
+    )
+    assert data["summary"]["pickups"] == 1
+
+
+def test_online_revenue_counts_only_once_confirmed(library, manager, member, book) -> None:
+    today = timezone.localdate()
+    first, second = list(book.copies.all())[:2]
+    confirmed = make_loan(library, member, first, picked=today, due=today, status="returned")
+    pending = make_loan(library, member, second, picked=today, due=today, status="returned")
+    make_fine(confirmed, "6.00", FineStatus.PAID, closed=today, method=PaymentMethod.ONLINE)
+    fine = make_fine(pending, "9.00", FineStatus.PENDING, method=PaymentMethod.ONLINE)
+    Fine.objects.filter(pk=fine.pk).update(paid_at=at(today))
+    data = client_for(manager).get(reverse("dashboard", args=[library.pk])).json()
+    assert data["summary"]["fine_revenue"] == "6.00"
+    assert data["summary"]["fines_outstanding"] == "9.00"
+    assert sum(Decimal(v) for v in data["series"]["fines_online"]) == Decimal("6.00")
+    assert sum(Decimal(v) for v in data["series"]["fines_counter"]) == 0
+
+
+def test_previous_series_is_aligned_and_keeps_every_day(
+    library, manager, member, book, monkeypatch
+) -> None:
+    """April (30 days) against March (31): 31 March is added to the last bar, not lost."""
+    monkeypatch.setattr(timezone, "localdate", lambda *a: date(2026, 5, 10))
+    loan = make_loan(library, member, book.copies.first(), picked=None, due=None, status="returned")
+    Loan.objects.filter(pk=loan.pk).update(picked_up_at=at(date(2026, 3, 31)))
+    url = reverse("dashboard", args=[library.pk])
+    data = client_for(manager).get(url, {"period": "last_month"}).json()
+    series = data["series"]
+    assert len(series["labels"]) == len(series["pickups_previous"]) == 30
+    assert series["pickups_previous"][-1] == 1
+    assert data["summary"]["pickups_previous"] == sum(series["pickups_previous"])
 
 
 # --- Exports ----------------------------------------------------------------------------------
@@ -314,8 +393,38 @@ def test_export_xlsx(library, manager, member, history) -> None:
     assert summary["A2"].value == "Retiradas" and summary["B2"].value == 3
     overdue = wb["Atrasados"]
     assert overdue["A2"].value == member.full_name
+    assert overdue["E2"].value == "000001"  # tombo as shown in the app
     assert isinstance(overdue["F2"].value, datetime)  # a real date, not text
     assert member.cpf not in str([[c.value for c in row] for row in overdue.iter_rows()])
+
+
+def test_formula_like_names_are_stored_as_text(library, manager, worker, member, history) -> None:
+    """CSV/formula injection: a name like "=HYPERLINK(...)" must never run in Excel."""
+    member.full_name = '=HYPERLINK("http://example.com","Clique")'
+    member.save(update_fields=["full_name"])
+    xlsx = client_for(manager).get(reverse("dashboard-export", args=[library.pk]), {"kind": "xlsx"})
+    cell = load_workbook(BytesIO(xlsx.content))["Atrasados"]["A2"]
+    assert cell.value == member.full_name and cell.data_type == "s"
+    csv = client_for(worker).get(
+        reverse("library-loans-export", args=[library.pk]), {"kind": "csv"}
+    )
+    assert "'=HYPERLINK" in csv.content.decode("utf-8")
+    assert "\n=HYPERLINK" not in csv.content.decode("utf-8")
+
+
+def test_pdf_survives_markup_in_the_library_name(library, manager, history) -> None:
+    library.name = "Livros <b> & Cia"
+    library.save(update_fields=["name"])
+    url = reverse("dashboard-export", args=[library.pk])
+    assert client_for(manager).get(url, {"kind": "pdf"}).status_code == 200
+
+
+def test_export_follows_the_users_language(library, manager, history) -> None:
+    manager.language = "en"
+    manager.save(update_fields=["language"])
+    url = reverse("dashboard-export", args=[library.pk])
+    wb = load_workbook(BytesIO(client_for(manager).get(url, {"kind": "xlsx"}).content))
+    assert wb.sheetnames[0] == "Summary"
 
 
 def test_export_rejects_unknown_kind(library, manager) -> None:
@@ -335,6 +444,7 @@ def test_loans_csv_respects_the_filter_and_hides_cpf(library, worker, member, hi
     lines = text.strip().splitlines()
     assert len(lines) == 2  # header + the overdue loan only
     assert "Dom Casmurro" in lines[1] and lines[1].endswith(";3")
+    assert ";000001;" in lines[1]
     assert member.cpf not in text
     event = AuditEvent.objects.get(action=Action.REPORT_EXPORTED)
     assert event.metadata == {
@@ -356,3 +466,23 @@ def test_loans_pdf_and_search_not_logged(library, worker, member, history) -> No
 def test_loans_export_is_for_staff_only(library, member) -> None:
     url = reverse("library-loans-export", args=[library.pk])
     assert client_for(member).get(url, {"kind": "csv"}).status_code == 403
+
+
+def test_loans_export_of_another_library_is_refused(library, member, history) -> None:
+    other = make_library("Biblioteca do Bairro", cnpj="11444777000161")
+    outsider = make_person(4)
+    give_role(outsider, other, StaffRole.WORKER)
+    url = reverse("library-loans-export", args=[library.pk])
+    assert client_for(outsider).get(url, {"kind": "csv"}).status_code == 403
+    own = client_for(outsider).get(
+        reverse("library-loans-export", args=[other.pk]), {"kind": "csv"}
+    )
+    assert "Dom Casmurro" not in own.content.decode("utf-8")
+
+
+def test_loans_export_shows_card_and_issue_label(library, worker, member, history) -> None:
+    card = cards.ensure_card(member, library)
+    url = reverse("library-loans-export", args=[library.pk])
+    text = client_for(worker).get(url, {"kind": "csv"}).content.decode("utf-8")
+    assert card.display_number in text
+    assert "Revista Piauí · nº 312" in text and "Piauí - " not in text

@@ -7,8 +7,9 @@ records each download in the audit log.
 from datetime import date, datetime
 from decimal import Decimal
 from io import BytesIO
+from xml.sax.saxutils import escape
 
-from django.utils import formats, translation
+from django.utils import formats, timezone, translation
 from django.utils.translation import gettext as _
 from django.utils.translation import pgettext
 from openpyxl import Workbook
@@ -20,6 +21,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from apps.core.pdf import ACCENT, INK, data_table
+from apps.core.spreadsheet import store_as_text
 from apps.fines.models import PaymentMethod
 from apps.fines.services import brl
 
@@ -39,6 +41,11 @@ def _change(value: float | None) -> str:
 
 def _item(row: dict) -> str:
     return f"{row['title']} · {row['issue']}" if row.get("issue") else row["title"]
+
+
+def _registration(row: dict) -> str:
+    """Tombo as shown in the app: six digits."""
+    return str(row["registration_number"]).zfill(6)
 
 
 def _kind(row: dict) -> str:
@@ -89,7 +96,8 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
         nothing = _("Nothing in this period.")
         period = report["period"]
         generated = formats.date_format(
-            datetime.fromisoformat(report["generated_at"]), "SHORT_DATETIME_FORMAT"
+            timezone.localtime(datetime.fromisoformat(report["generated_at"])),
+            "SHORT_DATETIME_FORMAT",
         )
 
         def money_or_count(value) -> str:
@@ -98,7 +106,7 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
             return brl(value) if isinstance(value, Decimal) else str(value)
 
         story = [
-            Paragraph(library_name, title),
+            Paragraph(escape(library_name), title),
             Paragraph(
                 _("Management report · %(start)s to %(end)s (compared with %(pstart)s to %(pend)s)")
                 % {
@@ -158,7 +166,7 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
                     [
                         row["member_name"],
                         row["card_number"] or "—",
-                        f"{_item(row)} · {_('reg.')} {row['registration_number']}",
+                        f"{_item(row)} · {_('reg.')} {_registration(row)}",
                         _date(row["due_date"]),
                         str(row["days_late"]),
                         brl(Decimal(row["fine_so_far"])),
@@ -324,7 +332,7 @@ def report_xlsx(report: dict, library_name: str, language: str | None) -> bytes:
                     row["card_number"],
                     row["title"],
                     row["issue"],
-                    row["registration_number"],
+                    _registration(row),
                     date.fromisoformat(row["due_date"]),
                     row["days_late"],
                     Decimal(row["fine_so_far"]),
@@ -333,6 +341,8 @@ def report_xlsx(report: dict, library_name: str, language: str | None) -> bytes:
             ],
             {6: DATE_FORMAT, 8: BRL_FORMAT},
         )
+        for worksheet in wb.worksheets:
+            store_as_text(worksheet)
         buffer = BytesIO()
         wb.save(buffer)
         return buffer.getvalue()

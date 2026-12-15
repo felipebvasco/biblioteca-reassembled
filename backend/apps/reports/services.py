@@ -11,12 +11,14 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from apps.accounts.models import age_on
+from apps.accounts.models import ADULT_AGE, age_on
+from apps.catalog.models import Issue
 from apps.fines.models import Fine, FineStatus, PaymentMethod
 from apps.fines.services import late_fee, money
 from apps.libraries.models import Library, LibraryCard, LibraryMember
 from apps.loans.models import Loan, LoanStatus
 from apps.loans.serializers import LOAN_RELATED
+from apps.loans.services import settings_for
 
 from .periods import Period
 
@@ -42,21 +44,22 @@ def bucket_starts(start: date, end: date, bucket: str) -> list[date]:
     return starts
 
 
-def _index(starts: list[date], day: date) -> int:
-    """Position of the bucket holding `day` (starts are sorted)."""
-    position = 0
-    for i, first in enumerate(starts):
-        if first <= day:
-            position = i
-        else:
-            break
-    return position
+def _bucket_of(day: date, start: date, bucket: str) -> int:
+    """Bucket position of `day`, counted from the period's first day. The previous period is
+    counted from its own first day, so both line up bucket by bucket on the chart."""
+    if bucket == "day":
+        return (day - start).days
+    if bucket == "week":
+        return (day - start).days // 7
+    return (day.year - start.year) * 12 + day.month - start.month
 
 
-def _series(counts: dict[date, int | Decimal], starts: list[date], zero) -> list:
-    values = [zero for _ in starts]
+def _series(counts: dict[date, int | Decimal], start: date, bucket: str, size: int, zero) -> list:
+    """Values per bucket, always `size` long. Days past the last bucket (a previous month
+    with 31 days against one with 30) are added to the last one, so nothing is dropped."""
+    values = [zero for _ in range(size)]
     for day, value in counts.items():
-        values[_index(starts, day)] += value
+        values[min(max(_bucket_of(day, start, bucket), 0), size - 1)] += value
     return values
 
 
@@ -104,7 +107,7 @@ def _joins(library: Library, start: date, end: date) -> list[tuple[date, bool]]:
     joins = []
     for joined_at, birth_date in rows:
         day = timezone.localdate(joined_at)
-        minor = birth_date is not None and age_on(birth_date, day) < 18
+        minor = birth_date is not None and age_on(birth_date, day) < ADULT_AGE
         joins.append((day, minor))
     return joins
 
@@ -123,18 +126,22 @@ def _top_items(library: Library, start: date, end: date) -> dict[str, list[dict]
         .annotate(n=Count("id"))
         .order_by("-n", "copy__book__title")[:TOP_LIMIT]
     ]
+    issue_rows = list(
+        picked.filter(copy__issue__isnull=False)
+        .values("copy__issue_id", "copy__issue__magazine__title")
+        .annotate(n=Count("id"))
+        .order_by("-n", "copy__issue__magazine__title")[:TOP_LIMIT]
+    )
+    labels = Issue.objects.in_bulk([row["copy__issue_id"] for row in issue_rows])
     issues = [
         {
             "kind": "issue",
             "id": row["copy__issue_id"],
             "title": row["copy__issue__magazine__title"],
-            "issue": row["copy__issue__number"],
+            "issue": labels[row["copy__issue_id"]].label,
             "loans": row["n"],
         }
-        for row in picked.filter(copy__issue__isnull=False)
-        .values("copy__issue_id", "copy__issue__magazine__title", "copy__issue__number")
-        .annotate(n=Count("id"))
-        .order_by("-n", "copy__issue__magazine__title")[:TOP_LIMIT]
+        for row in issue_rows
     ]
     combined = sorted(books + issues, key=lambda item: (-item["loans"], item["title"]))
     return {"all": combined[:TOP_LIMIT], "books": books, "magazines": issues}
@@ -143,8 +150,11 @@ def _top_items(library: Library, start: date, end: date) -> dict[str, list[dict]
 def overdue_loans(library: Library) -> list[dict]:
     """Items late right now: member name and card number only, never CPF or contact."""
     today = timezone.localdate()
+    general = settings_for(library)  # read once, not once per loan
     loans = list(
-        Loan.objects.select_related(*LOAN_RELATED)
+        Loan.objects.select_related(
+            *LOAN_RELATED, "copy__book__rule_profile", "copy__issue__magazine__rule_profile"
+        )
         .filter(library=library, status=LoanStatus.ACTIVE, due_date__lt=today)
         .order_by("due_date", "member__full_name", "id")
     )
@@ -157,12 +167,12 @@ def overdue_loans(library: Library) -> list[dict]:
     )
     rows = []
     for loan in loans:
-        days, fee = late_fee(loan, today)
+        days, fee = late_fee(loan, today, general)
         copy = loan.copy
         if copy.book_id:
             title, issue = copy.book.title, ""
         else:
-            title, issue = copy.issue.magazine.title, copy.issue.number
+            title, issue = copy.issue.magazine.title, copy.issue.label
         number = cards.get(loan.member_id, "")
         rows.append(
             {
@@ -191,10 +201,15 @@ def _change(current, previous) -> float | None:
     return round((float(current) - float(previous)) / float(previous) * 100, 1)
 
 
-def build_report(library: Library, period: Period) -> dict:
+def build_report(library: Library, period: Period, *, with_overdue: bool = False) -> dict:
+    """The dashboard's numbers. Member names (the overdue list) only `with_overdue`: the
+    screen loads them separately, so the numbers never carry personal data."""
     today = timezone.localdate()
-    starts = bucket_starts(period.start, period.end, period.bucket)
-    prev_starts = bucket_starts(period.prev_start, period.prev_end, period.bucket)
+    bucket = period.bucket
+    size = len(bucket_starts(period.start, period.end, bucket))
+
+    def series(counts, start: date, zero=0) -> list:
+        return _series(counts, start, bucket, size, zero)
 
     pickups_now = _pickups_per_day(library, period.start, period.end)
     pickups_prev = _pickups_per_day(library, period.prev_start, period.prev_end)
@@ -233,16 +248,18 @@ def build_report(library: Library, period: Period) -> dict:
     )
 
     zero = Decimal("0.00")
-    return {
+    counter = _revenue_per_day(library, period.start, period.end, COUNTER_METHODS)
+    online = _revenue_per_day(library, period.start, period.end, (PaymentMethod.ONLINE,))
+    report = {
         "period": {
             "key": period.key,
             "start": period.start.isoformat(),
             "end": period.end.isoformat(),
             "previous_start": period.prev_start.isoformat(),
             "previous_end": period.prev_end.isoformat(),
-            "bucket": period.bucket,
+            "bucket": bucket,
         },
-        "generated_at": timezone.now().isoformat(),
+        "generated_at": timezone.localtime().isoformat(),
         "summary": {
             "active_loans": loan_counts["active"],
             "overdue_loans": loan_counts["overdue"],
@@ -260,29 +277,17 @@ def build_report(library: Library, period: Period) -> dict:
         },
         "fine_revenue_by_method": by_method,
         "series": {
-            "labels": [day.isoformat() for day in starts],
-            "pickups": _series(pickups_now, starts, 0),
-            # The previous period, bucket by bucket (it may be a little shorter or longer).
-            "pickups_previous": _series(pickups_prev, prev_starts, 0)[: len(starts)],
-            "fines_counter": [
-                str(v)
-                for v in _series(
-                    _revenue_per_day(library, period.start, period.end, COUNTER_METHODS),
-                    starts,
-                    zero,
-                )
-            ],
-            "fines_online": [
-                str(v)
-                for v in _series(
-                    _revenue_per_day(library, period.start, period.end, (PaymentMethod.ONLINE,)),
-                    starts,
-                    zero,
-                )
-            ],
-            "new_adults": _series(adults, starts, 0),
-            "new_minors": _series(minors, starts, 0),
+            "labels": [day.isoformat() for day in bucket_starts(period.start, period.end, bucket)],
+            "pickups": series(pickups_now, period.start),
+            # Lined up by position from the previous period's own first day.
+            "pickups_previous": series(pickups_prev, period.prev_start),
+            "fines_counter": [str(v) for v in series(counter, period.start, zero)],
+            "fines_online": [str(v) for v in series(online, period.start, zero)],
+            "new_adults": series(adults, period.start),
+            "new_minors": series(minors, period.start),
         },
         "top_items": _top_items(library, period.start, period.end),
-        "overdue": overdue_loans(library),
     }
+    if with_overdue:
+        report["overdue"] = overdue_loans(library)
+    return report

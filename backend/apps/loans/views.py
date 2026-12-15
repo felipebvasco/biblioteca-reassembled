@@ -6,7 +6,7 @@ from django.db.models.functions import Coalesce
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -427,33 +427,24 @@ class LibraryLoans(StaffMixin, APIView):
 class LibraryLoansExport(StaffMixin, APIView):
     """The Empréstimos page as ?kind=csv|pdf, with the filter and search shown on screen."""
 
-    FILTER_LABELS = {
-        "all": _("All"),
-        "active": _("On loan"),
-        "requested": _("Waiting for pickup"),
-        "soon": _("Due within 2 days"),
-        "overdue": _("Overdue"),
-    }
-
     def get(self, request: Request, library_id: int) -> HttpResponse | Response:
         library = self.get_library()
         kind = request.query_params.get("kind", "csv")
         if kind not in ("csv", "pdf"):
-            return Response({"detail": "kind"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": _("Unknown export format.")}, status=status.HTTP_400_BAD_REQUEST
+            )
         chosen = request.query_params.get("status", "all")
-        if chosen not in self.FILTER_LABELS:
+        if chosen not in exports.FILTERS:
             chosen = "all"
-        loans, _counts = library_loans(library, request.query_params)
-        loans = list(loans)
+        loans = list(library_loans(library, request.query_params)[0])
         language = request.user.language or None
         if kind == "csv":
             content = exports.loans_csv(loans, library, language)
             content_type = "text/csv; charset=utf-8"
         else:
-            label = str(self.FILTER_LABELS[chosen])
-            if request.query_params.get("q", "").strip():
-                label = f"{label} + {_('search')}"
-            content = exports.loans_pdf(loans, library, label, language)
+            searched = bool(request.query_params.get("q", "").strip())
+            content = exports.loans_pdf(loans, library, chosen, searched, language)
             content_type = "application/pdf"
         # The search text is not logged: it may hold part of a CPF.
         record(

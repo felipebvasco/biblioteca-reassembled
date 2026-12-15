@@ -43,12 +43,13 @@ def rules_for(item: Book | Magazine | Issue, general: LoanSettings | None = None
     return merge(profile_of(item), general or general_rules(record.library))
 
 
-def loan_rules(loan: Loan) -> Rules:
-    """The rules a loan was picked up under (see Loan.rule_*), else the item's current ones."""
+def loan_rules(loan: Loan, general: LoanSettings | None = None) -> Rules:
+    """The rules a loan was picked up under (see Loan.rule_*), else the item's current ones.
+    Pass the library's `general` rules when computing many loans, to read them only once."""
     if loan.rule_loan_days is not None:
         return Rules(False, loan.rule_loan_days, loan.rule_renewals, loan.rule_fine_days)
     copy = loan.copy
-    return rules_for(copy.book if copy.book_id else copy.issue)
+    return rules_for(copy.book if copy.book_id else copy.issue, general)
 
 
 def differences(rules: Rules, general: LoanSettings) -> dict:

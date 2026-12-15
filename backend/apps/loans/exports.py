@@ -5,6 +5,7 @@ Member name and card number only, never CPF or contact data.
 
 import csv
 from io import BytesIO, StringIO
+from xml.sax.saxutils import escape
 
 from django.utils import formats, timezone, translation
 from django.utils.translation import gettext as _
@@ -15,9 +16,24 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from apps.core.pdf import ACCENT, INK, data_table
+from apps.core.spreadsheet import csv_safe
 from apps.libraries.models import LibraryCard
 
 from .models import LoanStatus
+
+FILTERS = ("all", "active", "requested", "soon", "overdue")
+
+
+def _filter_label(key: str) -> str:
+    """The filter as named on the Empréstimos page, in the export's language."""
+    labels = {
+        "all": _("All"),
+        "active": _("On loan"),
+        "requested": _("Waiting for pickup"),
+        "soon": _("Due within 2 days"),
+        "overdue": _("Overdue"),
+    }
+    return str(labels[key])
 
 
 def _date(value) -> str:
@@ -37,7 +53,9 @@ def export_rows(loans, library) -> list[list[str]]:
     rows = []
     for loan in loans:
         copy = loan.copy
-        item = copy.book.title if copy.book_id else f"{copy.issue.magazine.title} · {copy.issue}"
+        item = (
+            copy.book.title if copy.book_id else f"{copy.issue.magazine.title} · {copy.issue.label}"
+        )
         number = cards.get(loan.member_id, "")
         requested = loan.status == LoanStatus.REQUESTED
         late = (
@@ -50,7 +68,7 @@ def export_rows(loans, library) -> list[list[str]]:
                 loan.member.full_name,
                 f"{number[:4]} {number[4:]}" if number else "",
                 item,
-                str(copy.registration_number),
+                str(copy.registration_number).zfill(6),
                 str(LoanStatus(loan.status).label),
                 "" if requested else _date(timezone.localdate(loan.picked_up_at)),
                 _date(loan.hold_until if requested else loan.due_date),
@@ -79,22 +97,27 @@ def loans_csv(loans, library, language: str | None) -> bytes:
         # ";" and a BOM: Excel set to Portuguese opens the file with the right columns and accents.
         writer = csv.writer(buffer, delimiter=";")
         writer.writerow(header())
-        writer.writerows(export_rows(loans, library))
+        writer.writerows([csv_safe(c) for c in row] for row in export_rows(loans, library))
         return ("﻿" + buffer.getvalue()).encode("utf-8")
 
 
-def loans_pdf(loans, library, filter_label: str, language: str | None) -> bytes:
+def loans_pdf(loans, library, filter_key: str, searched: bool, language: str | None) -> bytes:
     with translation.override(language or "pt-br"):
+        filter_label = _filter_label(filter_key)
+        if searched:
+            filter_label = f"{filter_label} + {_('search')}"
         styles = getSampleStyleSheet()
         title = ParagraphStyle("t", parent=styles["Title"], textColor=ACCENT, fontSize=16)
         body = ParagraphStyle("b", parent=styles["BodyText"], textColor=INK, fontSize=9, leading=12)
         small = ParagraphStyle("s", parent=body, fontSize=8, leading=10)
         now = formats.date_format(timezone.localtime(), "SHORT_DATETIME_FORMAT")
         story = [
-            Paragraph(f"{library.name} · {_('Loans')}", title),
+            Paragraph(escape(f"{library.name} · {_('Loans')}"), title),
             Paragraph(
-                _("Filter: %(filter)s · generated on %(date)s")
-                % {"filter": filter_label, "date": now},
+                escape(
+                    _("Filter: %(filter)s · generated on %(date)s")
+                    % {"filter": filter_label, "date": now}
+                ),
                 body,
             ),
             Spacer(1, 3 * mm),

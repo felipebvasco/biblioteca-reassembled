@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 17:30-0300\n"
+"POT-Creation-Date: 2026-12-15 17:40-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24,7 +24,7 @@ msgstr "Endereço"
 
 #: apps/accounts/admin.py:32 apps/accounts/export_pdf.py:150
 #: apps/accounts/export_pdf.py:182 apps/accounts/export_pdf.py:198
-#: apps/accounts/export_pdf.py:212 apps/loans/exports.py:69
+#: apps/accounts/export_pdf.py:212 apps/loans/exports.py:87
 msgid "Status"
 msgstr "Situação"
 
@@ -158,7 +158,7 @@ msgstr "Bibliotecas"
 #: apps/accounts/export_pdf.py:126 apps/accounts/export_pdf.py:150
 #: apps/accounts/export_pdf.py:167 apps/accounts/export_pdf.py:182
 #: apps/accounts/export_pdf.py:198 apps/accounts/export_pdf.py:212
-#: apps/accounts/export_pdf.py:228 apps/reports/exports.py:252
+#: apps/accounts/export_pdf.py:228 apps/reports/exports.py:260
 msgid "Library"
 msgstr "Biblioteca"
 
@@ -198,13 +198,13 @@ msgstr "Função"
 msgid "Active"
 msgstr "Ativa"
 
-#: apps/accounts/export_pdf.py:180 apps/loans/exports.py:94
-#: apps/loans/exports.py:125
+#: apps/accounts/export_pdf.py:180 apps/loans/exports.py:115
+#: apps/loans/exports.py:148
 msgid "Loans"
 msgstr "Empréstimos"
 
 #: apps/accounts/export_pdf.py:182 apps/accounts/export_pdf.py:198
-#: apps/loans/exports.py:67 apps/reports/exports.py:152
+#: apps/loans/exports.py:85 apps/reports/exports.py:160
 msgid "Item"
 msgstr "Item"
 
@@ -224,7 +224,7 @@ msgstr "Devolvido"
 msgid "Waiting lines"
 msgstr "Filas de espera"
 
-#: apps/accounts/export_pdf.py:210 apps/reports/exports.py:286
+#: apps/accounts/export_pdf.py:210 apps/reports/exports.py:294
 msgid "Fines"
 msgstr "Multas"
 
@@ -232,7 +232,7 @@ msgstr "Multas"
 msgid "Reason"
 msgstr "Motivo"
 
-#: apps/accounts/export_pdf.py:212 apps/reports/exports.py:138
+#: apps/accounts/export_pdf.py:212 apps/reports/exports.py:146
 msgid "Amount"
 msgstr "Valor"
 
@@ -1359,23 +1359,23 @@ msgstr "multa"
 msgid "fines"
 msgstr "multas"
 
-#: apps/fines/services.py:97
+#: apps/fines/services.py:99
 #, python-format
 msgid "You have %(amount)s in unpaid fines. Pay them to borrow again."
 msgstr ""
 "Você tem %(amount)s em multas em aberto. Pague para voltar a pegar "
 "emprestado."
 
-#: apps/fines/services.py:117 apps/fines/services.py:142
+#: apps/fines/services.py:119 apps/fines/services.py:144
 msgid "This fine is not waiting for payment."
 msgstr "Esta multa não está aguardando pagamento."
 
-#: apps/fines/services.py:129
+#: apps/fines/services.py:131
 msgid "This fine has no online payment to confirm."
 msgstr "Esta multa não tem pagamento online para confirmar."
 
 #
-#: apps/fines/services.py:158
+#: apps/fines/services.py:160
 msgid "This fine is already closed."
 msgstr "Esta multa já foi encerrada."
 
@@ -1868,44 +1868,68 @@ msgstr ""
 "Pedido enviado. Vá à biblioteca com seu responsável legal para que a equipe "
 "possa aprová-lo."
 
-#: apps/loans/exports.py:65 apps/reports/exports.py:150
-#: apps/reports/exports.py:312
+#: apps/loans/exports.py:30
+msgid "All"
+msgstr "Todos"
+
+#: apps/loans/exports.py:31 apps/loans/models.py:103
+msgid "On loan"
+msgstr "Emprestado"
+
+#: apps/loans/exports.py:32 apps/loans/models.py:102
+msgid "Waiting for pickup"
+msgstr "Aguardando retirada"
+
+#: apps/loans/exports.py:33
+msgid "Due within 2 days"
+msgstr "Vencem em até 2 dias"
+
+#: apps/loans/exports.py:34 apps/reports/exports.py:318
+msgid "Overdue"
+msgstr "Atrasados"
+
+#: apps/loans/exports.py:83 apps/reports/exports.py:158
+#: apps/reports/exports.py:320
 msgid "Member"
 msgstr "Membro"
 
-#: apps/loans/exports.py:66 apps/reports/exports.py:151
-#: apps/reports/exports.py:313
+#: apps/loans/exports.py:84 apps/reports/exports.py:159
+#: apps/reports/exports.py:321
 msgctxt "library card"
 msgid "Card"
 msgstr "Carteirinha"
 
-#: apps/loans/exports.py:68 apps/reports/exports.py:316
+#: apps/loans/exports.py:86 apps/reports/exports.py:324
 msgid "Registration number"
 msgstr "Tombo"
 
-#: apps/loans/exports.py:70
+#: apps/loans/exports.py:88
 msgid "Picked up on"
 msgstr "Retirado em"
 
-#: apps/loans/exports.py:71
+#: apps/loans/exports.py:89
 msgid "Due date / pick up by"
 msgstr "Vencimento / retirar até"
 
-#: apps/loans/exports.py:72 apps/reports/exports.py:154
-#: apps/reports/exports.py:318
+#: apps/loans/exports.py:90 apps/reports/exports.py:162
+#: apps/reports/exports.py:326
 msgid "Days late"
 msgstr "Dias de atraso"
 
-#: apps/loans/exports.py:96
+#: apps/loans/exports.py:108
+msgid "search"
+msgstr "busca"
+
+#: apps/loans/exports.py:118
 #, python-format
 msgid "Filter: %(filter)s · generated on %(date)s"
 msgstr "Filtro: %(filter)s · gerado em %(date)s"
 
-#: apps/loans/exports.py:106
+#: apps/loans/exports.py:129
 msgid "No loans match this filter."
 msgstr "Nenhum empréstimo neste filtro."
 
-#: apps/loans/exports.py:111 apps/reports/exports.py:175
+#: apps/loans/exports.py:134 apps/reports/exports.py:183
 msgid ""
 "Contains personal data (member names). For the library's internal use only, "
 "as provided for in the LGPD."
@@ -1960,14 +1984,6 @@ msgstr "perfil de regra de empréstimo"
 #: apps/loans/models.py:87
 msgid "loan rule profiles"
 msgstr "perfis de regra de empréstimo"
-
-#: apps/loans/models.py:102 apps/loans/views.py:433
-msgid "Waiting for pickup"
-msgstr "Aguardando retirada"
-
-#: apps/loans/models.py:103 apps/loans/views.py:432
-msgid "On loan"
-msgstr "Emprestado"
 
 #: apps/loans/models.py:106
 msgid "Not picked up"
@@ -2160,21 +2176,9 @@ msgstr "Este empréstimo não pode ser renovado de novo. Devolva até %(date)s."
 msgid "Only requests waiting for pickup can be cancelled."
 msgstr "Só pedidos aguardando retirada podem ser cancelados."
 
-#: apps/loans/views.py:431
-msgid "All"
-msgstr "Todos"
-
-#: apps/loans/views.py:434
-msgid "Due within 2 days"
-msgstr "Vencem em 2 dias"
-
-#: apps/loans/views.py:435 apps/reports/exports.py:310
-msgid "Overdue"
-msgstr "Atrasados"
-
-#: apps/loans/views.py:455
-msgid "search"
-msgstr "busca"
+#: apps/loans/views.py:435 apps/reports/views.py:76
+msgid "Unknown export format."
+msgstr "Formato de exportação desconhecido."
 
 #: apps/notifications/models.py:7
 msgid "Request ready for pickup"
@@ -2352,49 +2356,49 @@ msgid_plural "returned %(days)d days late"
 msgstr[0] "devolvido com %(days)d dia de atraso"
 msgstr[1] "devolvido com %(days)d dias de atraso"
 
-#: apps/reports/exports.py:45
+#: apps/reports/exports.py:52
 msgid "Book"
 msgstr "Livro"
 
-#: apps/reports/exports.py:45
+#: apps/reports/exports.py:52
 msgid "Magazine"
 msgstr "Revista"
 
-#: apps/reports/exports.py:64 apps/reports/exports.py:127
-#: apps/reports/exports.py:261 apps/reports/exports.py:262
-#: apps/reports/exports.py:277
+#: apps/reports/exports.py:71 apps/reports/exports.py:135
+#: apps/reports/exports.py:269 apps/reports/exports.py:270
+#: apps/reports/exports.py:285
 msgid "Pickups"
 msgstr "Retiradas"
 
-#: apps/reports/exports.py:65
+#: apps/reports/exports.py:72
 msgid "Active loans (today)"
 msgstr "Empréstimos ativos (hoje)"
 
-#: apps/reports/exports.py:66
+#: apps/reports/exports.py:73
 msgid "Overdue (today)"
 msgstr "Atrasados (hoje)"
 
-#: apps/reports/exports.py:68
+#: apps/reports/exports.py:75
 msgid "Fine revenue"
 msgstr "Receita de multas"
 
-#: apps/reports/exports.py:73
+#: apps/reports/exports.py:80
 msgid "Fines outstanding (today)"
 msgstr "Multas em aberto (hoje)"
 
-#: apps/reports/exports.py:74
+#: apps/reports/exports.py:81
 msgid "Fines waived"
 msgstr "Multas perdoadas"
 
-#: apps/reports/exports.py:75 apps/reports/exports.py:298
+#: apps/reports/exports.py:82 apps/reports/exports.py:306
 msgid "New members"
 msgstr "Novos membros"
 
-#: apps/reports/exports.py:89
+#: apps/reports/exports.py:96
 msgid "Nothing in this period."
 msgstr "Nada neste período."
 
-#: apps/reports/exports.py:103
+#: apps/reports/exports.py:111
 #, python-format
 msgid ""
 "Management report · %(start)s to %(end)s (compared with %(pstart)s to "
@@ -2403,121 +2407,121 @@ msgstr ""
 "Relatório de gestão · %(start)s a %(end)s (comparado com %(pstart)s a "
 "%(pend)s)"
 
-#: apps/reports/exports.py:112
+#: apps/reports/exports.py:120
 #, python-format
 msgid "Generated on %(date)s by Hub dos Livros."
 msgstr "Gerado em %(date)s pelo Hub dos Livros."
 
-#: apps/reports/exports.py:114 apps/reports/exports.py:242
+#: apps/reports/exports.py:122 apps/reports/exports.py:250
 msgid "Summary"
 msgstr "Resumo"
 
-#: apps/reports/exports.py:116 apps/reports/exports.py:243
+#: apps/reports/exports.py:124 apps/reports/exports.py:251
 msgid "Indicator"
 msgstr "Indicador"
 
-#: apps/reports/exports.py:116 apps/reports/exports.py:243
+#: apps/reports/exports.py:124 apps/reports/exports.py:251
 msgid "This period"
 msgstr "Este período"
 
 #
 #
-#: apps/reports/exports.py:116 apps/reports/exports.py:243
-#: apps/reports/exports.py:262
+#: apps/reports/exports.py:124 apps/reports/exports.py:251
+#: apps/reports/exports.py:270
 msgid "Previous period"
 msgstr "Período anterior"
 
-#: apps/reports/exports.py:116
+#: apps/reports/exports.py:124
 msgid "Change"
 msgstr "Variação"
 
-#: apps/reports/exports.py:125
+#: apps/reports/exports.py:133
 msgid "Most borrowed (top 10)"
 msgstr "Mais emprestados (top 10)"
 
-#: apps/reports/exports.py:127 apps/reports/exports.py:277
-#: apps/reports/exports.py:314
+#: apps/reports/exports.py:135 apps/reports/exports.py:285
+#: apps/reports/exports.py:322
 msgid "Title"
 msgstr "Título"
 
-#: apps/reports/exports.py:127 apps/reports/exports.py:277
+#: apps/reports/exports.py:135 apps/reports/exports.py:285
 msgid "Type"
 msgstr "Tipo"
 
-#: apps/reports/exports.py:136
+#: apps/reports/exports.py:144
 msgid "Fine revenue by payment method"
 msgstr "Receita de multas por forma de pagamento"
 
-#: apps/reports/exports.py:138
+#: apps/reports/exports.py:146
 msgid "Payment method"
 msgstr "Forma de pagamento"
 
-#: apps/reports/exports.py:147
+#: apps/reports/exports.py:155
 msgid "Overdue now"
 msgstr "Atrasados agora"
 
 #
 #
 #
-#: apps/reports/exports.py:153 apps/reports/exports.py:317
+#: apps/reports/exports.py:161 apps/reports/exports.py:325
 msgid "Due date"
 msgstr "Vencimento"
 
-#: apps/reports/exports.py:155 apps/reports/exports.py:319
+#: apps/reports/exports.py:163 apps/reports/exports.py:327
 msgid "Fine so far"
 msgstr "Multa até agora"
 
-#: apps/reports/exports.py:161
+#: apps/reports/exports.py:169
 msgid "reg."
 msgstr "tombo"
 
-#: apps/reports/exports.py:170
+#: apps/reports/exports.py:178
 msgid "No items overdue."
 msgstr "Nenhum item atrasado."
 
-#: apps/reports/exports.py:189
+#: apps/reports/exports.py:197
 #, python-format
 msgid "Page %(page)s"
 msgstr "Página %(page)s"
 
-#: apps/reports/exports.py:200
+#: apps/reports/exports.py:208
 msgid "Management report"
 msgstr "Relatório de gestão"
 
-#: apps/reports/exports.py:243
+#: apps/reports/exports.py:251
 msgid "Change (%)"
 msgstr "Variação (%)"
 
-#: apps/reports/exports.py:254
+#: apps/reports/exports.py:262
 msgid "Period"
 msgstr "Período"
 
-#: apps/reports/exports.py:262 apps/reports/exports.py:287
-#: apps/reports/exports.py:299
+#: apps/reports/exports.py:270 apps/reports/exports.py:295
+#: apps/reports/exports.py:307
 msgid "From"
 msgstr "A partir de"
 
-#: apps/reports/exports.py:276
+#: apps/reports/exports.py:284
 msgid "Most borrowed"
 msgstr "Mais emprestados"
 
-#: apps/reports/exports.py:277 apps/reports/exports.py:315
+#: apps/reports/exports.py:285 apps/reports/exports.py:323
 msgid "Issue"
 msgstr "Edição"
 
-#: apps/reports/exports.py:287
+#: apps/reports/exports.py:295
 msgid "At the counter"
 msgstr "No balcão"
 
-#: apps/reports/exports.py:287
+#: apps/reports/exports.py:295
 msgid "Online (confirmed)"
 msgstr "Online (confirmado)"
 
-#: apps/reports/exports.py:299
+#: apps/reports/exports.py:307
 msgid "Adults"
 msgstr "Adultos"
 
-#: apps/reports/exports.py:299
+#: apps/reports/exports.py:307
 msgid "Minors (15–17)"
 msgstr "Menores (15–17)"
 
