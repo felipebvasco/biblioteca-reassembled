@@ -127,7 +127,8 @@
       "card": "Sua carteirinha digital para mostrar no balcão.",
       "fines": "Multas em aberto, pagamentos online para confirmar e perdões.",
       "preferences": "Idioma, tema e quais e-mails você quer receber.",
-      "profile": "Seus dados, uma cópia deles e a exclusão da conta."
+      "profile": "Seus dados, uma cópia deles e a exclusão da conta.",
+      "dashboard": "Números da biblioteca, gráficos e relatórios em PDF e Excel."
     },
     "loansTitle": "Seus empréstimos",
     "loansActive_one": "{{count}} emprestado",
@@ -188,7 +189,8 @@
     "preferences": "Preferências",
     "members": "Membros",
     "card": "Carteirinha",
-    "profile": "Meu perfil"
+    "profile": "Meu perfil",
+    "dashboard": "Painel"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -689,7 +691,9 @@
     "renewals": "Renovações",
     "summaryActive_zero": "Nenhum emprestado",
     "summaryOverdue_zero": "Nenhum atrasado",
-    "summaryRequested_zero": "Nenhum aguardando retirada"
+    "summaryRequested_zero": "Nenhum aguardando retirada",
+    "exportCsv": "Exportar CSV",
+    "exportPdf": "Exportar PDF"
   },
   "line": {
     "join": "Entrar na fila de espera",
@@ -1127,5 +1131,79 @@
     "upcoming": "Próximos feriados e dias especiais",
     "noUpcoming": "Nenhum nos próximos meses.",
     "memberNote": "Se um prazo seu cair num dia fechado, ele passa para o próximo dia aberto e você recebe um e-mail."
+  },
+  "dashboard": {
+    "title": "Painel",
+    "exportPdf": "Exportar PDF",
+    "exportExcel": "Exportar Excel",
+    "periodLabel": "Período",
+    "period": {
+      "7d": "7 dias",
+      "30d": "30 dias",
+      "month": "Este mês",
+      "last_month": "Mês passado",
+      "year": "Este ano",
+      "custom": "Personalizado…"
+    },
+    "from": "De",
+    "to": "Até",
+    "apply": "Aplicar",
+    "customHint": "Até hoje ({{today}}), no máximo dois anos.",
+    "range": "{{start}} – {{end}} · comparado com {{pstart}} – {{pend}}",
+    "loading": "Carregando o painel",
+    "change": "{{value}}%",
+    "activeNow": "Empréstimos ativos agora",
+    "pickupsInPeriod_one": "{{count}} retirada no período",
+    "pickupsInPeriod_other": "{{count}} retiradas no período",
+    "overdueNow": "Atrasados agora",
+    "overdueShare": "{{percent}}% dos ativos",
+    "noneActive": "Nenhum empréstimo ativo",
+    "fineRevenue": "Receita de multas",
+    "fineExtra": "{{outstanding}} em aberto · {{waived}} perdoados",
+    "newMembers": "Novos membros",
+    "previousCount_one": "{{count}} no período anterior",
+    "previousCount_other": "{{count}} no período anterior",
+    "bucket": {
+      "day": "por dia",
+      "week": "por semana",
+      "month": "por mês"
+    },
+    "pickupsChart": "Retiradas {{bucket}}",
+    "pickupsChartHint": "Linha cheia: este período · tracejada: período anterior",
+    "thisPeriod": "Este período",
+    "previousPeriod": "Período anterior",
+    "finesChart": "Multas recebidas {{bucket}}",
+    "finesChartHint": "No balcão (dinheiro, Pix, cartão) e online confirmado",
+    "counter": "Balcão",
+    "online": "Online confirmado",
+    "topTitle": "Mais emprestados",
+    "top": {
+      "all": "Todos",
+      "books": "Livros",
+      "magazines": "Revistas"
+    },
+    "nothingInPeriod": "Nada neste período.",
+    "colTitle": "Título",
+    "colType": "Tipo",
+    "colPickups": "Retiradas",
+    "book": "Livro",
+    "magazine": "Revista",
+    "membersChart": "Novos membros {{bucket}}",
+    "membersChartHint": "Adultos e menores (15–17) que entraram na biblioteca",
+    "adults": "Adultos",
+    "minors": "Menores",
+    "overdueTitle": "Atrasados agora",
+    "seeLoans": "Ver na página Empréstimos →",
+    "noOverdue": "Nenhum item atrasado.",
+    "colMember": "Membro",
+    "colCard": "Carteirinha",
+    "colItem": "Item",
+    "colDue": "Venceu em",
+    "colLate": "Atraso",
+    "colFine": "Multa até agora",
+    "registration": "tombo {{number}}",
+    "daysLate_one": "{{count}} dia",
+    "daysLate_other": "{{count}} dias",
+    "privacyNote": "Só nome e nº da carteirinha, nunca CPF ou contato. Abrir esta lista e exportar relatórios fica registrado no log de auditoria."
   }
 }

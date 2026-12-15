@@ -21,6 +21,7 @@ import { useParams } from 'react-router'
 import { formatRegistration } from '../api/catalog'
 import { ApiError } from '../api/client'
 import { loansApi, type LoanFilter, type StaffLoan } from '../api/loans'
+import { reportsApi } from '../api/reports'
 import { useAuth } from '../auth/useAuth'
 import { DueCountdown } from '../components/DueCountdown'
 import { SearchIcon } from '../components/icons'
@@ -106,10 +107,31 @@ export function LibraryLoansPage() {
 
   return (
     <Stack py="md">
-      <div>
-        <Title order={2}>{t('libraryLoans.title')}</Title>
-        <Text c="dimmed">{libraryName}</Text>
-      </div>
+      <Group justify="space-between" align="flex-end" wrap="wrap">
+        <div>
+          <Title order={2}>{t('libraryLoans.title')}</Title>
+          <Text c="dimmed">{libraryName}</Text>
+        </div>
+        {/* Exports follow the filter and search on screen. */}
+        <Group gap="xs">
+          <Button
+            component="a"
+            href={reportsApi.loansExportUrl(libraryId, { status, q }, 'csv')}
+            download
+            variant="default"
+          >
+            {t('libraryLoans.exportCsv')}
+          </Button>
+          <Button
+            component="a"
+            href={reportsApi.loansExportUrl(libraryId, { status, q }, 'pdf')}
+            download
+            variant="default"
+          >
+            {t('libraryLoans.exportPdf')}
+          </Button>
+        </Group>
+      </Group>
 
       {counts && (
         <Group gap="xs">

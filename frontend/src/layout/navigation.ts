@@ -63,6 +63,7 @@ function contextItems(context: AppContext): NavItem[] {
         items.push({ to: `/library/${context.libraryId}/staff`, labelKey: 'nav.staff' })
       }
       if (context.role === 'owner' || context.role === 'manager') {
+        items.push({ to: `/library/${context.libraryId}/dashboard`, labelKey: 'nav.dashboard' })
         items.push({ to: `/library/${context.libraryId}/settings`, labelKey: 'nav.settings' })
       }
       return items
