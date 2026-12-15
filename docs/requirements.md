@@ -116,7 +116,7 @@ CNPJ format (14 digits) is always checked; **check-digit validation can be turne
 Every create, update, deactivate and reactivate action, plus sensitive reads, records who, what, when and in which library.
 
 - Each event stores the actor, action, library, target record, IP address, browser (user agent) and non-sensitive details (e.g. a role change's before/after). Passwords and tokens are never logged.
-- Recorded today: logins, failed logins (with the attempted CPF), lockouts, logouts, registration, email verification, password reset requests and changes, terms accepted, legal documents published, libraries created/updated/suspended/reactivated, staff added/updated/sent a password link, members joining and leaving. Reads of members' personal data are added once screens showing them exist (Phase 2).
+- Recorded today: logins, failed logins (with the attempted CPF), lockouts, logouts, registration, email verification, password reset requests and changes, terms accepted, legal documents published, libraries created/updated/suspended/reactivated, staff added/updated/sent a password link, members joining and leaving, report and list exports (`reports.exported`). Reads of members' personal data are recorded on the Approvals, Membros and Balcão screens, the card view, the fines contact lists and the dashboard's overdue list.
 - **Append-only:** the application never edits or deletes events. They are visible read-only in the Django admin now; the in-app viewer for managers and owners is Phase 3.
 - **Retention: 1 year**, then deleted by the daily `prune_audit_log` command. The Marco Civil da Internet (Law 12,965/2014, Art. 15) requires keeping access records for at least 6 months.
 - Behind a reverse proxy in production, the proxy must pass the real client IP so access records are accurate.
@@ -216,7 +216,7 @@ Members edit their **own** personal data; staff cannot edit it.
 - **Covers** are downloaded once and stored by the platform, never loaded from third-party servers in visitors' browsers (their IPs would leak). Staff can upload their own photo; every image is re-encoded (JPEG, max. 600×900), which also strips metadata such as GPS location.
 - **Copies:** each gets a **registration number** (*número de tombo*) assigned automatically, **in sequence per library without gaps** (000001, 000002…), one sequence for books and magazines alike, plus condition, acquisition (purchase, donation, other) and date.
 - **Circulation desk (Balcão):** requests waiting for pickup and overdue loans; find a member by name or CPF (their open loans and requests) or a copy by registration number; confirm pickups, cancel requests and register returns with on-screen buttons (no barcode scanner). Opening a member's panel is recorded as a personal-data view.
-- **Empréstimos page:** every open loan and request of the library in one table, most urgent first (by due date, or pickup deadline for requests), with filters (all, on loan, waiting for pickup, due within 2 days, overdue) and their counts, search by member, CPF, title or registration number, and the pickup/return buttons in each row. Exports (CSV/PDF) come with the Phase 3 reports.
+- **Empréstimos page:** every open loan and request of the library in one table, most urgent first (by due date, or pickup deadline for requests), with filters (all, on loan, waiting for pickup, due within 2 days, overdue) and their counts, search by member, CPF, title or registration number, and the pickup/return buttons in each row. **Exportar CSV / Exportar PDF** download the list with the filter and search on screen (all staff roles): member name and card number, item, registration number, status, pickup date, due date (or pick-up-by date) and days late; never CPF or contact data. The CSV uses ";" and UTF-8 so Excel in Portuguese opens it directly, and text that looks like a formula is stored as text. Each export is recorded in the audit log (filter and member ids; the search text is not logged, as it may hold part of a CPF).
 - **Condition check at every pickup and return:** the form starts with the last condition found; each copy keeps a **condition history** (registration, each pickup and return, staff changes) showing when it changed, who recorded it and on whose loan.
 - **Cannot renew loans on behalf of members.**
 - **Filas page:** every book and magazine issue with people waiting, in one list, longest wait first, with search. Each shows how many are waiting, since when, its copies (free, on loan, waiting for pickup, unavailable) and the next expected return. Clicking one opens its line in a pop-up (full screen on phones).
@@ -293,12 +293,22 @@ Members edit their **own** personal data; staff cannot edit it.
 | Create, edit and deactivate staff accounts; reset their passwords | ✓ | |
 | Library settings (loan rules, fines, pickup window, opening hours, holidays) | ✓ | ✓ |
 | All worker features | ✓ | ✓ |
-| Dashboard and reports (active and overdue loans, most borrowed, fine revenue, new members), PDF/Excel export | ✓ | ✓ |
+| Dashboard and reports (active and overdue loans, most borrowed, fine revenue, new members), PDF/Excel export (§7.1) | ✓ | ✓ |
 | Audit log viewer | ✓ | ✓ |
 | LGPD panel (data requests, privacy policy, DPO contact) | ✓ | ✓ |
 | Branding (logo, name, colors) | ✓ | ✓ |
 
 Workers **cannot** see the dashboard or reports.
+
+### 7.1 Dashboard and reports (Painel)
+
+- **Painel** in the menu of owners and managers. **Period:** 7 days, 30 days (default), this month, last month, this year, or a custom range (up to today, at most two years). Each period is compared with the one before: rolling and custom periods with the same number of days right before; "this month" with the same days of the previous month; "last month" with the month before; "this year" with the same days of last year.
+- **Cards:** active loans now, overdue now (share of active), pickups in the period, fine revenue (with the amount outstanding now and the amount waived in the period), new members; each with its change against the previous period.
+- **Charts** (per day up to a month, per week up to a quarter, per month beyond): pickups (this period and the previous one, lined up day by day), fines received at the counter (cash, Pix, card) and confirmed online, new members (adults and ages 15–17). Revenue counts when the money is confirmed, never a pending online payment.
+- **Most borrowed:** top 10, all items, books only or magazine issues only.
+- **Overdue now:** member name, card number, item and registration number, due date, days late and fine so far; never CPF or contact data. It is loaded separately from the numbers and once per visit, and opening it is recorded as a personal-data view.
+- **Exportar PDF** (summary, top 10, revenue by payment method, overdue list; for printing) and **Exportar Excel** (one sheet per topic, with real numbers, dates and R$ formats), in the person's language. Both carry the LGPD notice that they contain personal data, and every download is recorded in the audit log (`reports.exported`, with format, period and member ids).
+- Someone who leaves a library and joins again keeps the original join date, so they are not counted again as a new member.
 
 ## 8. Architecture
 
