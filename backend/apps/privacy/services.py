@@ -6,12 +6,15 @@
   sent to the member. The member gets an email at every change.
 - Policy: each library may publish its own policy, versioned, in Portuguese and English.
   Joining asks to accept the current version; a new version asks again. Until a member
-  accepts, that library alone refuses new requests, renewals and waiting lines (like a
-  block). Data requests are never refused for this: exercising LGPD rights cannot depend
-  on accepting a policy.
+  accepts, that library alone refuses new requests, renewals and joining waiting lines.
+  Places already in line keep being served. Data requests are never refused for this:
+  exercising LGPD rights cannot depend on accepting a policy. Publishing the FIRST version
+  asks every current member too (it is the first policy they are shown).
+- The 15-day answer deadline is applied to every kind of request: LGPD art. 19 II sets it
+  for confirmation and access; using it for all kinds is this platform's choice.
+- A manager or owner who is also a member cannot handle their own request.
 """
 
-import logging
 from datetime import timedelta
 
 from django.db import transaction
@@ -41,9 +44,18 @@ from .models import (
     RequestStatus,
 )
 
-logger = logging.getLogger(__name__)
-
 DUE_SOON_DAYS = 3
+# LGPD art. 18 § 3: no justification needed. Corrections, deletions, revocations and
+# objections still say which data or processing they are about.
+DESCRIPTION_OPTIONAL = frozenset(
+    {
+        RequestKind.CONFIRMATION,
+        RequestKind.ACCESS,
+        RequestKind.PORTABILITY,
+        RequestKind.SHARING,
+        RequestKind.CONSENT_INFO,
+    }
+)
 POLICY_TEXT_MAX = 50_000
 CHANGES_MAX = 1000
 
@@ -183,7 +195,9 @@ def save_dpo(
     library: Library, by, request: HttpRequest | None, data: dict
 ) -> DataProtectionOfficer:
     """data: validated name, email and phone (digits)."""
-    dpo = DataProtectionOfficer.objects.select_for_update().filter(library=library).first()
+    # Lock the library row: two first saves at once must not both create one.
+    Library.objects.select_for_update().get(pk=library.pk)
+    dpo = DataProtectionOfficer.objects.filter(library=library).first()
     fields = ("name", "email", "phone")
     if dpo is None:
         dpo = DataProtectionOfficer.objects.create(library=library, **data)
@@ -226,9 +240,11 @@ def create_request(
         raise RuleViolation("not_member", _("Only members of this library can make requests."))
     if kind not in RequestKind.values:
         raise RuleViolation("invalid", _("Choose what you want."), "kind")
-    description = _clean(
-        description, DESCRIPTION_MAX, "description", _("Tell the library what you need.")
-    )
+    description = (description or "").strip()
+    if kind not in DESCRIPTION_OPTIONAL or description:
+        description = _clean(
+            description, DESCRIPTION_MAX, "description", _("Tell the library what you need.")
+        )
     # Serialize this member's requests in the library: one open request per kind.
     LibraryMember.objects.select_for_update().filter(user=member, library=library).first()
     if DataRequest.objects.filter(
@@ -259,9 +275,18 @@ def create_request(
     return data_request
 
 
+def _check_not_own(data_request: DataRequest, by) -> None:
+    if by is not None and data_request.member_id == by.pk:
+        raise RuleViolation(
+            "own_request",
+            _("This is your own request: another manager or the owner must handle it."),
+        )
+
+
 @transaction.atomic
-def save_draft(data_request: DataRequest, text: str) -> DataRequest:
+def save_draft(data_request: DataRequest, text: str, by=None) -> DataRequest:
     data_request = DataRequest.objects.select_for_update().get(pk=data_request.pk)
+    _check_not_own(data_request, by)
     if not data_request.is_open:
         raise RuleViolation("request_closed", _("This request has already been closed."))
     text = (text or "").strip()
@@ -279,6 +304,7 @@ def change_status(
     data_request: DataRequest, new_status: str, by, request: HttpRequest | None, answer: str = ""
 ) -> DataRequest:
     data_request = DataRequest.objects.select_for_update().get(pk=data_request.pk)
+    _check_not_own(data_request, by)
     if new_status not in TRANSITIONS.get(data_request.status, set()):
         if not data_request.is_open:
             raise RuleViolation("request_closed", _("This request has already been closed."))
@@ -336,6 +362,7 @@ def send_status_email(request_id: int) -> None:
             "kind": RequestKind(data_request.kind).label,  # lazy: in the member's language
             "due_on": data_request.due_on,
             "answer": data_request.answer,
+            "dpo": DataProtectionOfficer.objects.filter(library=library).first(),
             "link": mail.app_link(f"/libraries/{library.pk}/privacy"),
         },
         language=member.language or None,
@@ -346,10 +373,6 @@ def send_status_email(request_id: int) -> None:
 
 
 def _email_after_commit(request_id: int) -> None:
-    def run():
-        try:
-            send_status_email(request_id)
-        except Exception:
-            logger.exception("Could not send the email for data request %s", request_id)
+    from apps.notifications.notify import after_commit
 
-    transaction.on_commit(run)
+    after_commit(send_status_email, request_id)

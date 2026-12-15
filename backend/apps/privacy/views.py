@@ -55,7 +55,10 @@ def _dpo_data(library) -> dict | None:
 
 
 class LibraryPrivacy(LibraryScopedMixin, APIView):
-    """The library's privacy page: DPO, current policy and, for members, their requests."""
+    """The library's privacy page: DPO, current policy and, for members, their requests.
+
+    Open to any signed-in person, unlike the library's contact page: the DPO's contact must
+    be public (LGPD art. 41 § 1) and the policy is read before joining."""
 
     permission_classes = [IsAuthenticated]
 
@@ -210,7 +213,7 @@ class StaffRequestDetail(RequestMixin, APIView):
         """Save the answer as a draft (nothing is sent)."""
         try:
             data_request = services.save_draft(
-                self.get_request(), str(request.data.get("draft_answer", ""))
+                self.get_request(), str(request.data.get("draft_answer", "")), request.user
             )
         except RuleViolation as exc:
             return rule_error(exc)

@@ -160,7 +160,7 @@ def test_one_open_request_per_kind(library, member):
     ("data", "field"),
     [
         ({"kind": "nonsense", "description": "x"}, "kind"),
-        ({"kind": "access", "description": "   "}, "description"),
+        ({"kind": "correction", "description": "   "}, "description"),
         ({"kind": "access", "description": "x" * 2001}, "description"),
     ],
 )
@@ -497,8 +497,100 @@ def test_export_and_anonymization(library, manager, member):
     member.deletion_requested_at = timezone.now()
     member.is_active = False
     member.save()
+    still_open = services.create_request(member, library, "sharing", "Com quem?", None)
     anonymize(member)
     data_request.refresh_from_db()
-    assert data_request.description == ""
-    assert data_request.answer == "Segue anexo"
+    assert (data_request.description, data_request.answer) == ("", "")
     assert data_request.status == RequestStatus.ANSWERED
+    still_open.refresh_from_db()
+    assert still_open.status == RequestStatus.REFUSED
+    assert still_open.closed_at is not None
+    assert [u.status for u in still_open.updates.all()] == ["received", "refused"]
+
+
+def test_description_optional_only_for_simple_kinds(library, member):
+    client = client_for(member)
+    assert ask(client, library, kind="access", description="").status_code == 201
+    correction = ask(client, library, kind="correction", description="")
+    assert correction.status_code == 400
+    assert "description" in correction.json()
+
+
+def test_managers_cannot_handle_their_own_request(library, manager):
+    make_member(manager, library)
+    own = services.create_request(manager, library, "access", "", None)
+    client = client_for(manager)
+    response = client.post(
+        reverse("privacy-request-status", args=[library.pk, own.pk]),
+        {"status": "in_review"},
+        format="json",
+    )
+    assert response.json()["code"] == "own_request"
+    draft = client.patch(
+        reverse("privacy-request", args=[library.pk, own.pk]), {"draft_answer": "x"}, format="json"
+    )
+    assert draft.json()["code"] == "own_request"
+
+
+def test_managers_cannot_change_another_librarys_policy_or_dpo(library, manager):
+    other = make_library("Outra", cnpj="11444777000161")
+    client = client_for(manager)
+    policy = client.post(
+        reverse("privacy-policy", args=[other.pk]),
+        {"content_pt": "x", "content_en": "y"},
+        format="json",
+    )
+    assert policy.status_code == 403
+    dpo = client.put(
+        reverse("privacy-dpo", args=[other.pk]),
+        {"name": "F", "email": "f@example.com"},
+        format="json",
+    )
+    assert dpo.status_code == 403
+    assert not LibraryPolicy.objects.exists()
+    assert not DataProtectionOfficer.objects.exists()
+
+
+def test_first_version_asks_current_members_too(library, manager, member):
+    publish(library, manager)
+    assert services.policy_pending(member, library)
+
+
+def test_former_members_rejoining_accept_the_current_version(library, manager, member):
+    membership = member.memberships.get()
+    membership.is_active = False
+    membership.save()
+    publish(library, manager)
+    client = client_for(member)
+    url = reverse("library-join", args=[library.pk])
+    assert client.post(url, {}, format="json").json()["code"] == "policy_required"
+    assert client.post(url, {"policy_version": 1}, format="json").status_code == 204
+
+
+def test_places_already_in_line_keep_being_served(library, manager, member, book):
+    copy = book.copies.get()
+    reader = make_person(4)
+    make_member(reader, library)
+    lent = Loan.objects.create(
+        library=library,
+        member=reader,
+        copy=copy,
+        status=LoanStatus.ACTIVE,
+        hold_until=timezone.localdate(),
+        due_date=timezone.localdate() + timedelta(days=3),
+    )
+    loans.reserve(member, book)
+    publish(library, manager)  # the member has not accepted it
+    Loan.objects.filter(pk=lent.pk).update(status=LoanStatus.RETURNED)
+    served = loans.allocate(book)
+    assert [r.member_id for r in served] == [member.pk]
+
+
+def test_answer_email_names_the_dpo(library, manager, member, django_capture_on_commit_callbacks):
+    services.save_dpo(
+        library, manager, None, {"name": "Fernanda Rocha", "email": "dpo@example.com", "phone": ""}
+    )
+    data_request = services.create_request(member, library, "access", "", None)
+    with django_capture_on_commit_callbacks(execute=True):
+        services.change_status(data_request, "answered", manager, None, answer="Segue")
+    assert "Fernanda Rocha (dpo@example.com)" in django_mail.outbox[-1].body

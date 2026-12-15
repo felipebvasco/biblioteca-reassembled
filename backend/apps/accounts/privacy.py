@@ -150,7 +150,8 @@ def anonymize(user: User) -> None:
     the libraries' history and statistics; audit events keep their legal retention."""
     from apps.libraries.models import LibraryCard
     from apps.notifications.models import Notice
-    from apps.privacy.models import DataRequest
+    from apps.privacy.models import OPEN_STATUSES, DataRequest, DataRequestUpdate
+    from apps.privacy.models import RequestStatus as DataRequestStatus
 
     now = timezone.now()
     if user.photo:
@@ -158,8 +159,17 @@ def anonymize(user: User) -> None:
     Guardian.objects.filter(minor=user).delete()
     Notice.objects.filter(member=user).delete()
     LibraryCard.objects.filter(user=user, revoked_at__isnull=True).update(revoked_at=now)
-    # What the person wrote in data requests may identify them; the library's answers stay.
-    DataRequest.objects.filter(member=user).update(description="", draft_answer="")
+    # Data requests: what was written may identify the person (answers to access requests
+    # list their data). Open ones are closed: nobody is left to answer. The status history
+    # and the audit log keep the proof that each request was handled.
+    still_open = list(DataRequest.objects.filter(member=user, status__in=OPEN_STATUSES))
+    DataRequest.objects.filter(pk__in=[r.pk for r in still_open]).update(
+        status=DataRequestStatus.REFUSED, closed_at=now
+    )
+    DataRequestUpdate.objects.bulk_create(
+        DataRequestUpdate(request=r, status=DataRequestStatus.REFUSED) for r in still_open
+    )
+    DataRequest.objects.filter(member=user).update(description="", draft_answer="", answer="")
     # CPF and email must stay unique: placeholders that can never be real ones.
     user.cpf = f"X{user.pk:010d}"
     user.email = f"excluido-{user.pk}@anonimo.invalid"

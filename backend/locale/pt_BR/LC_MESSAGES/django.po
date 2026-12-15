@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 18:55-0300\n"
+"POT-Creation-Date: 2026-12-15 19:05-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24,7 +24,7 @@ msgstr "Endereço"
 
 #: apps/accounts/admin.py:32 apps/accounts/export_pdf.py:152
 #: apps/accounts/export_pdf.py:184 apps/accounts/export_pdf.py:200
-#: apps/accounts/export_pdf.py:214 apps/accounts/export_pdf.py:273
+#: apps/accounts/export_pdf.py:214 apps/accounts/export_pdf.py:277
 #: apps/audit/viewer.py:610 apps/loans/exports.py:87
 msgid "Status"
 msgstr "Situação"
@@ -95,7 +95,7 @@ msgstr "Exclusão da conta cancelada - Hub dos Livros"
 msgid "Nothing recorded."
 msgstr "Nada registrado."
 
-#: apps/accounts/export_pdf.py:73 apps/accounts/export_pdf.py:307
+#: apps/accounts/export_pdf.py:73 apps/accounts/export_pdf.py:315
 msgid "My data on Hub dos Livros"
 msgstr "Meus dados no Hub dos Livros"
 
@@ -160,7 +160,7 @@ msgstr "Bibliotecas"
 #: apps/accounts/export_pdf.py:169 apps/accounts/export_pdf.py:184
 #: apps/accounts/export_pdf.py:200 apps/accounts/export_pdf.py:214
 #: apps/accounts/export_pdf.py:230 apps/accounts/export_pdf.py:259
-#: apps/accounts/export_pdf.py:273 apps/reports/exports.py:262
+#: apps/accounts/export_pdf.py:274 apps/reports/exports.py:262
 msgid "Library"
 msgstr "Biblioteca"
 
@@ -180,7 +180,7 @@ msgstr "Cartão"
 msgid "Requests to join"
 msgstr "Pedidos de entrada"
 
-#: apps/accounts/export_pdf.py:152 apps/accounts/export_pdf.py:273
+#: apps/accounts/export_pdf.py:152 apps/accounts/export_pdf.py:278
 msgid "Requested"
 msgstr "Pedido em"
 
@@ -284,7 +284,7 @@ msgid "Accepted"
 msgstr "Aceito em"
 
 #: apps/accounts/export_pdf.py:245 apps/accounts/export_pdf.py:259
-#: apps/accounts/export_pdf.py:291 apps/audit/models.py:122
+#: apps/accounts/export_pdf.py:299 apps/audit/models.py:122
 #: apps/legal/models.py:69 apps/privacy/models.py:67
 msgid "IP address"
 msgstr "endereço IP"
@@ -305,27 +305,33 @@ msgstr "Políticas de privacidade de bibliotecas aceitas"
 msgid "Data requests to libraries"
 msgstr "Pedidos sobre dados feitos às bibliotecas"
 
-#: apps/accounts/export_pdf.py:273 apps/audit/viewer.py:608
+#: apps/accounts/export_pdf.py:275 apps/audit/viewer.py:608
 msgid "Request"
 msgstr "Pedido"
 
-#: apps/accounts/export_pdf.py:273
+#
+#
+#: apps/accounts/export_pdf.py:276
+msgid "Description"
+msgstr "Descrição"
+
+#: apps/accounts/export_pdf.py:279
 msgid "Answer"
 msgstr "Resposta"
 
-#: apps/accounts/export_pdf.py:286
+#: apps/accounts/export_pdf.py:294
 msgid "Access records"
 msgstr "Registros de acesso"
 
-#: apps/accounts/export_pdf.py:288
+#: apps/accounts/export_pdf.py:296
 msgid "Kept for 1 year, as required by the Marco Civil da Internet (Art. 15)."
 msgstr "Guardados por 1 ano, como exige o Marco Civil da Internet (art. 15)."
 
-#: apps/accounts/export_pdf.py:291
+#: apps/accounts/export_pdf.py:299
 msgid "Date and time"
 msgstr "Data e hora"
 
-#: apps/accounts/export_pdf.py:291
+#: apps/accounts/export_pdf.py:299
 msgid "Event"
 msgstr "Evento"
 
@@ -495,7 +501,7 @@ msgstr "Confirme que a foto pode ser usada nas suas carteirinhas."
 msgid "A photo was added to %(member)s's library card - Hub dos Livros"
 msgstr "Foto adicionada à carteirinha de %(member)s - Hub dos Livros"
 
-#: apps/accounts/privacy.py:166
+#: apps/accounts/privacy.py:176
 msgid "Deleted account"
 msgstr "Conta excluída"
 
@@ -546,7 +552,7 @@ msgid "Choose a valid state."
 msgstr "Escolha uma UF válida."
 
 #
-#: apps/accounts/serializers.py:344 apps/privacy/services.py:156
+#: apps/accounts/serializers.py:344 apps/privacy/services.py:168
 msgid "This field is required."
 msgstr "Este campo é obrigatório."
 
@@ -1840,8 +1846,8 @@ msgstr "Você não pode bloquear a si mesmo(a)."
 msgid "Say why the member is blocked."
 msgstr "Informe o motivo do bloqueio."
 
-#: apps/libraries/blocks.py:68 apps/privacy/services.py:137
-#: apps/privacy/services.py:270
+#: apps/libraries/blocks.py:68 apps/privacy/services.py:149
+#: apps/privacy/services.py:295
 #, python-format
 msgid "Use at most %(count)d characters."
 msgstr "Use no máximo %(count)d caracteres."
@@ -2212,7 +2218,7 @@ msgstr "Este pedido já foi decidido."
 msgid "Confirm that the guardian authorized this in person."
 msgstr "Confirme que o responsável autorizou presencialmente."
 
-#: apps/libraries/services.py:207 apps/privacy/views.py:103
+#: apps/libraries/services.py:207 apps/privacy/views.py:106
 msgid "You are not a member of this library."
 msgstr "Você não é membro desta biblioteca."
 
@@ -2442,18 +2448,18 @@ msgstr "Dê um nome ao perfil."
 msgid "This library already has a profile with this name."
 msgstr "Esta biblioteca já tem um perfil com este nome."
 
-#: apps/loans/services.py:61 apps/loans/services.py:279
+#: apps/loans/services.py:61 apps/loans/services.py:281
 msgid "Join this library to borrow from it."
 msgstr "Entre nesta biblioteca para pegar itens emprestados."
 
-#: apps/loans/services.py:65 apps/loans/services.py:283
-#: apps/loans/services.py:406
+#: apps/loans/services.py:65 apps/loans/services.py:285
+#: apps/loans/services.py:408
 msgid "Return your overdue items first. Then you can borrow and renew again."
 msgstr ""
 "Devolva primeiro os itens atrasados. Depois você poderá pedir e renovar "
 "empréstimos de novo."
 
-#: apps/loans/services.py:78
+#: apps/loans/services.py:76
 #, python-format
 msgid ""
 "You already have %(count)d items borrowed or waiting for pickup, this "
@@ -2462,62 +2468,62 @@ msgstr ""
 "Você já tem %(count)d itens emprestados ou aguardando retirada, o limite "
 "desta biblioteca."
 
-#: apps/loans/services.py:121
+#: apps/loans/services.py:119
 msgid "This item is for reading at the library only: it is not lent."
 msgstr "Este item é só para consulta local: não é emprestado."
 
-#: apps/loans/services.py:131 apps/loans/services.py:244
-#: apps/loans/services.py:277
+#: apps/loans/services.py:129 apps/loans/services.py:242
+#: apps/loans/services.py:279
 msgid "This item is not available for your age."
 msgstr "Este item não está disponível para a sua idade."
 
-#: apps/loans/services.py:240 apps/loans/services.py:273
+#: apps/loans/services.py:238 apps/loans/services.py:275
 msgid "This item is no longer in the catalog."
 msgstr "Este item não está mais no acervo."
 
-#: apps/loans/services.py:248 apps/loans/services.py:294
+#: apps/loans/services.py:250 apps/loans/services.py:296
 msgid "You already have this item borrowed or waiting for pickup."
 msgstr "Você já tem este item emprestado ou aguardando retirada."
 
-#: apps/loans/services.py:258
+#: apps/loans/services.py:260
 msgid "No copy is available right now."
 msgstr "Nenhum exemplar está disponível agora."
 
-#: apps/loans/services.py:297
+#: apps/loans/services.py:299
 msgid "You are already in line for this item."
 msgstr "Você já está na fila deste item."
 
-#: apps/loans/services.py:299
+#: apps/loans/services.py:301
 msgid "This library does not take reservations."
 msgstr "Esta biblioteca não aceita reservas."
 
-#: apps/loans/services.py:306
+#: apps/loans/services.py:308
 #, python-format
 msgid "You are already in %(count)d lines, this library's limit."
 msgstr "Você já está em %(count)d filas, o limite desta biblioteca."
 
-#: apps/loans/services.py:312
+#: apps/loans/services.py:314
 msgid "A copy is available: request the loan instead."
 msgstr "Há um exemplar disponível: peça o empréstimo."
 
-#: apps/loans/services.py:320
+#: apps/loans/services.py:322
 msgid "You are no longer in this line."
 msgstr "Você não está mais nesta fila."
 
 #
-#: apps/loans/services.py:348
+#: apps/loans/services.py:350
 msgid "This request was not picked up in time and has expired."
 msgstr "Este pedido não foi retirado a tempo e expirou."
 
-#: apps/loans/services.py:350
+#: apps/loans/services.py:352
 msgid "This loan can no longer be changed this way."
 msgstr "Este empréstimo não pode mais ser alterado desta forma."
 
-#: apps/loans/services.py:396
+#: apps/loans/services.py:398
 msgid "Only items on loan can be renewed."
 msgstr "Só itens emprestados podem ser renovados."
 
-#: apps/loans/services.py:401
+#: apps/loans/services.py:403
 msgid ""
 "The due date has passed: return the item to the library. It can be borrowed "
 "again."
@@ -2525,7 +2531,7 @@ msgstr ""
 "O prazo já passou: devolva o item à biblioteca. Ele pode ser emprestado de "
 "novo."
 
-#: apps/loans/services.py:418
+#: apps/loans/services.py:420
 #, python-format
 msgid ""
 "Someone is waiting for this item, so it cannot be renewed. Return it by "
@@ -2534,12 +2540,12 @@ msgstr ""
 "Há alguém na fila por este item, então ele não pode ser renovado. Devolva "
 "até %(date)s."
 
-#: apps/loans/services.py:424
+#: apps/loans/services.py:426
 #, python-format
 msgid "This loan cannot be renewed again. Return it by %(date)s."
 msgstr "Este empréstimo não pode ser renovado de novo. Devolva até %(date)s."
 
-#: apps/loans/services.py:553
+#: apps/loans/services.py:555
 msgid "Only requests waiting for pickup can be cancelled."
 msgstr "Só pedidos aguardando retirada podem ser cancelados."
 
@@ -2830,69 +2836,76 @@ msgid "data requests"
 msgstr "pedidos sobre dados"
 
 #: apps/privacy/models.py:172
-msgid "at"
-msgstr "em"
+msgid "changed at"
+msgstr "alterado em"
 
-#: apps/privacy/services.py:105
+#: apps/privacy/services.py:117
 msgid ""
 "This library published a new privacy policy. Accept it on the library's page "
 "to request, renew and join waiting lines again."
-msgstr "Esta biblioteca publicou uma nova política de privacidade. Aceite-a na página da biblioteca para voltar a pedir, renovar e entrar em filas."
+msgstr ""
+"Esta biblioteca publicou uma nova política de privacidade. Aceite-a na "
+"página da biblioteca para voltar a pedir, renovar e entrar em filas."
 
-#: apps/privacy/services.py:226
+#: apps/privacy/services.py:240
 msgid "Only members of this library can make requests."
 msgstr "Só membros desta biblioteca podem fazer pedidos."
 
-#: apps/privacy/services.py:228
+#: apps/privacy/services.py:242
 msgid "Choose what you want."
 msgstr "Escolha o que você quer."
 
-#: apps/privacy/services.py:230
+#: apps/privacy/services.py:246
 msgid "Tell the library what you need."
 msgstr "Conte à biblioteca o que você precisa."
 
-#: apps/privacy/services.py:239
+#: apps/privacy/services.py:255
 msgid ""
 "You already have an open request of this kind. Wait for the library's answer."
-msgstr "Você já tem um pedido deste tipo em aberto. Aguarde a resposta da biblioteca."
+msgstr ""
+"Você já tem um pedido deste tipo em aberto. Aguarde a resposta da biblioteca."
 
-#: apps/privacy/services.py:266 apps/privacy/services.py:284
+#: apps/privacy/services.py:282
+msgid "This is your own request: another manager or the owner must handle it."
+msgstr "Este pedido é seu: outro gerente ou o proprietário deve cuidar dele."
+
+#: apps/privacy/services.py:291 apps/privacy/services.py:310
 msgid "This request has already been closed."
 msgstr "Este pedido já foi encerrado."
 
-#: apps/privacy/services.py:285
+#: apps/privacy/services.py:311
 msgid "This status change is not possible."
 msgstr "Esta mudança de situação não é possível."
 
-#: apps/privacy/services.py:288
+#: apps/privacy/services.py:314
 msgid "Write the answer to the member."
 msgstr "Escreva a resposta ao membro."
 
-#: apps/privacy/services.py:290
+#: apps/privacy/services.py:316
 msgid "Explain to the member why the request was refused."
 msgstr "Explique ao membro por que o pedido foi recusado."
 
-#: apps/privacy/services.py:315
+#: apps/privacy/services.py:341
 #, python-format
 msgid "We received your data request - %(library)s"
 msgstr "Recebemos seu pedido sobre dados - %(library)s"
 
-#: apps/privacy/services.py:316
+#: apps/privacy/services.py:342
 #, python-format
 msgid "Your data request is in review - %(library)s"
 msgstr "Seu pedido sobre dados está em análise - %(library)s"
 
-#: apps/privacy/services.py:317
+#: apps/privacy/services.py:343
 #, python-format
 msgid "Your data request was answered - %(library)s"
 msgstr "Seu pedido sobre dados foi respondido - %(library)s"
 
-#: apps/privacy/services.py:318
+#: apps/privacy/services.py:344
 #, python-format
 msgid "Your data request was refused - %(library)s"
 msgstr "Seu pedido sobre dados foi recusado - %(library)s"
 
-#: apps/privacy/services.py:343
+#: apps/privacy/services.py:370
 msgid "See my requests"
 msgstr "Ver meus pedidos"
 
@@ -2942,8 +2955,18 @@ msgid "The library's answer:"
 msgstr "Resposta da biblioteca:"
 
 #: apps/privacy/templates/privacy/emails/answered.txt:8
-msgid "Questions? Contact the library's data protection officer."
-msgstr "Dúvidas? Fale com o encarregado de dados da biblioteca."
+#: apps/privacy/templates/privacy/emails/refused.txt:8
+#, python-format
+msgid ""
+"Questions? Contact the library's data protection officer: %(dpo_name)s "
+"(%(dpo_email)s)."
+msgstr "Dúvidas? Fale com o encarregado de dados da biblioteca: %(dpo_name)s (%(dpo_email)s)."
+
+#: apps/privacy/templates/privacy/emails/answered.txt:8
+#: apps/privacy/templates/privacy/emails/refused.txt:8
+#: templates/notifications/emails/member_blocked.txt:9
+msgid "Questions? Contact the library."
+msgstr "Dúvidas? Fale com a biblioteca."
 
 #: apps/privacy/templates/privacy/emails/in_review.txt:3
 #, python-format
@@ -2965,7 +2988,9 @@ msgstr "A %(library)s recebeu seu pedido: %(kind)s."
 msgid ""
 "The library has until %(date)s to answer. You will get an email at every "
 "change."
-msgstr "A biblioteca tem até %(date)s para responder. Você receberá um e-mail a cada mudança."
+msgstr ""
+"A biblioteca tem até %(date)s para responder. Você receberá um e-mail a cada "
+"mudança."
 
 #: apps/privacy/templates/privacy/emails/refused.txt:3
 #, python-format
@@ -2976,13 +3001,13 @@ msgstr "A %(library)s recusou seu pedido: %(kind)s."
 msgid "The library's reason:"
 msgstr "Motivo da biblioteca:"
 
-#: apps/privacy/templates/privacy/emails/refused.txt:8
+#: apps/privacy/templates/privacy/emails/refused.txt:10
 msgid ""
-"If you disagree, you can contact the library's data protection officer or "
-"the ANPD (Autoridade Nacional de Proteção de Dados)."
-msgstr "Se discordar, você pode falar com o encarregado de dados da biblioteca ou com a ANPD (Autoridade Nacional de Proteção de Dados)."
+"If you disagree, you can also contact the ANPD (Autoridade Nacional de "
+"Proteção de Dados)."
+msgstr "Se discordar, você também pode procurar a ANPD (Autoridade Nacional de Proteção de Dados)."
 
-#: apps/privacy/views.py:112
+#: apps/privacy/views.py:115
 msgid "The policy changed in the meantime. Read the new version."
 msgstr "A política mudou nesse meio-tempo. Leia a nova versão."
 
@@ -3607,10 +3632,6 @@ msgstr ""
 "Durante o bloqueio, não é possível pedir nem renovar empréstimos nessa "
 "biblioteca, nem entrar em filas de espera. Os lugares que você já tem nas "
 "filas são mantidos. Os itens emprestados podem ser devolvidos normalmente."
-
-#: templates/notifications/emails/member_blocked.txt:9
-msgid "Questions? Contact the library."
-msgstr "Dúvidas? Fale com a biblioteca."
 
 #: templates/notifications/emails/member_unblocked.txt:3
 #, python-format

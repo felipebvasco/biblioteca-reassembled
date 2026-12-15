@@ -270,18 +270,26 @@ def export_pdf(data: dict, language: str | None) -> bytes:
             ),
             Paragraph(_("Data requests to libraries"), h2),
             table(
-                [_("Library"), _("Request"), _("Status"), _("Requested"), _("Answer")],
+                [
+                    _("Library"),
+                    _("Request"),
+                    _("Description"),
+                    _("Status"),
+                    _("Requested"),
+                    _("Answer"),
+                ],
                 [
                     [
                         r["library"],
                         _label(RequestKind, r["kind"]),
+                        r["description"] or "—",
                         _label(DataRequestStatus, r["status"]),
                         _date(r["requested_at"]),
                         r["answer"] or "—",
                     ]
                     for r in data["data_requests"]
                 ],
-                [35, 40, 25, 30, 40],
+                [25, 30, 35, 22, 23, 35],
             ),
             Paragraph(_("Access records"), h2),
             Paragraph(

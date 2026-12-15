@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.br import validate_phone
 
-ANSWER_DAYS = 15  # LGPD art. 19, II: a complete answer within 15 days of the request
+ANSWER_DAYS = 15  # art. 19 II sets 15 days for confirmation/access; used for every kind
 DESCRIPTION_MAX = 2000
 ANSWER_MAX = 5000
 
@@ -133,7 +133,7 @@ class DataRequest(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="data_requests"
     )
     kind = models.CharField(_("request"), max_length=20, choices=RequestKind.choices)
-    description = models.TextField(_("description"), max_length=DESCRIPTION_MAX)
+    description = models.TextField(_("description"), max_length=DESCRIPTION_MAX, blank=True)
     status = models.CharField(
         _("status"), max_length=10, choices=RequestStatus.choices, default=RequestStatus.RECEIVED
     )
@@ -169,7 +169,7 @@ class DataRequestUpdate(models.Model):
 
     request = models.ForeignKey(DataRequest, on_delete=models.CASCADE, related_name="updates")
     status = models.CharField(_("status"), max_length=10, choices=RequestStatus.choices)
-    created_at = models.DateTimeField(_("at"), auto_now_add=True)
+    created_at = models.DateTimeField(_("changed at"), auto_now_add=True)
     by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
