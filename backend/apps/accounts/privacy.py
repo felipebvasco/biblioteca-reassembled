@@ -150,6 +150,7 @@ def anonymize(user: User) -> None:
     the libraries' history and statistics; audit events keep their legal retention."""
     from apps.libraries.models import LibraryCard
     from apps.notifications.models import Notice
+    from apps.privacy.models import DataRequest
 
     now = timezone.now()
     if user.photo:
@@ -157,6 +158,8 @@ def anonymize(user: User) -> None:
     Guardian.objects.filter(minor=user).delete()
     Notice.objects.filter(member=user).delete()
     LibraryCard.objects.filter(user=user, revoked_at__isnull=True).update(revoked_at=now)
+    # What the person wrote in data requests may identify them; the library's answers stay.
+    DataRequest.objects.filter(member=user).update(description="", draft_answer="")
     # CPF and email must stay unique: placeholders that can never be real ones.
     user.cpf = f"X{user.pk:010d}"
     user.email = f"excluido-{user.pk}@anonimo.invalid"
@@ -203,6 +206,7 @@ def export_data(user: User) -> dict:
     )
     from apps.loans.models import Loan, Reservation
     from apps.notifications.notify import item_label
+    from apps.privacy.models import DataRequest, LibraryPolicyConsent
 
     guardian = Guardian.objects.filter(minor=user).first()
 
@@ -342,6 +346,32 @@ def export_data(user: User) -> dict:
             for c in Consent.objects.filter(user=user)
             .select_related("document")
             .order_by("accepted_at")
+        ],
+        "library_policies_accepted": [
+            {
+                "library": c.policy.library.name,
+                "version": c.policy.version,
+                "accepted_at": _iso(c.accepted_at),
+                "ip_address": c.ip_address,
+            }
+            for c in LibraryPolicyConsent.objects.filter(user=user)
+            .select_related("policy__library")
+            .order_by("accepted_at")
+        ],
+        "data_requests": [
+            {
+                "library": r.library.name,
+                "kind": r.kind,
+                "description": r.description,
+                "status": r.status,
+                "requested_at": _iso(r.created_at),
+                "answer_due_on": _iso(r.due_on),
+                "answer": r.answer or None,
+                "closed_at": _iso(r.closed_at),
+            }
+            for r in DataRequest.objects.filter(member=user)
+            .select_related("library")
+            .order_by("-created_at")
         ],
         # Access records kept by law (Marco Civil da Internet, Art. 15): the person's own logins.
         "access_log": [

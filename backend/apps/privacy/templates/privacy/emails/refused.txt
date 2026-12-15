@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Hello, {{ name }}!{% endblocktranslate %}
+
+{% blocktranslate %}{{ library }} refused your request: {{ kind }}.{% endblocktranslate %}
+
+{% translate "The library's reason:" %}
+{{ answer }}
+
+{% translate "If you disagree, you can contact the library's data protection officer or the ANPD (Autoridade Nacional de Proteção de Dados)." %}
+
+{{ link }}{% endautoescape %}

@@ -170,8 +170,29 @@ class JoinLibrary(LibraryScopedMixin, APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request: Request, library_id: int) -> Response:
+        from apps.privacy.services import accept_policy, accepted, current_policy
+
+        library = self.get_library()
+        policy = current_policy(library)
+        if (
+            policy is not None
+            and accepted(request.user, policy) is None
+            and str(request.data.get("policy_version")) != str(policy.version)
+        ):
+            # Joining means accepting the library's own privacy policy (the version shown).
+            return Response(
+                {
+                    "code": "policy_required",
+                    "detail": _("Read and accept this library's privacy policy to join."),
+                    "policy_version": policy.version,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         try:
-            result = services.join_library(request.user, self.get_library())
+            with transaction.atomic():
+                result = services.join_library(request.user, library)
+                if policy is not None:
+                    accept_policy(request.user, policy, request._request)
         except services.RuleViolation as exc:
             return rule_error(exc)
         if isinstance(result, MembershipRequest):

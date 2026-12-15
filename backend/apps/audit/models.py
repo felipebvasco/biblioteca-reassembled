@@ -81,6 +81,11 @@ class Action(models.TextChoices):
     DELETION_REQUESTED = "privacy.deletion_requested", _("Account deletion requested")
     DELETION_CANCELLED = "privacy.deletion_cancelled", _("Account deletion cancelled")
     ACCOUNT_ANONYMIZED = "privacy.account_anonymized", _("Account anonymized")
+    PRIVACY_REQUEST_CREATED = "privacy.request_created", _("Data request made")
+    PRIVACY_REQUEST_UPDATED = "privacy.request_updated", _("Data request updated")
+    PRIVACY_POLICY_PUBLISHED = "privacy.policy_published", _("Library privacy policy published")
+    PRIVACY_POLICY_ACCEPTED = "privacy.policy_accepted", _("Library privacy policy accepted")
+    DPO_UPDATED = "privacy.dpo_updated", _("Data protection officer changed")
     # Management
     REPORT_EXPORTED = "reports.exported", _("Report exported")
     AUDIT_VIEWED = "audit.viewed", _("Audit log viewed")

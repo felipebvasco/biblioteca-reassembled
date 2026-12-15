@@ -66,8 +66,10 @@ def _check_member_can_borrow(member, library: Library, rules: LoanSettings) -> N
         )
     from apps.fines.services import check_no_open_fines
     from apps.libraries.blocks import check_not_blocked
+    from apps.privacy.services import check_policy_accepted
 
     check_not_blocked(member, library)
+    check_policy_accepted(member, library)
     check_no_open_fines(member, library)
     if open_loans(member, library).count() >= rules.max_active:
         raise RuleViolation(
@@ -282,8 +284,10 @@ def reserve(member, item: Book | Issue) -> Reservation:
         )
     from apps.fines.services import check_no_open_fines
     from apps.libraries.blocks import check_not_blocked
+    from apps.privacy.services import check_policy_accepted
 
     check_not_blocked(member, library)
+    check_policy_accepted(member, library)
     check_no_open_fines(member, library)
     if open_loans(member, library).filter(copy__in=copies).exists():
         raise RuleViolation(
@@ -403,8 +407,10 @@ def renew(loan_id: int, member) -> Loan:
         )
     from apps.fines.services import check_no_open_fines
     from apps.libraries.blocks import check_not_blocked
+    from apps.privacy.services import check_policy_accepted
 
     check_not_blocked(member, loan.library)
+    check_policy_accepted(member, loan.library)
     check_no_open_fines(member, loan.library)
     if waiting_line(item_of_copy(loan.copy)).exists():
         raise RuleViolation(

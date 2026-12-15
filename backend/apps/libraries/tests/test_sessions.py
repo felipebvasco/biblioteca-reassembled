@@ -68,6 +68,7 @@ def test_me_lists_roles_for_the_switcher() -> None:
             "library_name": "Biblioteca Central",
             "role": "manager",
             "pending_requests": 0,
+            "open_privacy_requests": 0,
         }
     ]
     assert me["is_platform_admin"] is False

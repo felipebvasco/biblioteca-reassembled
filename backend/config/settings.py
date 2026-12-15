@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.fines",
     "apps.notifications",
     "apps.reports",
+    "apps.privacy",
 ]
 
 MIDDLEWARE = [

@@ -239,6 +239,7 @@ def _target_lookups(platform: bool) -> dict:
         SpecialDay,
     )
     from apps.loans.models import Loan, LoanRuleProfile, Reservation
+    from apps.privacy.models import DataProtectionOfficer, DataRequest, LibraryPolicy
 
     def users_of(model):
         return lambda ids: {
@@ -302,6 +303,17 @@ def _target_lookups(platform: bool) -> dict:
             LoanRuleProfile.objects.filter(pk__in=ids).values_list("pk", "name")
         ),
         "loans.loansettings": lambda ids: {pk: _("General rule") for pk in ids},
+        "privacy.datarequest": lambda ids: {
+            r.pk: f"{r.get_kind_display()} · {r.member.full_name}"
+            for r in DataRequest.objects.filter(pk__in=ids).select_related("member")
+        },
+        "privacy.librarypolicy": lambda ids: {
+            p.pk: f"{_('Library privacy policy')} · {_('version')} {p.version}"
+            for p in LibraryPolicy.objects.filter(pk__in=ids)
+        },
+        "privacy.dataprotectionofficer": lambda ids: dict(
+            DataProtectionOfficer.objects.filter(pk__in=ids).values_list("pk", "name")
+        ),
     }
 
 
@@ -393,6 +405,7 @@ def _model_for(action: str):
     from apps.catalog.models import Book, Copy, Issue, Magazine
     from apps.libraries.models import Library, LibraryStaff
     from apps.loans.models import LoanRuleProfile, LoanSettings
+    from apps.privacy.models import DataProtectionOfficer
 
     for prefix, model in (
         ("catalog.book", Book),
@@ -402,6 +415,7 @@ def _model_for(action: str):
         ("library.staff", LibraryStaff),
         ("loans.profile", LoanRuleProfile),
         ("loans.settings", LoanSettings),
+        ("privacy.dpo", DataProtectionOfficer),
         ("library.", Library),
     ):
         if action.startswith(prefix):
@@ -460,6 +474,8 @@ def _screen(view: str) -> str:
         "fines.weeks4": _("Fines page: open for 4+ weeks (with contact details)"),
         "fines.weeks8": _("Fines page: open for 8+ weeks (with contact details)"),
         "fines.closed": _("Fines page: settled"),
+        "privacy_requests": _("LGPD panel: data requests"),
+        "privacy_request": _("LGPD panel: a data request"),
     }
     return str(labels.get(view, view))
 
@@ -482,7 +498,8 @@ KEY_ORDER = (
     "requests_cancelled", "lines_cancelled", "books", "magazines",
     "copies", "numbers", "fields", "changes", "loan",
     "guardian_authorized_in_person", "consent", "ends_on",
-    "old_number", "new_number", "first_owner", "filters",
+    "old_number", "new_number", "first_owner", "request_kind", "status", "policy_version",
+    "filters",
 )  # fmt: skip
 HANDLED_KEYS = frozenset(KEY_ORDER)
 # Recorded only with no library (never shown to a library), or never shown at all.
@@ -495,6 +512,8 @@ def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
     from apps.fines.models import FineReason, PaymentMethod
     from apps.libraries.models import StaffRole
     from apps.loans.exports import filter_label
+    from apps.privacy.models import RequestKind
+    from apps.privacy.models import RequestStatus as DataRequestStatus
 
     meta = event.metadata
     lines: list[dict] = []
@@ -585,6 +604,12 @@ def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
             or (special_day and key in ("opens", "closes", "date", "end_date"))
         ):
             continue  # shown together below
+        elif key == "request_kind":
+            add(_("Request"), _choice(RequestKind, value), bare=True)
+        elif key == "status":
+            add(_("Status"), _choice(DataRequestStatus, value))
+        elif key == "policy_version":
+            add(_("Version"), value)
         elif key == "filters" and isinstance(value, dict):
             add(_("Filters"), _filters(value))
         elif value not in (None, "", [], {}):
