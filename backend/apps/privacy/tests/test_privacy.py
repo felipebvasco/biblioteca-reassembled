@@ -283,6 +283,9 @@ def test_member_sees_own_requests_only(library, member):
     assert [r["id"] for r in body["requests"]] == [mine.pk]
     assert body["can_request"] is True
     assert len(body["kinds"]) == 10
+    required = {k["value"]: k["description_required"] for k in body["kinds"]}
+    assert required["access"] is False
+    assert required["correction"] is True
 
 
 # --- Policy ---------------------------------------------------------------------------------

@@ -80,7 +80,14 @@ class LibraryPrivacy(LibraryScopedMixin, APIView):
                 "accepted_at": consent.accepted_at if consent else None,
                 "is_member": active_memberships(request.user).filter(library=library).exists(),
                 "can_request": can_request,
-                "kinds": [{"value": v, "label": str(label)} for v, label in RequestKind.choices],
+                "kinds": [
+                    {
+                        "value": value,
+                        "label": str(label),
+                        "description_required": value not in services.DESCRIPTION_OPTIONAL,
+                    }
+                    for value, label in RequestKind.choices
+                ],
                 "requests": MyRequestSerializer(requests, many=True).data,
             }
         )
