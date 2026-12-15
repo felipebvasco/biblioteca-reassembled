@@ -593,6 +593,7 @@ class ItemQueue(StaffMixin, APIView):
                 Action.PERSONAL_DATA_VIEWED,
                 request=request._request,
                 library=self.get_library(),
+                target=item,
                 view="queue",
                 user_ids=sorted({reservation.member_id for reservation in line}),
             )

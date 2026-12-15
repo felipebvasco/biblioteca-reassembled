@@ -17,9 +17,9 @@ from . import viewer
 from .log import record
 from .models import Action, AuditEvent
 
-# Changing filters or pages does not add a record each time: one per person per window.
 VIEW_RECORD_WINDOW = timedelta(minutes=10)
 FILTER_KEYS = ("start", "end", "category", "action", "person")
+PLATFORM_FILTER_KEYS = ("start", "end", "category")
 
 
 class AuditPagination(PageNumberPagination):
@@ -27,21 +27,20 @@ class AuditPagination(PageNumberPagination):
 
 
 def record_view(request: Request, library) -> None:
-    """Who opened the audit log, at most once per person and place every 10 minutes."""
-    recent = AuditEvent.objects.filter(
+    """Who opened the audit log and with which filters. Turning pages, or the same filters
+    again within 10 minutes, adds no record; any other filter (a person searched) does."""
+    keys = FILTER_KEYS if library is not None else PLATFORM_FILTER_KEYS
+    filters = {key: request.query_params.get(key, "").strip() for key in keys}
+    filters = {key: value for key, value in filters.items() if value}
+    repeated = AuditEvent.objects.filter(
         action=Action.AUDIT_VIEWED,
         actor=request.user,
         library=library,
         created_at__gte=timezone.now() - VIEW_RECORD_WINDOW,
+        metadata__filters=filters,
     )
-    if not recent.exists():
-        filters = {key: request.query_params.get(key, "") for key in FILTER_KEYS}
-        record(
-            Action.AUDIT_VIEWED,
-            request=request._request,
-            library=library,
-            filters={key: value for key, value in filters.items() if value},
-        )
+    if not repeated.exists():
+        record(Action.AUDIT_VIEWED, request=request._request, library=library, filters=filters)
 
 
 class AuditLogMixin:

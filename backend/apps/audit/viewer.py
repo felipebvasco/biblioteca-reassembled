@@ -89,17 +89,36 @@ def _category_q(key: str) -> Q:
     return match
 
 
+# Actions recorded with no library (a person's own account): never in a library's log, so
+# never offered in its filter. Photo removal is recorded with a library when staff do it.
+ACCOUNT_ACTIONS = frozenset(
+    {
+        Action.ACCOUNT_ANONYMIZED,
+        Action.DATA_EXPORTED,
+        Action.DELETION_CANCELLED,
+        Action.DELETION_REQUESTED,
+        Action.EMAIL_CHANGED,
+        Action.EMAIL_CHANGE_REQUESTED,
+        Action.GUARDIAN_REMOVED,
+        Action.PHOTO_ADDED,
+        Action.PROFILE_UPDATED,
+    }
+)
+
 PLATFORM_CATEGORIES: dict[str, Q] = {
+    # Library lifecycle is only ever done by platform admins: no condition on the actor, so the
+    # history stays if an admin account is removed. Of the staff added, only first owners
+    # (added by an admin when creating the library; older records: an owner added by an admin).
     "libraries": Q(
         action__in=(
             Action.LIBRARY_CREATED,
             Action.LIBRARY_UPDATED,
             Action.LIBRARY_SUSPENDED,
             Action.LIBRARY_REACTIVATED,
-            Action.STAFF_ADDED,
-        ),
-        actor__is_superuser=True,
-    ),
+        )
+    )
+    | Q(action=Action.STAFF_ADDED, metadata__first_owner=True)
+    | Q(action=Action.STAFF_ADDED, metadata__role="owner", actor__is_superuser=True),
     "legal": Q(action=Action.LEGAL_DOCUMENT_PUBLISHED),
     "access": Q(
         action__in=(Action.LOGIN, Action.LOGOUT, Action.PASSWORD_CHANGED, Action.AUDIT_VIEWED),
@@ -119,7 +138,7 @@ def filter_options(platform: bool = False) -> list[dict]:
     grouped: dict[str, list[dict]] = defaultdict(list)
     for value, label in Action.choices:
         key = category_of(value)
-        if key:
+        if key and value not in ACCOUNT_ACTIONS:
             grouped[key].append({"value": value, "label": str(label)})
     return [
         {"value": key, "label": category_label(key), "actions": grouped[key]} for key in CATEGORIES
@@ -319,14 +338,14 @@ def actor_roles(library, events: list[AuditEvent]) -> dict[int, str]:
     if not actor_ids:
         return {}
     roles = dict(
-        LibraryStaff.objects.filter(library=library, user_id__in=actor_ids).values_list(
-            "user_id", "role"
-        )
+        LibraryStaff.objects.filter(
+            library=library, user_id__in=actor_ids, is_active=True
+        ).values_list("user_id", "role")
     )
     members = set(
-        LibraryMember.objects.filter(library=library, user_id__in=actor_ids).values_list(
-            "user_id", flat=True
-        )
+        LibraryMember.objects.filter(
+            library=library, user_id__in=actor_ids, is_active=True
+        ).values_list("user_id", flat=True)
     )
     return {pk: roles.get(pk) or ("member" if pk in members else "") for pk in actor_ids}
 
@@ -390,15 +409,18 @@ def _model_for(action: str):
 
 
 def _field_name(model, name: str) -> str:
-    if model is None:
-        return name
+    """The field's name as the forms show it; a key that is no field reads as words."""
     try:
         return str(model._meta.get_field(name).verbose_name)
-    except Exception:  # noqa: BLE001 - a field renamed or removed since the event was written
-        return name
+    except Exception:  # noqa: BLE001 - no model, or a field renamed or removed since
+        return name.replace("_", " ")
 
 
 def _value(value) -> str:
+    if isinstance(value, list):
+        return ", ".join(_value(item) for item in value) or "—"
+    if isinstance(value, dict):
+        return ", ".join(f"{k.replace('_', ' ')}: {_value(v)}" for k, v in value.items()) or "—"
     if isinstance(value, bool):
         return _yes_no(value)
     if value is None or value == "":
@@ -406,6 +428,20 @@ def _value(value) -> str:
     if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         return _day(value)
     return str(value)
+
+
+def _week(days: list) -> str:
+    """[[0, "08:00", "18:00"], [6, None, None]] → "Monday 08:00–18:00, Sunday closed"."""
+    from apps.libraries.models import Weekday
+
+    parts = []
+    for entry in days:
+        if not isinstance(entry, list) or len(entry) != 3:
+            continue
+        weekday, opens, closes = entry
+        name = _choice(Weekday, weekday)
+        parts.append(f"{name} {opens}–{closes}" if opens and closes else f"{name} {_('closed')}")
+    return ", ".join(parts) or "—"
 
 
 def _screen(view: str) -> str:
@@ -434,12 +470,30 @@ def _people(ids: list[int], names: dict[int, str]) -> tuple[str, str]:
     return ", ".join(shown), count
 
 
+# Every metadata key details() names itself. Other keys must be fields of _model_for(action)
+# (rules and profiles are recorded as their changed fields); a test checks every record() call.
+# The order lines are listed in (the database does not keep the keys' order).
+KEY_ORDER = (
+    "view", "screen", "report", "format", "filter", "start", "end",
+    "member", "user_ids", "fines",
+    "amount", "reason", "method", "condition", "role", "due_date", "by_staff",
+    "days", "date", "end_date", "opens", "closes", "for_holiday", "deadlines_moved",
+    "requests_cancelled", "lines_cancelled", "books", "magazines",
+    "copies", "numbers", "fields", "changes", "loan",
+    "guardian_authorized_in_person", "consent", "ends_on",
+    "old_number", "new_number", "first_owner", "filters",
+)  # fmt: skip
+HANDLED_KEYS = frozenset(KEY_ORDER)
+# Recorded only with no library (never shown to a library), or never shown at all.
+UNSHOWN_KEYS = frozenset({"attempted_cpf", "documents", "kind", "version"})
+
+
 def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
     """The event's metadata as labelled lines; each carries a shorter value for the table."""
     from apps.catalog.models import CopyCondition
     from apps.fines.models import FineReason, PaymentMethod
     from apps.libraries.models import StaffRole
-    from apps.loans.exports import _filter_label
+    from apps.loans.exports import filter_label
 
     meta = event.metadata
     lines: list[dict] = []
@@ -452,12 +506,16 @@ def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
 
     model = _model_for(event.action)
     special_day = event.action.startswith("libraries.special_day")
-    for key, value in meta.items():
+    rank = {key: index for index, key in enumerate(KEY_ORDER)}
+    for key in sorted(meta, key=lambda k: (rank.get(k, len(rank)), k)):
+        value = meta[key]
         if key in ("user_ids", "member"):
             ids = value if isinstance(value, list) else [value]
             full, count = _people([i for i in ids if isinstance(i, int)], names)
-            if full:
-                add(_("Members") if key == "user_ids" else _("Member"), full, count)
+            if full and key == "member":
+                add(_("Member"), full, bare=True)
+            elif full:
+                add(_("Members"), full, count)
         elif key in ("view", "screen"):
             add(_("Screen"), _screen(value), bare=True)
         elif key == "fines":
@@ -466,6 +524,24 @@ def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
             add(_("Amount"), _money(value), bare=True)
         elif key == "reason" and event.action == Action.FINE_CHARGED:
             add(_("Reason"), _choice(FineReason, value), bare=True)
+        elif key == "reason":
+            if value:
+                add(_("Reason"), value)
+        elif key == "days" and isinstance(value, list):
+            add(
+                _("Opening hours"),
+                _week(value),
+                ngettext("%(count)d day changed", "%(count)d days changed", len(value))
+                % {"count": len(value)},
+            )
+        elif key == "requests_cancelled":
+            add(_("Requests cancelled"), value)
+        elif key == "lines_cancelled":
+            add(_("Places in waiting lines cancelled"), value)
+        elif key == "books":
+            add(_("Books back on the general rule"), value)
+        elif key == "magazines":
+            add(_("Magazines back on the general rule"), value)
         elif key == "method":
             add(_("Payment method"), _choice(PaymentMethod, value), bare=True)
         elif key == "condition":
@@ -493,7 +569,7 @@ def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
         elif key == "format":
             add(_("Format"), str(value).upper(), bare=True)
         elif key == "filter":
-            add(_("Filter"), _filter_label(value) if value in LOAN_FILTERS else value)
+            add(_("Filter"), filter_label(value) if value in LOAN_FILTERS else value)
         elif key == "deadlines_moved":
             add(_("Deadlines moved"), value)
         elif key == "guardian_authorized_in_person":
@@ -503,7 +579,7 @@ def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
         elif key == "ends_on":
             add(_("Blocked until"), _day(value) if value else _("until lifted"))
         elif (
-            key in ("old_number", "new_number", "for_holiday")
+            key in ("old_number", "new_number", "for_holiday", "first_owner")
             or (key in ("start", "end") and event.action == Action.REPORT_EXPORTED)
             or (special_day and key in ("opens", "closes", "date", "end_date"))
         ):
@@ -511,7 +587,7 @@ def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
         elif key == "filters" and isinstance(value, dict):
             add(_("Filters"), _filters(value))
         elif value not in (None, "", [], {}):
-            add(_field_name(model, key), _value(value))
+            add(_field_name(model, key), _value(value))  # a model field (rules, profiles)
 
     if "old_number" in meta:
         add(_("Card number"), f"{_card(meta['old_number'])} → {_card(meta.get('new_number'))}")
@@ -573,7 +649,10 @@ def _platform_details(event: AuditEvent) -> list[dict]:
         lines.append((_("Version"), str(meta["version"])))
     if "fields" in meta:
         lines.append((_("Fields"), ", ".join(_field_name(Library, f) for f in meta["fields"])))
-    return [{"label": str(label), "value": value, "short": value} for label, value in lines]
+    return [
+        {"label": str(label), "value": value, "short": f"{label}: {value}"}
+        for label, value in lines
+    ]
 
 
 def browser(user_agent: str) -> str:
@@ -609,7 +688,12 @@ def rows(events: list[AuditEvent], *, library=None) -> list[dict]:
     for event in events:
         actor = event.actor
         who = None
-        if actor is not None:
+        # Platform staff are not the library's people: a library sees "Platform administration",
+        # not the admin's name, IP or browser.
+        hidden_admin = not platform and actor is not None and actor.is_superuser
+        if hidden_admin:
+            who = {"id": None, "name": _("Platform administration"), "role": "platform_admin"}
+        elif actor is not None:
             role = "platform_admin" if actor.is_superuser else roles.get(actor.pk, "")
             who = {"id": actor.pk, "name": actor.full_name, "role": role}
         lines = _platform_details(event) if platform else details(event, names)
@@ -626,8 +710,8 @@ def rows(events: list[AuditEvent], *, library=None) -> list[dict]:
                 "target": targets.get((event.target_type, event.target_id), ""),
                 "summary": " · ".join(line["short"] for line in lines[:3]),
                 "details": [{"label": line["label"], "value": line["value"]} for line in lines],
-                "ip": event.ip_address or "",
-                "browser": browser(event.user_agent),
+                "ip": "" if hidden_admin else event.ip_address or "",
+                "browser": "" if hidden_admin else browser(event.user_agent),
             }
         )
     return result

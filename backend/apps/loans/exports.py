@@ -24,7 +24,7 @@ from .models import LoanStatus
 FILTERS = ("all", "active", "requested", "soon", "overdue")
 
 
-def _filter_label(key: str) -> str:
+def filter_label(key: str) -> str:
     """The filter as named on the Empréstimos page, in the export's language."""
     labels = {
         "all": _("All"),
@@ -103,9 +103,9 @@ def loans_csv(loans, library, language: str | None) -> bytes:
 
 def loans_pdf(loans, library, filter_key: str, searched: bool, language: str | None) -> bytes:
     with translation.override(language or "pt-br"):
-        filter_label = _filter_label(filter_key)
+        shown_filter = filter_label(filter_key)
         if searched:
-            filter_label = f"{filter_label} + {_('search')}"
+            shown_filter = f"{shown_filter} + {_('search')}"
         styles = getSampleStyleSheet()
         title = ParagraphStyle("t", parent=styles["Title"], textColor=ACCENT, fontSize=16)
         body = ParagraphStyle("b", parent=styles["BodyText"], textColor=INK, fontSize=9, leading=12)
@@ -116,7 +116,7 @@ def loans_pdf(loans, library, filter_key: str, searched: bool, language: str | N
             Paragraph(
                 escape(
                     _("Filter: %(filter)s · generated on %(date)s")
-                    % {"filter": filter_label, "date": now}
+                    % {"filter": shown_filter, "date": now}
                 ),
                 body,
             ),

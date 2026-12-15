@@ -83,6 +83,7 @@ class PlatformLibraryListCreate(generics.ListCreateAPIView):
             library=library,
             target=staff,
             role=staff.role,
+            first_owner=True,  # shown in the platform's audit log; later staff are not
         )
         return Response(self.get_serializer(library).data, status=status.HTTP_201_CREATED)
 

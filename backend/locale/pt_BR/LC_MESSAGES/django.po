@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 18:12-0300\n"
+"POT-Creation-Date: 2026-12-15 18:23-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -190,8 +190,8 @@ msgstr "Motivo da recusa"
 msgid "Staff roles"
 msgstr "Funções na equipe"
 
-#: apps/accounts/export_pdf.py:167 apps/audit/viewer.py:474
-#: apps/audit/viewer.py:569
+#: apps/accounts/export_pdf.py:167 apps/audit/viewer.py:579
+#: apps/audit/viewer.py:674
 msgid "Role"
 msgstr "Função"
 
@@ -231,11 +231,11 @@ msgid "Fines"
 msgstr "Multas"
 
 #: apps/accounts/export_pdf.py:212 apps/accounts/export_pdf.py:228
-#: apps/audit/viewer.py:468
+#: apps/audit/viewer.py:556 apps/audit/viewer.py:558
 msgid "Reason"
 msgstr "Motivo"
 
-#: apps/accounts/export_pdf.py:212 apps/audit/viewer.py:466
+#: apps/accounts/export_pdf.py:212 apps/audit/viewer.py:554
 #: apps/reports/exports.py:154
 msgid "Amount"
 msgstr "Valor"
@@ -268,11 +268,11 @@ msgstr "Desbloqueado em"
 msgid "Terms accepted"
 msgstr "Termos aceitos"
 
-#: apps/accounts/export_pdf.py:243 apps/audit/viewer.py:571
+#: apps/accounts/export_pdf.py:243 apps/audit/viewer.py:676
 msgid "Document"
 msgstr "Documento"
 
-#: apps/accounts/export_pdf.py:243 apps/audit/viewer.py:573
+#: apps/accounts/export_pdf.py:243 apps/audit/viewer.py:678
 msgid "Version"
 msgstr "Versão"
 
@@ -964,247 +964,278 @@ msgstr "Termos e privacidade"
 msgid "Platform admins' access"
 msgstr "Acessos dos administradores da plataforma"
 
-#: apps/audit/viewer.py:142
+#: apps/audit/viewer.py:161
 msgid "Enter valid dates."
 msgstr "Informe datas válidas."
 
-#: apps/audit/viewer.py:144
+#: apps/audit/viewer.py:163
 msgid "The start date must be on or before the end date."
 msgstr "A data de início deve ser igual ou anterior à data de fim."
 
-#: apps/audit/viewer.py:204
+#: apps/audit/viewer.py:223
 msgid "reg. no."
 msgstr "tombo"
 
-#: apps/audit/viewer.py:235 apps/legal/models.py:20
+#: apps/audit/viewer.py:254 apps/legal/models.py:20
 msgid "version"
 msgstr "versão"
 
-#: apps/audit/viewer.py:284
+#: apps/audit/viewer.py:303
 msgid "General rule"
 msgstr "Regra geral"
 
-#: apps/audit/viewer.py:347
+#: apps/audit/viewer.py:366
 msgid "yes"
 msgstr "sim"
 
-#: apps/audit/viewer.py:347
+#: apps/audit/viewer.py:366
 msgid "no"
 msgstr "não"
 
-#: apps/audit/viewer.py:413
+#: apps/audit/viewer.py:443 apps/audit/viewer.py:634
+msgid "closed"
+msgstr "fechada"
+
+#: apps/audit/viewer.py:449
 msgid "Members page"
 msgstr "Página Membros"
 
-#: apps/audit/viewer.py:414
+#: apps/audit/viewer.py:450
 msgid "Approvals page"
 msgstr "Página Aprovações"
 
-#: apps/audit/viewer.py:415
+#: apps/audit/viewer.py:451
 msgid "Circulation desk: member panel"
 msgstr "Balcão: painel do membro"
 
-#: apps/audit/viewer.py:416
+#: apps/audit/viewer.py:452
 msgid "Library card"
 msgstr "Carteirinha"
 
-#: apps/audit/viewer.py:417
+#: apps/audit/viewer.py:453
 msgid "Library card (PDF)"
 msgstr "Carteirinha (PDF)"
 
-#: apps/audit/viewer.py:418
+#: apps/audit/viewer.py:454
 msgid "Dashboard: overdue now"
 msgstr "Painel: atrasados agora"
 
-#: apps/audit/viewer.py:419 apps/audit/viewer.py:492
+#: apps/audit/viewer.py:455 apps/audit/viewer.py:597
 msgid "Loans page"
 msgstr "Página Empréstimos"
 
-#: apps/audit/viewer.py:420
+#: apps/audit/viewer.py:456
 msgid "Waiting line of an item"
 msgstr "Fila de espera de um item"
 
-#: apps/audit/viewer.py:421
+#: apps/audit/viewer.py:457
 msgid "Fines page: awaiting confirmation"
 msgstr "Multas: aguardando confirmação"
 
-#: apps/audit/viewer.py:422
+#: apps/audit/viewer.py:458
 msgid "Fines page: open"
 msgstr "Multas: em aberto"
 
-#: apps/audit/viewer.py:423
+#: apps/audit/viewer.py:459
 msgid "Fines page: open for 4+ weeks (with contact details)"
 msgstr "Multas: em aberto há 4+ semanas (com contato)"
 
-#: apps/audit/viewer.py:424
+#: apps/audit/viewer.py:460
 msgid "Fines page: open for 8+ weeks (with contact details)"
 msgstr "Multas: em aberto há 8+ semanas (com contato)"
 
-#: apps/audit/viewer.py:425
+#: apps/audit/viewer.py:461
 msgid "Fines page: settled"
 msgstr "Multas: encerradas"
 
-#: apps/audit/viewer.py:432
+#: apps/audit/viewer.py:468
 msgid "(account removed)"
 msgstr "(conta removida)"
 
-#: apps/audit/viewer.py:433
+#: apps/audit/viewer.py:469
 #, python-format
 msgid "%(count)d person"
 msgid_plural "%(count)d people"
 msgstr[0] "%(count)d pessoa"
 msgstr[1] "%(count)d pessoas"
 
-#: apps/audit/viewer.py:460
-msgid "Members"
-msgstr "Membros"
-
-#: apps/audit/viewer.py:460 apps/loans/exports.py:83
+#: apps/audit/viewer.py:546 apps/loans/exports.py:83
 #: apps/reports/exports.py:166 apps/reports/exports.py:324
 msgid "Member"
 msgstr "Membro"
 
-#: apps/audit/viewer.py:462
+#: apps/audit/viewer.py:548
+msgid "Members"
+msgstr "Membros"
+
+#: apps/audit/viewer.py:550
 msgid "Screen"
 msgstr "Tela"
 
-#: apps/audit/viewer.py:464
+#: apps/audit/viewer.py:552
 msgid "Fines listed"
 msgstr "Multas listadas"
 
-#: apps/audit/viewer.py:470 apps/reports/exports.py:154
+#: apps/audit/viewer.py:561
+msgid "Opening hours"
+msgstr "Horário de funcionamento"
+
+#: apps/audit/viewer.py:563
+#, python-format
+msgid "%(count)d day changed"
+msgid_plural "%(count)d days changed"
+msgstr[0] "%(count)d dia alterado"
+msgstr[1] "%(count)d dias alterados"
+
+#: apps/audit/viewer.py:567
+msgid "Requests cancelled"
+msgstr "Pedidos cancelados"
+
+#: apps/audit/viewer.py:569
+msgid "Places in waiting lines cancelled"
+msgstr "Lugares em filas cancelados"
+
+#: apps/audit/viewer.py:571
+msgid "Books back on the general rule"
+msgstr "Livros de volta à regra geral"
+
+#: apps/audit/viewer.py:573
+msgid "Magazines back on the general rule"
+msgstr "Revistas de volta à regra geral"
+
+#: apps/audit/viewer.py:575 apps/reports/exports.py:154
 msgid "Payment method"
 msgstr "Forma de pagamento"
 
 #
-#: apps/audit/viewer.py:472
+#: apps/audit/viewer.py:577
 msgid "Condition"
 msgstr "Estado"
 
 #
 #
 #
-#: apps/audit/viewer.py:476
+#: apps/audit/viewer.py:581
 msgid "New due date"
 msgstr "Novo prazo"
 
-#: apps/audit/viewer.py:478
+#: apps/audit/viewer.py:583
 msgid "Done by"
 msgstr "Feito por"
 
-#: apps/audit/viewer.py:478
+#: apps/audit/viewer.py:583
 msgid "staff"
 msgstr "equipe"
 
-#: apps/audit/viewer.py:478
+#: apps/audit/viewer.py:583
 msgid "the member"
 msgstr "o próprio membro"
 
-#: apps/audit/viewer.py:480
+#: apps/audit/viewer.py:585
 msgid "Copies"
 msgstr "Exemplares"
 
-#: apps/audit/viewer.py:482
+#: apps/audit/viewer.py:587
 msgid "Registration numbers"
 msgstr "Tombos"
 
-#: apps/audit/viewer.py:484 apps/audit/viewer.py:575
+#: apps/audit/viewer.py:589 apps/audit/viewer.py:680
 msgid "Fields"
 msgstr "Campos"
 
-#: apps/audit/viewer.py:490
+#: apps/audit/viewer.py:595
 msgid "Loan"
 msgstr "Empréstimo"
 
-#: apps/audit/viewer.py:492
+#: apps/audit/viewer.py:597
 msgid "Report"
 msgstr "Relatório"
 
-#: apps/audit/viewer.py:492
+#: apps/audit/viewer.py:597
 msgid "Dashboard"
 msgstr "Painel"
 
-#: apps/audit/viewer.py:494
+#: apps/audit/viewer.py:599
 msgid "Format"
 msgstr "Formato"
 
-#: apps/audit/viewer.py:496
+#: apps/audit/viewer.py:601
 msgid "Filter"
 msgstr "Filtro"
 
-#: apps/audit/viewer.py:498
+#: apps/audit/viewer.py:603
 msgid "Deadlines moved"
 msgstr "Prazos movidos"
 
-#: apps/audit/viewer.py:500
+#: apps/audit/viewer.py:605
 msgid "Guardian authorized in person"
 msgstr "Responsável autorizou presencialmente"
 
-#: apps/audit/viewer.py:502
+#: apps/audit/viewer.py:607
 msgid "Consent given"
 msgstr "Consentimento dado"
 
-#: apps/audit/viewer.py:504
+#: apps/audit/viewer.py:609
 msgid "Blocked until"
 msgstr "Bloqueado até"
 
-#: apps/audit/viewer.py:504
+#: apps/audit/viewer.py:609
 msgid "until lifted"
 msgstr "até ser desbloqueado"
 
-#: apps/audit/viewer.py:512
+#: apps/audit/viewer.py:617
 msgid "Filters"
 msgstr "Filtros"
 
-#: apps/audit/viewer.py:517
+#: apps/audit/viewer.py:622
 msgid "Card number"
 msgstr "Número da carteirinha"
 
-#: apps/audit/viewer.py:519 apps/reports/exports.py:264
+#: apps/audit/viewer.py:624 apps/reports/exports.py:264
 msgid "Period"
 msgstr "Período"
 
-#: apps/audit/viewer.py:525
+#: apps/audit/viewer.py:630
 msgid "holiday, closed"
 msgstr "feriado, fechada"
 
-#: apps/audit/viewer.py:529
-msgid "closed"
-msgstr "fechada"
-
-#: apps/audit/viewer.py:531
+#: apps/audit/viewer.py:636
 msgid "Days"
 msgstr "Dias"
 
-#: apps/audit/viewer.py:532
+#: apps/audit/viewer.py:637
 msgid "Hours"
 msgstr "Horário"
 
-#: apps/audit/viewer.py:540
+#: apps/audit/viewer.py:645
 msgctxt "date filter"
 msgid "From"
 msgstr "De"
 
-#: apps/audit/viewer.py:541
+#: apps/audit/viewer.py:646
 msgctxt "date filter"
 msgid "To"
 msgstr "Até"
 
-#: apps/audit/viewer.py:542
+#: apps/audit/viewer.py:647
 msgid "Category"
 msgstr "Categoria"
 
-#: apps/audit/viewer.py:543
+#: apps/audit/viewer.py:648
 msgid "Action"
 msgstr "Ação"
 
-#: apps/audit/viewer.py:544
+#: apps/audit/viewer.py:649
 msgid "Person"
 msgstr "Pessoa"
 
-#: apps/audit/viewer.py:558
+#: apps/audit/viewer.py:663
 msgid "none"
 msgstr "nenhum"
+
+#: apps/audit/viewer.py:721
+msgid "Platform administration"
+msgstr "Administração da plataforma"
 
 #: apps/catalog/magazine_views.py:281 apps/catalog/views.py:345
 #: apps/libraries/card_views.py:125
@@ -2138,7 +2169,7 @@ msgstr ""
 "Pague suas multas antes de sair (ou aguarde a confirmação do pagamento "
 "online)."
 
-#: apps/libraries/views.py:187
+#: apps/libraries/views.py:188
 msgid ""
 "Request sent. Go to the library with your legal guardian so the staff can "
 "approve it."
