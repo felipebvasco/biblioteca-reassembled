@@ -3,8 +3,10 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Count, F, Min, Q
 from django.db.models.functions import Coalesce
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
@@ -23,7 +25,7 @@ from apps.libraries.serializers import MemberBlockSerializer
 from apps.libraries.services import RuleViolation
 from apps.libraries.views import LibraryScopedMixin, rule_error
 
-from . import services
+from . import exports, services
 from .models import (
     Loan,
     LoanRuleProfile,
@@ -370,52 +372,102 @@ class CirculationOverview(StaffMixin, APIView):
         )
 
 
+def library_loans(library, params) -> tuple:
+    """Open loans and requests of the Empréstimos page, filtered and searched as on screen,
+    most urgent first, plus the count per filter. Shared by the page and its exports."""
+    today = timezone.localdate()
+    open_loans = loans_qs().filter(library=library).filter(open_loan_q())
+    on_loan = Q(status=LoanStatus.ACTIVE)
+    groups = {
+        "all": Q(),
+        "active": on_loan,
+        "requested": Q(status=LoanStatus.REQUESTED),
+        "soon": on_loan & Q(due_date__gte=today, due_date__lte=today + timedelta(days=2)),
+        "overdue": on_loan & Q(due_date__lt=today),
+    }
+    counts = {key: open_loans.filter(match).count() for key, match in groups.items()}
+
+    loans = open_loans.filter(groups.get(params.get("status", "all"), Q()))
+    query = params.get("q", "").strip()
+    if query:
+        digits = "".join(c for c in query if c.isdigit())
+        match = (
+            Q(member__full_name__icontains=query)
+            | Q(copy__book__title__icontains=query)
+            | Q(copy__issue__magazine__title__icontains=query)
+        )
+        if digits:
+            match |= Q(copy__registration_number=int(digits))
+            if len(digits) >= 3:
+                match |= Q(member__cpf__startswith=digits)
+        loans = loans.filter(match)
+    # Requests sort by their pickup deadline, loans by their due date.
+    loans = loans.annotate(key_date=Coalesce("due_date", "hold_until")).order_by(
+        "key_date", "member__full_name", "id"
+    )
+    return loans, counts
+
+
 class LibraryLoans(StaffMixin, APIView):
     """Every open loan and request of the library, most urgent first, with filters."""
-
-    FILTERS = ("all", "active", "requested", "soon", "overdue")
 
     def get(self, request: Request, library_id: int) -> Response:
         from apps.catalog.views import BookPagination
 
         library = self.get_library()
-        today = timezone.localdate()
-        open_loans = loans_qs().filter(library=library).filter(open_loan_q())
-        on_loan = Q(status=LoanStatus.ACTIVE)
-        groups = {
-            "all": Q(),
-            "active": on_loan,
-            "requested": Q(status=LoanStatus.REQUESTED),
-            "soon": on_loan & Q(due_date__gte=today, due_date__lte=today + timedelta(days=2)),
-            "overdue": on_loan & Q(due_date__lt=today),
-        }
-        counts = {key: open_loans.filter(match).count() for key, match in groups.items()}
-
-        params = request.query_params
-        chosen = params.get("status", "all")
-        loans = open_loans.filter(groups.get(chosen, Q()))
-        query = params.get("q", "").strip()
-        if query:
-            digits = "".join(c for c in query if c.isdigit())
-            match = (
-                Q(member__full_name__icontains=query)
-                | Q(copy__book__title__icontains=query)
-                | Q(copy__issue__magazine__title__icontains=query)
-            )
-            if digits:
-                match |= Q(copy__registration_number=int(digits))
-                if len(digits) >= 3:
-                    match |= Q(member__cpf__startswith=digits)
-            loans = loans.filter(match)
-        # Requests sort by their pickup deadline, loans by their due date.
-        loans = loans.annotate(key_date=Coalesce("due_date", "hold_until")).order_by(
-            "key_date", "member__full_name", "id"
-        )
+        loans, counts = library_loans(library, request.query_params)
         paginator = BookPagination()
         paginator.page_size = 50
         page = paginator.paginate_queryset(loans, request, view=self)
         response = paginator.get_paginated_response(StaffLoanSerializer(page, many=True).data)
         response.data["counts"] = counts
+        return response
+
+
+class LibraryLoansExport(StaffMixin, APIView):
+    """The Empréstimos page as ?kind=csv|pdf, with the filter and search shown on screen."""
+
+    FILTER_LABELS = {
+        "all": _("All"),
+        "active": _("On loan"),
+        "requested": _("Waiting for pickup"),
+        "soon": _("Due within 2 days"),
+        "overdue": _("Overdue"),
+    }
+
+    def get(self, request: Request, library_id: int) -> HttpResponse | Response:
+        library = self.get_library()
+        kind = request.query_params.get("kind", "csv")
+        if kind not in ("csv", "pdf"):
+            return Response({"detail": "kind"}, status=status.HTTP_400_BAD_REQUEST)
+        chosen = request.query_params.get("status", "all")
+        if chosen not in self.FILTER_LABELS:
+            chosen = "all"
+        loans, _counts = library_loans(library, request.query_params)
+        loans = list(loans)
+        language = request.user.language or None
+        if kind == "csv":
+            content = exports.loans_csv(loans, library, language)
+            content_type = "text/csv; charset=utf-8"
+        else:
+            label = str(self.FILTER_LABELS[chosen])
+            if request.query_params.get("q", "").strip():
+                label = f"{label} + {_('search')}"
+            content = exports.loans_pdf(loans, library, label, language)
+            content_type = "application/pdf"
+        # The search text is not logged: it may hold part of a CPF.
+        record(
+            Action.REPORT_EXPORTED,
+            request=request._request,
+            library=library,
+            report="loans",
+            format=kind,
+            filter=chosen,
+            user_ids=sorted({loan.member_id for loan in loans}),
+        )
+        stamp = timezone.localdate().isoformat()
+        response = HttpResponse(content, content_type=content_type)
+        response["Content-Disposition"] = f'attachment; filename="emprestimos-{stamp}.{kind}"'
         return response
 
 

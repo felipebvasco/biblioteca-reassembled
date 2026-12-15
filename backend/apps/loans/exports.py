@@ -1,0 +1,128 @@
+"""The staff Empréstimos page as CSV (opens in Excel in Portuguese) or PDF (to print).
+
+Member name and card number only, never CPF or contact data.
+"""
+
+import csv
+from io import BytesIO, StringIO
+
+from django.utils import formats, timezone, translation
+from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+from apps.core.pdf import ACCENT, INK, data_table
+from apps.libraries.models import LibraryCard
+
+from .models import LoanStatus
+
+
+def _date(value) -> str:
+    return formats.date_format(value, "SHORT_DATE_FORMAT") if value else ""
+
+
+def export_rows(loans, library) -> list[list[str]]:
+    loans = list(loans)
+    cards = dict(
+        LibraryCard.objects.filter(
+            library=library,
+            revoked_at__isnull=True,
+            user_id__in={loan.member_id for loan in loans},
+        ).values_list("user_id", "number")
+    )
+    today = timezone.localdate()
+    rows = []
+    for loan in loans:
+        copy = loan.copy
+        item = copy.book.title if copy.book_id else f"{copy.issue.magazine.title} · {copy.issue}"
+        number = cards.get(loan.member_id, "")
+        requested = loan.status == LoanStatus.REQUESTED
+        late = (
+            (today - loan.due_date).days
+            if loan.status == LoanStatus.ACTIVE and loan.due_date and loan.due_date < today
+            else 0
+        )
+        rows.append(
+            [
+                loan.member.full_name,
+                f"{number[:4]} {number[4:]}" if number else "",
+                item,
+                str(copy.registration_number),
+                str(LoanStatus(loan.status).label),
+                "" if requested else _date(timezone.localdate(loan.picked_up_at)),
+                _date(loan.hold_until if requested else loan.due_date),
+                str(late) if late else "",
+            ]
+        )
+    return rows
+
+
+def header() -> list[str]:
+    return [
+        _("Member"),
+        pgettext("library card", "Card"),
+        _("Item"),
+        _("Registration number"),
+        _("Status"),
+        _("Picked up on"),
+        _("Due date / pick up by"),
+        _("Days late"),
+    ]
+
+
+def loans_csv(loans, library, language: str | None) -> bytes:
+    with translation.override(language or "pt-br"):
+        buffer = StringIO()
+        # ";" and a BOM: Excel set to Portuguese opens the file with the right columns and accents.
+        writer = csv.writer(buffer, delimiter=";")
+        writer.writerow(header())
+        writer.writerows(export_rows(loans, library))
+        return ("﻿" + buffer.getvalue()).encode("utf-8")
+
+
+def loans_pdf(loans, library, filter_label: str, language: str | None) -> bytes:
+    with translation.override(language or "pt-br"):
+        styles = getSampleStyleSheet()
+        title = ParagraphStyle("t", parent=styles["Title"], textColor=ACCENT, fontSize=16)
+        body = ParagraphStyle("b", parent=styles["BodyText"], textColor=INK, fontSize=9, leading=12)
+        small = ParagraphStyle("s", parent=body, fontSize=8, leading=10)
+        now = formats.date_format(timezone.localtime(), "SHORT_DATETIME_FORMAT")
+        story = [
+            Paragraph(f"{library.name} · {_('Loans')}", title),
+            Paragraph(
+                _("Filter: %(filter)s · generated on %(date)s")
+                % {"filter": filter_label, "date": now},
+                body,
+            ),
+            Spacer(1, 3 * mm),
+            data_table(
+                header(),
+                export_rows(loans, library),
+                [50, 22, 80, 18, 28, 22, 26, 15],
+                small,
+                _("No loans match this filter."),
+            ),
+            Spacer(1, 4 * mm),
+            Paragraph(
+                _(
+                    "Contains personal data (member names). For the library's internal use only, "
+                    "as provided for in the LGPD."
+                ),
+                small,
+            ),
+        ]
+        buffer = BytesIO()
+        SimpleDocTemplate(
+            buffer,
+            pagesize=landscape(A4),
+            leftMargin=12 * mm,
+            rightMargin=12 * mm,
+            topMargin=12 * mm,
+            bottomMargin=12 * mm,
+            title=_("Loans"),
+            author="Hub dos Livros",
+        ).build(story)
+        return buffer.getvalue()

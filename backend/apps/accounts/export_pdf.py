@@ -2,21 +2,16 @@
 
 from datetime import date, datetime
 from io import BytesIO
-from xml.sax.saxutils import escape
 
 from django.utils import formats, translation
 from django.utils.translation import gettext as _
-from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table
 
 from apps.core.mail import format_phone
-
-INK = HexColor("#1F2232")
-ACCENT = HexColor("#8E5F5B")
-LINE = HexColor("#E3BAC6")
+from apps.core.pdf import ACCENT, INK, data_table
 
 
 def _date(value: str | None) -> str:
@@ -68,24 +63,7 @@ def export_pdf(data: dict, language: str | None) -> bytes:
         def table(
             header: list[str], rows: list[list[str]], widths: list[float]
         ) -> Table | Paragraph:
-            if not rows:
-                return Paragraph(_("Nothing recorded."), small)
-            cells = [[Paragraph(f"<b>{escape(h)}</b>", small) for h in header]] + [
-                [Paragraph(escape(str(c)), small) for c in row] for row in rows
-            ]
-            t = Table(cells, colWidths=[w * mm for w in widths], repeatRows=1)
-            t.setStyle(
-                TableStyle(
-                    [
-                        ("LINEBELOW", (0, 0), (-1, 0), 0.8, ACCENT),
-                        ("LINEBELOW", (0, 1), (-1, -1), 0.3, LINE),
-                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                        ("LEFTPADDING", (0, 0), (-1, -1), 3),
-                        ("RIGHTPADDING", (0, 0), (-1, -1), 3),
-                    ]
-                )
-            )
-            return t
+            return data_table(header, rows, widths, small, _("Nothing recorded."))
 
         a = data["account"]
         address = a["address"]
