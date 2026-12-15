@@ -128,7 +128,8 @@
       "fines": "Multas em aberto, pagamentos online para confirmar e perdões.",
       "preferences": "Idioma, tema e quais e-mails você quer receber.",
       "profile": "Seus dados, uma cópia deles e a exclusão da conta.",
-      "dashboard": "Números da biblioteca, gráficos e relatórios em PDF e Excel."
+      "dashboard": "Números da biblioteca, gráficos e relatórios em PDF e Excel.",
+      "audit": "Quem fez o quê na biblioteca, e quando."
     },
     "loansTitle": "Seus empréstimos",
     "loansActive_one": "{{count}} emprestado",
@@ -190,7 +191,8 @@
     "members": "Membros",
     "card": "Carteirinha",
     "profile": "Meu perfil",
-    "dashboard": "Painel"
+    "dashboard": "Painel",
+    "audit": "Auditoria"
   },
   "libraries": {
     "title": "Bibliotecas",
@@ -1211,5 +1213,48 @@
     "title": "Não foi possível abrir esta página",
     "text": "O Hub dos Livros pode ter sido atualizado. Recarregue a página para continuar.",
     "reload": "Recarregar"
+  },
+  "audit": {
+    "title": "Auditoria",
+    "intro": "Quem fez o quê nesta biblioteca, e quando. Os registros não podem ser alterados nem apagados e ficam guardados por 1 ano (LGPD e Marco Civil da Internet). Abrir esta página também fica registrado.",
+    "footnote": "Sem exportação: o log só pode ser consultado aqui. Ações que os membros fazem na própria conta (login, Meu perfil, baixar os próprios dados) não aparecem para a biblioteca.",
+    "platformTitle": "Auditoria da plataforma",
+    "platformIntro": "Bibliotecas criadas, alteradas, suspensas ou reativadas, primeiros proprietários convidados, termos e políticas publicados, e os acessos dos administradores da plataforma. Nenhum dado de membros das bibliotecas aparece aqui.",
+    "from": "De",
+    "to": "Até",
+    "category": "Categoria",
+    "allCategories": "Todas",
+    "action": "Ação",
+    "allActions": "Escolha uma categoria",
+    "allActionsInCategory": "Todas desta categoria",
+    "person": "Pessoa (quem fez)",
+    "personPlaceholder": "Nome de funcionário ou membro",
+    "clear": "Limpar filtros",
+    "loading": "Carregando o log de auditoria",
+    "count_one": "{{formatted}} registro · mais recentes primeiro",
+    "count_other": "{{formatted}} registros · mais recentes primeiro",
+    "none": "Nenhum registro no último ano.",
+    "noneFiltered": "Nenhum registro com esses filtros.",
+    "colWhen": "Data e hora",
+    "colWho": "Quem",
+    "colAction": "Ação",
+    "colAbout": "Sobre",
+    "colLibrary": "Biblioteca",
+    "colDetails": "Detalhes",
+    "colIp": "IP",
+    "colOpen": "Abrir",
+    "showDetails": "Mostrar detalhes",
+    "hideDetails": "Ocultar detalhes",
+    "browser": "Navegador",
+    "recordNumber": "Registro nº",
+    "system": "Sistema",
+    "automatic": "Automático",
+    "role": {
+      "owner": "Proprietário",
+      "manager": "Gerente",
+      "worker": "Funcionário",
+      "member": "Membro",
+      "platform_admin": "Plataforma"
+    }
   }
 }

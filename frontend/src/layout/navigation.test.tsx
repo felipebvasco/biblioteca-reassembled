@@ -51,7 +51,7 @@ describe('role-based navigation', () => {
         { library_id: 2, library_name: 'Bairro', role: 'worker', pending_requests: 0 },
       ],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações', 'Equipe', 'Painel', 'Configurações', 'Meu perfil', 'Preferências'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações', 'Equipe', 'Painel', 'Auditoria', 'Configurações', 'Meu perfil', 'Preferências'])
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Acessar como' }))
     await userEvent.click(await screen.findByText('Bairro · Funcionário'))
@@ -62,7 +62,7 @@ describe('role-based navigation', () => {
 
   it('the platform admin sees library management', async () => {
     renderAs({ is_platform_admin: true })
-    expect(await menuLinks()).toEqual(['Início', 'Gerenciar bibliotecas', 'Termos e privacidade', 'Meu perfil', 'Preferências'])
+    expect(await menuLinks()).toEqual(['Início', 'Gerenciar bibliotecas', 'Termos e privacidade', 'Auditoria', 'Meu perfil', 'Preferências'])
   })
 
   it('restores the saved context', async () => {

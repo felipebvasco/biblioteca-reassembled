@@ -43,6 +43,7 @@ function contextItems(context: AppContext): NavItem[] {
         home,
         { to: '/platform/libraries', labelKey: 'nav.platformLibraries' },
         { to: '/platform/legal', labelKey: 'nav.platformLegal' },
+        { to: '/platform/audit', labelKey: 'nav.audit' },
       ]
     case 'staff': {
       const items: NavItem[] = [
@@ -64,6 +65,7 @@ function contextItems(context: AppContext): NavItem[] {
       }
       if (context.role === 'owner' || context.role === 'manager') {
         items.push({ to: `/library/${context.libraryId}/dashboard`, labelKey: 'nav.dashboard' })
+        items.push({ to: `/library/${context.libraryId}/audit`, labelKey: 'nav.audit' })
         items.push({ to: `/library/${context.libraryId}/settings`, labelKey: 'nav.settings' })
       }
       return items

@@ -93,3 +93,9 @@ export const QrIcon = ({ size }: { size?: number }) => (
     <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
   </Icon>
 )
+
+export const ChevronDownIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="m6 9 6 6 6-6" />
+  </Icon>
+)

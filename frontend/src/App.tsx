@@ -15,6 +15,7 @@ import { LibrariesPage } from './pages/LibrariesPage'
 import { LibraryInfoPage } from './pages/LibraryInfoPage'
 import { LegalDocumentPage } from './pages/LegalDocumentPage'
 import { CirculationPage } from './pages/CirculationPage'
+import { LibraryAuditPage } from './pages/LibraryAuditPage'
 import { LibraryLoansPage } from './pages/LibraryLoansPage'
 import { MembersPage } from './pages/MembersPage'
 import { QueuesPage } from './pages/QueuesPage'
@@ -29,6 +30,7 @@ import { MyLoansPage } from './pages/MyLoansPage'
 import { MagazineDetailPage } from './pages/MagazineDetailPage'
 import { MagazineFormPage } from './pages/MagazineFormPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PlatformAuditPage } from './pages/PlatformAuditPage'
 import { PlatformLegalPage } from './pages/PlatformLegalPage'
 import { PlatformLibrariesPage } from './pages/PlatformLibrariesPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -88,6 +90,7 @@ export default function App() {
               }
             />
             <Route path="library/:libraryId/settings" element={<LibrarySettingsPage />} />
+            <Route path="library/:libraryId/audit" element={<LibraryAuditPage />} />
           </Route>
           <Route element={<RequireLibraryRole roles={['owner']} />}>
             <Route path="library/:libraryId/staff" element={<StaffPage />} />
@@ -95,6 +98,7 @@ export default function App() {
           <Route element={<RequirePlatformAdmin />}>
             <Route path="platform/libraries" element={<PlatformLibrariesPage />} />
             <Route path="platform/legal" element={<PlatformLegalPage />} />
+            <Route path="platform/audit" element={<PlatformAuditPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
