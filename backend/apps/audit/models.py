@@ -83,6 +83,7 @@ class Action(models.TextChoices):
     ACCOUNT_ANONYMIZED = "privacy.account_anonymized", _("Account anonymized")
     # Management
     REPORT_EXPORTED = "reports.exported", _("Report exported")
+    AUDIT_VIEWED = "audit.viewed", _("Audit log viewed")
 
 
 class AuditEvent(models.Model):

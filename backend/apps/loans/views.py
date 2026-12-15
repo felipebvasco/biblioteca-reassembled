@@ -419,6 +419,14 @@ class LibraryLoans(StaffMixin, APIView):
         paginator = BookPagination()
         paginator.page_size = 50
         page = paginator.paginate_queryset(loans, request, view=self)
+        if page:
+            record(
+                Action.PERSONAL_DATA_VIEWED,
+                request=request._request,
+                library=library,
+                view="loans",
+                user_ids=sorted({loan.member_id for loan in page}),
+            )
         response = paginator.get_paginated_response(StaffLoanSerializer(page, many=True).data)
         response.data["counts"] = counts
         return response
@@ -579,6 +587,15 @@ class ItemQueue(StaffMixin, APIView):
             .filter(status=ReservationStatus.WAITING, **{self.kind: item})
             .order_by("created_at", "id")
         )
+        line = list(line)
+        if line:
+            record(
+                Action.PERSONAL_DATA_VIEWED,
+                request=request._request,
+                library=self.get_library(),
+                view="queue",
+                user_ids=sorted({reservation.member_id for reservation in line}),
+            )
         return Response(StaffReservationSerializer(line, many=True).data)
 
 

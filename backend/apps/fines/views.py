@@ -97,13 +97,14 @@ class LibraryFines(StaffMixin, APIView):
         paginator = BookPagination()
         paginator.page_size = 50
         page = paginator.paginate_queryset(shown, request, view=self)
-        if with_contact and page:
+        if page:  # names on every list; phone and email on the aging lists
             record(
                 Action.PERSONAL_DATA_VIEWED,
                 request=request._request,
                 library=library,
                 view=f"fines.{chosen}",
                 fines=[fine.id for fine in page],
+                user_ids=sorted({fine.member_id for fine in page}),
             )
         data = StaffFineSerializer(page, many=True, context={"with_contact": with_contact}).data
         response = paginator.get_paginated_response(data)
