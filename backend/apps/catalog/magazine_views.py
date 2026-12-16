@@ -68,7 +68,9 @@ def with_magazine_counts(queryset):
 
 def with_issue_counts(queryset):
     active = Q(copies__is_active=True)
-    return queryset.annotate(
+    # Ordered explicitly: Django drops Meta.ordering from GROUP BY queries, so the
+    # annotation alone would return issues in no defined order instead of newest first.
+    return queryset.order_by(*Issue._meta.ordering).annotate(
         copies_total=Count("copies", filter=active, distinct=True),
         copies_available=Count(
             "copies",

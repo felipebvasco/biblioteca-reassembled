@@ -92,6 +92,30 @@ def test_staff_registers_magazine_and_issues_sharing_the_tombo(library, worker) 
     assert AuditEvent.objects.filter(action=Action.ISSUE_CREATED).exists()
 
 
+def test_issues_listed_newest_first(library, worker) -> None:
+    # Created out of order: the page must not follow creation order.
+    client = client_for(worker)
+    magazine_id = create_magazine(client, library).json()["id"]
+    created = {}
+    for number, year, month in (
+        ("101", 2026, 10),
+        ("99", 2025, 12),
+        ("102", 2026, 11),
+        ("100", 2026, 1),
+    ):
+        response = create_issue(client, library, magazine_id, number=number, year=year, month=month)
+        assert response.status_code == 201, response.data
+        created[number] = response.json()["id"]
+    hidden = reverse("issue-detail", args=[library.pk, created["100"]])
+    assert client.patch(hidden, {"is_active": False}, format="json").status_code == 200
+
+    url = reverse("magazine-detail", args=[library.pk, magazine_id])
+    staff_view = client.get(url).json()["issues"]
+    assert [i["number"] for i in staff_view] == ["102", "101", "100", "99"]
+    visitor_view = client_for(make_person(1)).get(url).json()["issues"]
+    assert [i["number"] for i in visitor_view] == ["102", "101", "99"]  # deactivated hidden
+
+
 def test_validation(library, worker) -> None:
     client = client_for(worker)
     bad = create_magazine(client, library, issn="1234-5678", age_rating="")
