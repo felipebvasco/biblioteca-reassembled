@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 18:23-0300\n"
+"POT-Creation-Date: 2026-12-15 19:05-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,13 +18,14 @@ msgstr ""
 msgid "Personal data"
 msgstr "Dados pessoais"
 
-#: apps/accounts/admin.py:28 apps/accounts/export_pdf.py:88
+#: apps/accounts/admin.py:28 apps/accounts/export_pdf.py:90
 msgid "Address"
 msgstr "Endereço"
 
-#: apps/accounts/admin.py:32 apps/accounts/export_pdf.py:150
-#: apps/accounts/export_pdf.py:182 apps/accounts/export_pdf.py:198
-#: apps/accounts/export_pdf.py:212 apps/loans/exports.py:87
+#: apps/accounts/admin.py:32 apps/accounts/export_pdf.py:152
+#: apps/accounts/export_pdf.py:184 apps/accounts/export_pdf.py:200
+#: apps/accounts/export_pdf.py:214 apps/accounts/export_pdf.py:277
+#: apps/audit/viewer.py:610 apps/loans/exports.py:87
 msgid "Status"
 msgstr "Situação"
 
@@ -90,222 +91,247 @@ msgstr "Entrar para cancelar"
 msgid "Account deletion cancelled - Hub dos Livros"
 msgstr "Exclusão da conta cancelada - Hub dos Livros"
 
-#: apps/accounts/export_pdf.py:66
+#: apps/accounts/export_pdf.py:68
 msgid "Nothing recorded."
 msgstr "Nada registrado."
 
-#: apps/accounts/export_pdf.py:71 apps/accounts/export_pdf.py:276
+#: apps/accounts/export_pdf.py:73 apps/accounts/export_pdf.py:315
 msgid "My data on Hub dos Livros"
 msgstr "Meus dados no Hub dos Livros"
 
-#: apps/accounts/export_pdf.py:73
+#: apps/accounts/export_pdf.py:75
 #, python-format
 msgid "Copy generated on %(date)s, as provided for in the LGPD (Art. 18)."
 msgstr "Cópia gerada em %(date)s, como prevê a LGPD (art. 18)."
 
-#: apps/accounts/export_pdf.py:78
+#: apps/accounts/export_pdf.py:80
 msgid "Account"
 msgstr "Conta"
 
-#: apps/accounts/export_pdf.py:80 apps/accounts/export_pdf.py:113
+#: apps/accounts/export_pdf.py:82 apps/accounts/export_pdf.py:115
 msgid "Data"
 msgstr "Dado"
 
-#: apps/accounts/export_pdf.py:80 apps/accounts/export_pdf.py:113
+#: apps/accounts/export_pdf.py:82 apps/accounts/export_pdf.py:115
 msgid "Value"
 msgstr "Valor"
 
-#: apps/accounts/export_pdf.py:82 apps/accounts/export_pdf.py:115
+#: apps/accounts/export_pdf.py:84 apps/accounts/export_pdf.py:117
 msgid "Full name"
 msgstr "Nome completo"
 
-#: apps/accounts/export_pdf.py:84 apps/accounts/export_pdf.py:118
+#: apps/accounts/export_pdf.py:86 apps/accounts/export_pdf.py:120
 msgid "Email"
 msgstr "E-mail"
 
-#: apps/accounts/export_pdf.py:85
+#: apps/accounts/export_pdf.py:87
 msgid "Birth date"
 msgstr "Data de nascimento"
 
-#: apps/accounts/export_pdf.py:86 apps/accounts/export_pdf.py:117
+#: apps/accounts/export_pdf.py:88 apps/accounts/export_pdf.py:119
 msgid "Phone"
 msgstr "Telefone"
 
-#: apps/accounts/export_pdf.py:102
+#: apps/accounts/export_pdf.py:104
 msgid "Card photo"
 msgstr "Foto da carteirinha"
 
-#: apps/accounts/export_pdf.py:102 apps/accounts/export_pdf.py:172
+#: apps/accounts/export_pdf.py:104 apps/accounts/export_pdf.py:174
 msgid "Yes"
 msgstr "Sim"
 
-#: apps/accounts/export_pdf.py:102 apps/accounts/export_pdf.py:172
+#: apps/accounts/export_pdf.py:104 apps/accounts/export_pdf.py:174
 msgid "No"
 msgstr "Não"
 
-#: apps/accounts/export_pdf.py:103
+#: apps/accounts/export_pdf.py:105
 msgid "Account created"
 msgstr "Conta criada em"
 
-#: apps/accounts/export_pdf.py:111 apps/accounts/models.py:155
+#: apps/accounts/export_pdf.py:113 apps/accounts/models.py:155
 msgid "Legal guardian"
 msgstr "Tutor(a) legal"
 
-#: apps/accounts/export_pdf.py:124 apps/audit/viewer.py:68
+#: apps/accounts/export_pdf.py:126 apps/audit/viewer.py:68
 msgid "Libraries"
 msgstr "Bibliotecas"
 
-#: apps/accounts/export_pdf.py:126 apps/accounts/export_pdf.py:150
-#: apps/accounts/export_pdf.py:167 apps/accounts/export_pdf.py:182
-#: apps/accounts/export_pdf.py:198 apps/accounts/export_pdf.py:212
-#: apps/accounts/export_pdf.py:228 apps/reports/exports.py:262
+#: apps/accounts/export_pdf.py:128 apps/accounts/export_pdf.py:152
+#: apps/accounts/export_pdf.py:169 apps/accounts/export_pdf.py:184
+#: apps/accounts/export_pdf.py:200 apps/accounts/export_pdf.py:214
+#: apps/accounts/export_pdf.py:230 apps/accounts/export_pdf.py:259
+#: apps/accounts/export_pdf.py:274 apps/reports/exports.py:262
 msgid "Library"
 msgstr "Biblioteca"
 
-#: apps/accounts/export_pdf.py:126 apps/accounts/export_pdf.py:198
+#: apps/accounts/export_pdf.py:128 apps/accounts/export_pdf.py:200
 msgid "Joined"
 msgstr "Entrada"
 
-#: apps/accounts/export_pdf.py:126
+#: apps/accounts/export_pdf.py:128
 msgid "Left"
 msgstr "Saída"
 
-#: apps/accounts/export_pdf.py:126 apps/fines/models.py:22
+#: apps/accounts/export_pdf.py:128 apps/fines/models.py:22
 msgid "Card"
 msgstr "Cartão"
 
-#: apps/accounts/export_pdf.py:148
+#: apps/accounts/export_pdf.py:150
 msgid "Requests to join"
 msgstr "Pedidos de entrada"
 
-#: apps/accounts/export_pdf.py:150
+#: apps/accounts/export_pdf.py:152 apps/accounts/export_pdf.py:278
 msgid "Requested"
 msgstr "Pedido em"
 
-#: apps/accounts/export_pdf.py:150
+#: apps/accounts/export_pdf.py:152
 msgid "Reason for refusal"
 msgstr "Motivo da recusa"
 
-#: apps/accounts/export_pdf.py:165
+#: apps/accounts/export_pdf.py:167
 msgid "Staff roles"
 msgstr "Funções na equipe"
 
-#: apps/accounts/export_pdf.py:167 apps/audit/viewer.py:579
-#: apps/audit/viewer.py:674
+#: apps/accounts/export_pdf.py:169 apps/audit/viewer.py:570
+#: apps/audit/viewer.py:671
 msgid "Role"
 msgstr "Função"
 
-#: apps/accounts/export_pdf.py:167
+#: apps/accounts/export_pdf.py:169
 msgid "Active"
 msgstr "Ativa"
 
-#: apps/accounts/export_pdf.py:180 apps/loans/exports.py:115
+#: apps/accounts/export_pdf.py:182 apps/loans/exports.py:115
 #: apps/loans/exports.py:148
 msgid "Loans"
 msgstr "Empréstimos"
 
-#: apps/accounts/export_pdf.py:182 apps/accounts/export_pdf.py:198
+#: apps/accounts/export_pdf.py:184 apps/accounts/export_pdf.py:200
 #: apps/loans/exports.py:85 apps/reports/exports.py:168
 msgid "Item"
 msgstr "Item"
 
-#: apps/accounts/export_pdf.py:182
+#: apps/accounts/export_pdf.py:184
 msgid "Picked up"
 msgstr "Retirado em"
 
-#: apps/accounts/export_pdf.py:182
+#: apps/accounts/export_pdf.py:184
 msgid "Due"
 msgstr "Prazo"
 
-#: apps/accounts/export_pdf.py:182 apps/loans/models.py:104
+#: apps/accounts/export_pdf.py:184 apps/loans/models.py:104
 msgid "Returned"
 msgstr "Devolvido"
 
-#: apps/accounts/export_pdf.py:196
+#: apps/accounts/export_pdf.py:198
 msgid "Waiting lines"
 msgstr "Filas de espera"
 
-#: apps/accounts/export_pdf.py:210 apps/audit/viewer.py:62
+#: apps/accounts/export_pdf.py:212 apps/audit/viewer.py:62
 #: apps/reports/exports.py:298
 msgid "Fines"
 msgstr "Multas"
 
-#: apps/accounts/export_pdf.py:212 apps/accounts/export_pdf.py:228
-#: apps/audit/viewer.py:556 apps/audit/viewer.py:558
+#: apps/accounts/export_pdf.py:214 apps/accounts/export_pdf.py:230
+#: apps/audit/viewer.py:546 apps/audit/viewer.py:549
 msgid "Reason"
 msgstr "Motivo"
 
-#: apps/accounts/export_pdf.py:212 apps/audit/viewer.py:554
+#: apps/accounts/export_pdf.py:214 apps/audit/viewer.py:544
 #: apps/reports/exports.py:154
 msgid "Amount"
 msgstr "Valor"
 
-#: apps/accounts/export_pdf.py:212
+#: apps/accounts/export_pdf.py:214
 msgid "Charged"
 msgstr "Cobrada em"
 
-#: apps/accounts/export_pdf.py:212
+#: apps/accounts/export_pdf.py:214
 msgid "Payment"
 msgstr "Pagamento"
 
-#: apps/accounts/export_pdf.py:226
+#: apps/accounts/export_pdf.py:228
 msgid "Blocks"
 msgstr "Bloqueios"
 
-#: apps/accounts/export_pdf.py:228
+#: apps/accounts/export_pdf.py:230
 msgid "Blocked"
 msgstr "Bloqueado em"
 
-#: apps/accounts/export_pdf.py:228
+#: apps/accounts/export_pdf.py:230
 msgid "Until"
 msgstr "Até"
 
-#: apps/accounts/export_pdf.py:228
+#: apps/accounts/export_pdf.py:230
 msgid "Lifted"
 msgstr "Desbloqueado em"
 
-#: apps/accounts/export_pdf.py:241 apps/audit/models.py:17
+#: apps/accounts/export_pdf.py:243 apps/audit/models.py:17
 msgid "Terms accepted"
 msgstr "Termos aceitos"
 
-#: apps/accounts/export_pdf.py:243 apps/audit/viewer.py:676
+#: apps/accounts/export_pdf.py:245 apps/audit/viewer.py:673
 msgid "Document"
 msgstr "Documento"
 
-#: apps/accounts/export_pdf.py:243 apps/audit/viewer.py:678
+#: apps/accounts/export_pdf.py:245 apps/accounts/export_pdf.py:259
+#: apps/audit/viewer.py:612 apps/audit/viewer.py:675
 msgid "Version"
 msgstr "Versão"
 
-#: apps/accounts/export_pdf.py:243
+#: apps/accounts/export_pdf.py:245 apps/accounts/export_pdf.py:259
 msgid "Accepted"
 msgstr "Aceito em"
 
-#: apps/accounts/export_pdf.py:243 apps/accounts/export_pdf.py:260
-#: apps/audit/models.py:117 apps/legal/models.py:69
+#: apps/accounts/export_pdf.py:245 apps/accounts/export_pdf.py:259
+#: apps/accounts/export_pdf.py:299 apps/audit/models.py:122
+#: apps/legal/models.py:69 apps/privacy/models.py:67
 msgid "IP address"
 msgstr "endereço IP"
 
-#: apps/accounts/export_pdf.py:246 apps/legal/models.py:8
+#: apps/accounts/export_pdf.py:248 apps/legal/models.py:8
 msgid "Terms of Use"
 msgstr "Termos de Uso"
 
-#: apps/accounts/export_pdf.py:246 apps/legal/models.py:9
+#: apps/accounts/export_pdf.py:248 apps/legal/models.py:9
 msgid "Privacy Policy"
 msgstr "Política de Privacidade"
 
-#: apps/accounts/export_pdf.py:255
+#: apps/accounts/export_pdf.py:257
+msgid "Library privacy policies accepted"
+msgstr "Políticas de privacidade de bibliotecas aceitas"
+
+#: apps/accounts/export_pdf.py:271
+msgid "Data requests to libraries"
+msgstr "Pedidos sobre dados feitos às bibliotecas"
+
+#: apps/accounts/export_pdf.py:275 apps/audit/viewer.py:608
+msgid "Request"
+msgstr "Pedido"
+
+#
+#
+#: apps/accounts/export_pdf.py:276
+msgid "Description"
+msgstr "Descrição"
+
+#: apps/accounts/export_pdf.py:279
+msgid "Answer"
+msgstr "Resposta"
+
+#: apps/accounts/export_pdf.py:294
 msgid "Access records"
 msgstr "Registros de acesso"
 
-#: apps/accounts/export_pdf.py:257
+#: apps/accounts/export_pdf.py:296
 msgid "Kept for 1 year, as required by the Marco Civil da Internet (Art. 15)."
 msgstr "Guardados por 1 ano, como exige o Marco Civil da Internet (art. 15)."
 
-#: apps/accounts/export_pdf.py:260
+#: apps/accounts/export_pdf.py:299
 msgid "Date and time"
 msgstr "Data e hora"
 
-#: apps/accounts/export_pdf.py:260
+#: apps/accounts/export_pdf.py:299
 msgid "Event"
 msgstr "Evento"
 
@@ -326,6 +352,7 @@ msgid "full name"
 msgstr "nome completo"
 
 #: apps/accounts/models.py:68 apps/accounts/models.py:170
+#: apps/privacy/models.py:88
 msgid "email"
 msgstr "e-mail"
 
@@ -334,7 +361,7 @@ msgid "birth date"
 msgstr "data de nascimento"
 
 #: apps/accounts/models.py:72 apps/accounts/models.py:169
-#: apps/libraries/models.py:13
+#: apps/libraries/models.py:13 apps/privacy/models.py:89
 msgid "phone"
 msgstr "telefone"
 
@@ -474,7 +501,7 @@ msgstr "Confirme que a foto pode ser usada nas suas carteirinhas."
 msgid "A photo was added to %(member)s's library card - Hub dos Livros"
 msgstr "Foto adicionada à carteirinha de %(member)s - Hub dos Livros"
 
-#: apps/accounts/privacy.py:163
+#: apps/accounts/privacy.py:176
 msgid "Deleted account"
 msgstr "Conta excluída"
 
@@ -482,59 +509,59 @@ msgstr "Conta excluída"
 msgid "Enter the guardian's full name."
 msgstr "Informe o nome completo do responsável."
 
-#: apps/accounts/serializers.py:173
+#: apps/accounts/serializers.py:192
 msgid "Accept the current Terms of Use and Privacy Policy to sign up."
 msgstr ""
 "Aceite os Termos de Uso e a Política de Privacidade atuais para se cadastrar."
 
-#: apps/accounts/serializers.py:181
+#: apps/accounts/serializers.py:200
 msgid "An account with this CPF already exists."
 msgstr "Já existe uma conta com este CPF."
 
-#: apps/accounts/serializers.py:187 apps/libraries/services.py:60
+#: apps/accounts/serializers.py:206 apps/libraries/services.py:60
 msgid "An account with this email already exists."
 msgstr "Já existe uma conta com este e-mail."
 
-#: apps/accounts/serializers.py:193
+#: apps/accounts/serializers.py:212
 msgid "Enter your full name."
 msgstr "Informe seu nome completo."
 
-#: apps/accounts/serializers.py:199
+#: apps/accounts/serializers.py:218
 msgid "Birth date cannot be in the future."
 msgstr "A data de nascimento não pode estar no futuro."
 
-#: apps/accounts/serializers.py:203
+#: apps/accounts/serializers.py:222
 #, python-format
 msgid "You must be at least %(age)d years old to register."
 msgstr "É preciso ter pelo menos %(age)d anos para se cadastrar."
 
-#: apps/accounts/serializers.py:237
+#: apps/accounts/serializers.py:256
 msgid "People under 18 must provide a legal guardian's details."
 msgstr "Menores de 18 anos precisam informar os dados de um responsável legal."
 
-#: apps/accounts/serializers.py:244
+#: apps/accounts/serializers.py:263
 msgid "The guardian must be another person."
 msgstr "O responsável deve ser outra pessoa."
 
-#: apps/accounts/serializers.py:246
+#: apps/accounts/serializers.py:265
 msgid "Use the guardian's own email, not yours."
 msgstr "Use o e-mail do próprio responsável, não o seu."
 
-#: apps/accounts/serializers.py:315
+#: apps/accounts/serializers.py:334
 msgid "Choose a valid state."
 msgstr "Escolha uma UF válida."
 
 #
-#: apps/accounts/serializers.py:325
+#: apps/accounts/serializers.py:344 apps/privacy/services.py:168
 msgid "This field is required."
 msgstr "Este campo é obrigatório."
 
 #
-#: apps/accounts/serializers.py:342
+#: apps/accounts/serializers.py:361
 msgid "This is already your email."
 msgstr "Este já é o seu e-mail."
 
-#: apps/accounts/serializers.py:344 apps/accounts/views.py:264
+#: apps/accounts/serializers.py:363 apps/accounts/views.py:264
 msgid "This email is already in use by another account."
 msgstr "Este e-mail já é usado por outra conta."
 
@@ -884,51 +911,72 @@ msgstr "Exclusão da conta cancelada"
 msgid "Account anonymized"
 msgstr "Conta anonimizada"
 
+#
+#: apps/audit/models.py:84
+msgid "Data request made"
+msgstr "Pedido sobre dados feito"
+
 #: apps/audit/models.py:85
+msgid "Data request updated"
+msgstr "Pedido sobre dados atualizado"
+
+#: apps/audit/models.py:86
+msgid "Library privacy policy published"
+msgstr "Política de privacidade da biblioteca publicada"
+
+#: apps/audit/models.py:87
+msgid "Library privacy policy accepted"
+msgstr "Política de privacidade da biblioteca aceita"
+
+#: apps/audit/models.py:88
+msgid "Data protection officer changed"
+msgstr "Encarregado de dados alterado"
+
+#: apps/audit/models.py:90
 msgid "Report exported"
 msgstr "Relatório exportado"
 
-#: apps/audit/models.py:86
+#: apps/audit/models.py:91
 msgid "Audit log viewed"
 msgstr "Log de auditoria consultado"
 
-#: apps/audit/models.py:96
+#: apps/audit/models.py:101
 msgid "date and time"
 msgstr "data e hora"
 
-#: apps/audit/models.py:99
+#: apps/audit/models.py:104
 msgid "actor"
 msgstr "autor"
 
-#: apps/audit/models.py:105
+#: apps/audit/models.py:110
 msgid "action"
 msgstr "ação"
 
-#: apps/audit/models.py:108 apps/libraries/models.py:30
+#: apps/audit/models.py:113 apps/libraries/models.py:30
 msgid "library"
 msgstr "biblioteca"
 
-#: apps/audit/models.py:114
+#: apps/audit/models.py:119
 msgid "target type"
 msgstr "tipo do alvo"
 
-#: apps/audit/models.py:115
+#: apps/audit/models.py:120
 msgid "target id"
 msgstr "id do alvo"
 
-#: apps/audit/models.py:118 apps/legal/models.py:70
+#: apps/audit/models.py:123 apps/legal/models.py:70 apps/privacy/models.py:68
 msgid "user agent"
 msgstr "navegador"
 
-#: apps/audit/models.py:119
+#: apps/audit/models.py:124
 msgid "details"
 msgstr "detalhes"
 
-#: apps/audit/models.py:122
+#: apps/audit/models.py:127
 msgid "audit event"
 msgstr "evento de auditoria"
 
-#: apps/audit/models.py:123
+#: apps/audit/models.py:128
 msgid "audit events"
 msgstr "eventos de auditoria"
 
@@ -972,264 +1020,277 @@ msgstr "Informe datas válidas."
 msgid "The start date must be on or before the end date."
 msgstr "A data de início deve ser igual ou anterior à data de fim."
 
-#: apps/audit/viewer.py:223
+#: apps/audit/viewer.py:224
 msgid "reg. no."
 msgstr "tombo"
 
-#: apps/audit/viewer.py:254 apps/legal/models.py:20
+#: apps/audit/viewer.py:256 apps/audit/viewer.py:311 apps/legal/models.py:20
+#: apps/privacy/models.py:23
 msgid "version"
 msgstr "versão"
 
-#: apps/audit/viewer.py:303
+#: apps/audit/viewer.py:305
 msgid "General rule"
 msgstr "Regra geral"
 
-#: apps/audit/viewer.py:366
+#: apps/audit/viewer.py:311
+msgid "Library privacy policy"
+msgstr "Política de privacidade da biblioteca"
+
+#: apps/audit/viewer.py:379
 msgid "yes"
 msgstr "sim"
 
-#: apps/audit/viewer.py:366
+#: apps/audit/viewer.py:379
 msgid "no"
 msgstr "não"
 
-#: apps/audit/viewer.py:443 apps/audit/viewer.py:634
+#: apps/audit/viewer.py:458 apps/audit/viewer.py:631
 msgid "closed"
 msgstr "fechada"
 
-#: apps/audit/viewer.py:449
+#: apps/audit/viewer.py:464
 msgid "Members page"
 msgstr "Página Membros"
 
-#: apps/audit/viewer.py:450
+#: apps/audit/viewer.py:465
 msgid "Approvals page"
 msgstr "Página Aprovações"
 
-#: apps/audit/viewer.py:451
+#: apps/audit/viewer.py:466
 msgid "Circulation desk: member panel"
 msgstr "Balcão: painel do membro"
 
-#: apps/audit/viewer.py:452
+#: apps/audit/viewer.py:467
 msgid "Library card"
 msgstr "Carteirinha"
 
-#: apps/audit/viewer.py:453
+#: apps/audit/viewer.py:468
 msgid "Library card (PDF)"
 msgstr "Carteirinha (PDF)"
 
-#: apps/audit/viewer.py:454
+#: apps/audit/viewer.py:469
 msgid "Dashboard: overdue now"
 msgstr "Painel: atrasados agora"
 
-#: apps/audit/viewer.py:455 apps/audit/viewer.py:597
+#: apps/audit/viewer.py:470 apps/audit/viewer.py:588
 msgid "Loans page"
 msgstr "Página Empréstimos"
 
-#: apps/audit/viewer.py:456
+#: apps/audit/viewer.py:471
 msgid "Waiting line of an item"
 msgstr "Fila de espera de um item"
 
-#: apps/audit/viewer.py:457
+#: apps/audit/viewer.py:472
 msgid "Fines page: awaiting confirmation"
 msgstr "Multas: aguardando confirmação"
 
-#: apps/audit/viewer.py:458
+#: apps/audit/viewer.py:473
 msgid "Fines page: open"
 msgstr "Multas: em aberto"
 
-#: apps/audit/viewer.py:459
+#: apps/audit/viewer.py:474
 msgid "Fines page: open for 4+ weeks (with contact details)"
 msgstr "Multas: em aberto há 4+ semanas (com contato)"
 
-#: apps/audit/viewer.py:460
+#: apps/audit/viewer.py:475
 msgid "Fines page: open for 8+ weeks (with contact details)"
 msgstr "Multas: em aberto há 8+ semanas (com contato)"
 
-#: apps/audit/viewer.py:461
+#: apps/audit/viewer.py:476
 msgid "Fines page: settled"
 msgstr "Multas: encerradas"
 
-#: apps/audit/viewer.py:468
+#: apps/audit/viewer.py:477
+msgid "LGPD panel: data requests"
+msgstr "Painel LGPD: pedidos sobre dados"
+
+#: apps/audit/viewer.py:478
+msgid "LGPD panel: a data request"
+msgstr "Painel LGPD: um pedido sobre dados"
+
+#: apps/audit/viewer.py:485
 msgid "(account removed)"
 msgstr "(conta removida)"
 
-#: apps/audit/viewer.py:469
+#: apps/audit/viewer.py:486
 #, python-format
 msgid "%(count)d person"
 msgid_plural "%(count)d people"
 msgstr[0] "%(count)d pessoa"
 msgstr[1] "%(count)d pessoas"
 
-#: apps/audit/viewer.py:546 apps/loans/exports.py:83
+#: apps/audit/viewer.py:536 apps/loans/exports.py:83
 #: apps/reports/exports.py:166 apps/reports/exports.py:324
 msgid "Member"
 msgstr "Membro"
 
-#: apps/audit/viewer.py:548
+#: apps/audit/viewer.py:538
 msgid "Members"
 msgstr "Membros"
 
-#: apps/audit/viewer.py:550
+#: apps/audit/viewer.py:540
 msgid "Screen"
 msgstr "Tela"
 
-#: apps/audit/viewer.py:552
+#: apps/audit/viewer.py:542
 msgid "Fines listed"
 msgstr "Multas listadas"
 
-#: apps/audit/viewer.py:561
+#: apps/audit/viewer.py:552
 msgid "Opening hours"
 msgstr "Horário de funcionamento"
 
-#: apps/audit/viewer.py:563
+#: apps/audit/viewer.py:554
 #, python-format
 msgid "%(count)d day changed"
 msgid_plural "%(count)d days changed"
 msgstr[0] "%(count)d dia alterado"
 msgstr[1] "%(count)d dias alterados"
 
-#: apps/audit/viewer.py:567
+#: apps/audit/viewer.py:558
 msgid "Requests cancelled"
 msgstr "Pedidos cancelados"
 
-#: apps/audit/viewer.py:569
+#: apps/audit/viewer.py:560
 msgid "Places in waiting lines cancelled"
 msgstr "Lugares em filas cancelados"
 
-#: apps/audit/viewer.py:571
+#: apps/audit/viewer.py:562
 msgid "Books back on the general rule"
 msgstr "Livros de volta à regra geral"
 
-#: apps/audit/viewer.py:573
+#: apps/audit/viewer.py:564
 msgid "Magazines back on the general rule"
 msgstr "Revistas de volta à regra geral"
 
-#: apps/audit/viewer.py:575 apps/reports/exports.py:154
+#: apps/audit/viewer.py:566 apps/reports/exports.py:154
 msgid "Payment method"
 msgstr "Forma de pagamento"
 
 #
-#: apps/audit/viewer.py:577
+#: apps/audit/viewer.py:568
 msgid "Condition"
 msgstr "Estado"
 
 #
 #
 #
-#: apps/audit/viewer.py:581
+#: apps/audit/viewer.py:572
 msgid "New due date"
 msgstr "Novo prazo"
 
-#: apps/audit/viewer.py:583
+#: apps/audit/viewer.py:574
 msgid "Done by"
 msgstr "Feito por"
 
-#: apps/audit/viewer.py:583
+#: apps/audit/viewer.py:574
 msgid "staff"
 msgstr "equipe"
 
-#: apps/audit/viewer.py:583
+#: apps/audit/viewer.py:574
 msgid "the member"
 msgstr "o próprio membro"
 
-#: apps/audit/viewer.py:585
+#: apps/audit/viewer.py:576
 msgid "Copies"
 msgstr "Exemplares"
 
-#: apps/audit/viewer.py:587
+#: apps/audit/viewer.py:578
 msgid "Registration numbers"
 msgstr "Tombos"
 
-#: apps/audit/viewer.py:589 apps/audit/viewer.py:680
+#: apps/audit/viewer.py:580 apps/audit/viewer.py:677
 msgid "Fields"
 msgstr "Campos"
 
-#: apps/audit/viewer.py:595
+#: apps/audit/viewer.py:586
 msgid "Loan"
 msgstr "Empréstimo"
 
-#: apps/audit/viewer.py:597
+#: apps/audit/viewer.py:588
 msgid "Report"
 msgstr "Relatório"
 
-#: apps/audit/viewer.py:597
+#: apps/audit/viewer.py:588
 msgid "Dashboard"
 msgstr "Painel"
 
-#: apps/audit/viewer.py:599
+#: apps/audit/viewer.py:590
 msgid "Format"
 msgstr "Formato"
 
-#: apps/audit/viewer.py:601
+#: apps/audit/viewer.py:592
 msgid "Filter"
 msgstr "Filtro"
 
-#: apps/audit/viewer.py:603
+#: apps/audit/viewer.py:594
 msgid "Deadlines moved"
 msgstr "Prazos movidos"
 
-#: apps/audit/viewer.py:605
+#: apps/audit/viewer.py:596
 msgid "Guardian authorized in person"
 msgstr "Responsável autorizou presencialmente"
 
-#: apps/audit/viewer.py:607
+#: apps/audit/viewer.py:598
 msgid "Consent given"
 msgstr "Consentimento dado"
 
-#: apps/audit/viewer.py:609
+#: apps/audit/viewer.py:600
 msgid "Blocked until"
 msgstr "Bloqueado até"
 
-#: apps/audit/viewer.py:609
+#: apps/audit/viewer.py:600
 msgid "until lifted"
 msgstr "até ser desbloqueado"
 
-#: apps/audit/viewer.py:617
+#: apps/audit/viewer.py:614
 msgid "Filters"
 msgstr "Filtros"
 
-#: apps/audit/viewer.py:622
+#: apps/audit/viewer.py:619
 msgid "Card number"
 msgstr "Número da carteirinha"
 
-#: apps/audit/viewer.py:624 apps/reports/exports.py:264
+#: apps/audit/viewer.py:621 apps/reports/exports.py:264
 msgid "Period"
 msgstr "Período"
 
-#: apps/audit/viewer.py:630
+#: apps/audit/viewer.py:627
 msgid "holiday, closed"
 msgstr "feriado, fechada"
 
-#: apps/audit/viewer.py:636
+#: apps/audit/viewer.py:633
 msgid "Days"
 msgstr "Dias"
 
-#: apps/audit/viewer.py:637
+#: apps/audit/viewer.py:634
 msgid "Hours"
 msgstr "Horário"
 
-#: apps/audit/viewer.py:645
+#: apps/audit/viewer.py:642
 msgctxt "date filter"
 msgid "From"
 msgstr "De"
 
-#: apps/audit/viewer.py:646
+#: apps/audit/viewer.py:643
 msgctxt "date filter"
 msgid "To"
 msgstr "Até"
 
-#: apps/audit/viewer.py:647
+#: apps/audit/viewer.py:644
 msgid "Category"
 msgstr "Categoria"
 
-#: apps/audit/viewer.py:648
+#: apps/audit/viewer.py:645
 msgid "Action"
 msgstr "Ação"
 
-#: apps/audit/viewer.py:649
+#: apps/audit/viewer.py:646
 msgid "Person"
 msgstr "Pessoa"
 
-#: apps/audit/viewer.py:663
+#: apps/audit/viewer.py:660
 msgid "none"
 msgstr "nenhum"
 
@@ -1369,7 +1430,7 @@ msgstr "ISSN"
 
 #
 #
-#: apps/catalog/models.py:120
+#: apps/catalog/models.py:120 apps/privacy/models.py:136
 msgid "description"
 msgstr "descrição"
 
@@ -1640,7 +1701,8 @@ msgid "billed to the guardian"
 msgstr "cobrada do responsável"
 
 #: apps/fines/models.py:46 apps/libraries/models.py:106
-#: apps/loans/models.py:131 apps/loans/models.py:211
+#: apps/loans/models.py:131 apps/loans/models.py:211 apps/privacy/models.py:138
+#: apps/privacy/models.py:171
 msgid "status"
 msgstr "situação"
 
@@ -1660,7 +1722,7 @@ msgstr "forma de pagamento"
 msgid "reason for waiving"
 msgstr "motivo do perdão"
 
-#: apps/fines/models.py:57 apps/loans/models.py:220
+#: apps/fines/models.py:57 apps/loans/models.py:220 apps/privacy/models.py:144
 msgid "closed at"
 msgstr "encerrada em"
 
@@ -1710,23 +1772,23 @@ msgstr "título (português)"
 msgid "title (English)"
 msgstr "título (inglês)"
 
-#: apps/legal/models.py:23
+#: apps/legal/models.py:23 apps/privacy/models.py:24
 msgid "text (Portuguese)"
 msgstr "texto (português)"
 
-#: apps/legal/models.py:24
+#: apps/legal/models.py:24 apps/privacy/models.py:25
 msgid "text (English)"
 msgstr "texto (inglês)"
 
-#: apps/legal/models.py:26
+#: apps/legal/models.py:26 apps/privacy/models.py:26
 msgid "summary of changes (Portuguese)"
 msgstr "resumo das mudanças (português)"
 
-#: apps/legal/models.py:27
+#: apps/legal/models.py:27 apps/privacy/models.py:27
 msgid "summary of changes (English)"
 msgstr "resumo das mudanças (inglês)"
 
-#: apps/legal/models.py:28
+#: apps/legal/models.py:28 apps/privacy/models.py:28
 msgid "published at"
 msgstr "publicado em"
 
@@ -1742,7 +1804,7 @@ msgstr "documento legal"
 msgid "legal documents"
 msgstr "documentos legais"
 
-#: apps/legal/models.py:68
+#: apps/legal/models.py:68 apps/privacy/models.py:66
 msgid "accepted at"
 msgstr "aceito em"
 
@@ -1784,7 +1846,8 @@ msgstr "Você não pode bloquear a si mesmo(a)."
 msgid "Say why the member is blocked."
 msgstr "Informe o motivo do bloqueio."
 
-#: apps/libraries/blocks.py:68
+#: apps/libraries/blocks.py:68 apps/privacy/services.py:149
+#: apps/privacy/services.py:295
 #, python-format
 msgid "Use at most %(count)d characters."
 msgstr "Use no máximo %(count)d caracteres."
@@ -1834,7 +1897,7 @@ msgid "Membership request at %(library)s - Hub dos Livros"
 msgstr "Pedido de entrada em %(library)s - Hub dos Livros"
 
 #: apps/libraries/models.py:11 apps/libraries/models.py:264
-#: apps/loans/models.py:60
+#: apps/loans/models.py:60 apps/privacy/models.py:87
 msgid "name"
 msgstr "nome"
 
@@ -1847,6 +1910,7 @@ msgid "contact email"
 msgstr "e-mail de contato"
 
 #: apps/libraries/models.py:27 apps/libraries/models.py:54
+#: apps/privacy/models.py:90
 msgid "updated at"
 msgstr "atualizado em"
 
@@ -1912,6 +1976,7 @@ msgid "Cancelled"
 msgstr "Cancelado"
 
 #: apps/libraries/models.py:108 apps/loans/models.py:133
+#: apps/privacy/models.py:140
 msgid "requested at"
 msgstr "pedido em"
 
@@ -2153,7 +2218,7 @@ msgstr "Este pedido já foi decidido."
 msgid "Confirm that the guardian authorized this in person."
 msgstr "Confirme que o responsável autorizou presencialmente."
 
-#: apps/libraries/services.py:207
+#: apps/libraries/services.py:207 apps/privacy/views.py:106
 msgid "You are not a member of this library."
 msgstr "Você não é membro desta biblioteca."
 
@@ -2169,7 +2234,11 @@ msgstr ""
 "Pague suas multas antes de sair (ou aguarde a confirmação do pagamento "
 "online)."
 
-#: apps/libraries/views.py:188
+#: apps/libraries/views.py:186
+msgid "Read and accept this library's privacy policy to join."
+msgstr "Leia e aceite a política de privacidade desta biblioteca para entrar."
+
+#: apps/libraries/views.py:209
 msgid ""
 "Request sent. Go to the library with your legal guardian so the staff can "
 "approve it."
@@ -2379,12 +2448,12 @@ msgstr "Dê um nome ao perfil."
 msgid "This library already has a profile with this name."
 msgstr "Esta biblioteca já tem um perfil com este nome."
 
-#: apps/loans/services.py:61 apps/loans/services.py:277
+#: apps/loans/services.py:61 apps/loans/services.py:281
 msgid "Join this library to borrow from it."
 msgstr "Entre nesta biblioteca para pegar itens emprestados."
 
-#: apps/loans/services.py:65 apps/loans/services.py:281
-#: apps/loans/services.py:402
+#: apps/loans/services.py:65 apps/loans/services.py:285
+#: apps/loans/services.py:408
 msgid "Return your overdue items first. Then you can borrow and renew again."
 msgstr ""
 "Devolva primeiro os itens atrasados. Depois você poderá pedir e renovar "
@@ -2404,57 +2473,57 @@ msgid "This item is for reading at the library only: it is not lent."
 msgstr "Este item é só para consulta local: não é emprestado."
 
 #: apps/loans/services.py:129 apps/loans/services.py:242
-#: apps/loans/services.py:275
+#: apps/loans/services.py:279
 msgid "This item is not available for your age."
 msgstr "Este item não está disponível para a sua idade."
 
-#: apps/loans/services.py:238 apps/loans/services.py:271
+#: apps/loans/services.py:238 apps/loans/services.py:275
 msgid "This item is no longer in the catalog."
 msgstr "Este item não está mais no acervo."
 
-#: apps/loans/services.py:246 apps/loans/services.py:290
+#: apps/loans/services.py:250 apps/loans/services.py:296
 msgid "You already have this item borrowed or waiting for pickup."
 msgstr "Você já tem este item emprestado ou aguardando retirada."
 
-#: apps/loans/services.py:256
+#: apps/loans/services.py:260
 msgid "No copy is available right now."
 msgstr "Nenhum exemplar está disponível agora."
 
-#: apps/loans/services.py:293
+#: apps/loans/services.py:299
 msgid "You are already in line for this item."
 msgstr "Você já está na fila deste item."
 
-#: apps/loans/services.py:295
+#: apps/loans/services.py:301
 msgid "This library does not take reservations."
 msgstr "Esta biblioteca não aceita reservas."
 
-#: apps/loans/services.py:302
+#: apps/loans/services.py:308
 #, python-format
 msgid "You are already in %(count)d lines, this library's limit."
 msgstr "Você já está em %(count)d filas, o limite desta biblioteca."
 
-#: apps/loans/services.py:308
+#: apps/loans/services.py:314
 msgid "A copy is available: request the loan instead."
 msgstr "Há um exemplar disponível: peça o empréstimo."
 
-#: apps/loans/services.py:316
+#: apps/loans/services.py:322
 msgid "You are no longer in this line."
 msgstr "Você não está mais nesta fila."
 
 #
-#: apps/loans/services.py:344
+#: apps/loans/services.py:350
 msgid "This request was not picked up in time and has expired."
 msgstr "Este pedido não foi retirado a tempo e expirou."
 
-#: apps/loans/services.py:346
+#: apps/loans/services.py:352
 msgid "This loan can no longer be changed this way."
 msgstr "Este empréstimo não pode mais ser alterado desta forma."
 
-#: apps/loans/services.py:392
+#: apps/loans/services.py:398
 msgid "Only items on loan can be renewed."
 msgstr "Só itens emprestados podem ser renovados."
 
-#: apps/loans/services.py:397
+#: apps/loans/services.py:403
 msgid ""
 "The due date has passed: return the item to the library. It can be borrowed "
 "again."
@@ -2462,7 +2531,7 @@ msgstr ""
 "O prazo já passou: devolva o item à biblioteca. Ele pode ser emprestado de "
 "novo."
 
-#: apps/loans/services.py:412
+#: apps/loans/services.py:420
 #, python-format
 msgid ""
 "Someone is waiting for this item, so it cannot be renewed. Return it by "
@@ -2471,12 +2540,12 @@ msgstr ""
 "Há alguém na fila por este item, então ele não pode ser renovado. Devolva "
 "até %(date)s."
 
-#: apps/loans/services.py:418
+#: apps/loans/services.py:426
 #, python-format
 msgid "This loan cannot be renewed again. Return it by %(date)s."
 msgstr "Este empréstimo não pode ser renovado de novo. Devolva até %(date)s."
 
-#: apps/loans/services.py:547
+#: apps/loans/services.py:555
 msgid "Only requests waiting for pickup can be cancelled."
 msgstr "Só pedidos aguardando retirada podem ser cancelados."
 
@@ -2660,6 +2729,288 @@ msgid_plural "returned %(days)d days late"
 msgstr[0] "devolvido com %(days)d dia de atraso"
 msgstr[1] "devolvido com %(days)d dias de atraso"
 
+#: apps/privacy/models.py:38
+msgid "library privacy policy"
+msgstr "política de privacidade da biblioteca"
+
+#: apps/privacy/models.py:39
+msgid "library privacy policies"
+msgstr "políticas de privacidade da biblioteca"
+
+#: apps/privacy/models.py:71
+msgid "library policy consent"
+msgstr "aceite da política da biblioteca"
+
+#: apps/privacy/models.py:72
+msgid "library policy consents"
+msgstr "aceites da política da biblioteca"
+
+#: apps/privacy/models.py:93
+msgid "data protection officer"
+msgstr "encarregado de dados"
+
+#: apps/privacy/models.py:94
+msgid "data protection officers"
+msgstr "encarregados de dados"
+
+#: apps/privacy/models.py:103
+msgid "Confirm whether my data is processed"
+msgstr "Confirmar se a biblioteca trata meus dados"
+
+#: apps/privacy/models.py:104
+msgid "Access my data"
+msgstr "Acessar meus dados"
+
+#: apps/privacy/models.py:105
+msgid "Correct incomplete, inaccurate or outdated data"
+msgstr "Corrigir dados incompletos, inexatos ou desatualizados"
+
+#: apps/privacy/models.py:106
+msgid "Anonymize, block or delete unnecessary or excessive data"
+msgstr "Anonimizar, bloquear ou eliminar dados desnecessários ou excessivos"
+
+#: apps/privacy/models.py:107
+msgid "Portability of my data"
+msgstr "Portabilidade dos meus dados"
+
+#: apps/privacy/models.py:108
+msgid "Delete data processed with my consent"
+msgstr "Eliminar dados tratados com meu consentimento"
+
+#: apps/privacy/models.py:109
+msgid "Know who my data is shared with"
+msgstr "Saber com quem meus dados são compartilhados"
+
+#: apps/privacy/models.py:110
+msgid "Know what happens if I do not consent"
+msgstr "Saber o que acontece se eu não consentir"
+
+#: apps/privacy/models.py:111
+msgid "Revoke a consent"
+msgstr "Revogar um consentimento"
+
+#: apps/privacy/models.py:112
+msgid "Object to a processing"
+msgstr "Opor-me a um tratamento"
+
+#: apps/privacy/models.py:116
+msgid "Received"
+msgstr "Recebido"
+
+#: apps/privacy/models.py:117
+msgid "In review"
+msgstr "Em análise"
+
+#: apps/privacy/models.py:118
+msgid "Answered"
+msgstr "Respondido"
+
+#: apps/privacy/models.py:119
+msgid "Refused"
+msgstr "Recusado"
+
+#: apps/privacy/models.py:135
+msgid "request"
+msgstr "pedido"
+
+#: apps/privacy/models.py:141
+msgid "answer due on"
+msgstr "responder até"
+
+#: apps/privacy/models.py:142
+msgid "draft answer"
+msgstr "rascunho da resposta"
+
+#: apps/privacy/models.py:143
+msgid "answer"
+msgstr "resposta"
+
+#
+#: apps/privacy/models.py:154
+msgid "data request"
+msgstr "pedido sobre dados"
+
+#
+#: apps/privacy/models.py:155
+msgid "data requests"
+msgstr "pedidos sobre dados"
+
+#: apps/privacy/models.py:172
+msgid "changed at"
+msgstr "alterado em"
+
+#: apps/privacy/services.py:117
+msgid ""
+"This library published a new privacy policy. Accept it on the library's page "
+"to request, renew and join waiting lines again."
+msgstr ""
+"Esta biblioteca publicou uma nova política de privacidade. Aceite-a na "
+"página da biblioteca para voltar a pedir, renovar e entrar em filas."
+
+#: apps/privacy/services.py:240
+msgid "Only members of this library can make requests."
+msgstr "Só membros desta biblioteca podem fazer pedidos."
+
+#: apps/privacy/services.py:242
+msgid "Choose what you want."
+msgstr "Escolha o que você quer."
+
+#: apps/privacy/services.py:246
+msgid "Tell the library what you need."
+msgstr "Conte à biblioteca o que você precisa."
+
+#: apps/privacy/services.py:255
+msgid ""
+"You already have an open request of this kind. Wait for the library's answer."
+msgstr ""
+"Você já tem um pedido deste tipo em aberto. Aguarde a resposta da biblioteca."
+
+#: apps/privacy/services.py:282
+msgid "This is your own request: another manager or the owner must handle it."
+msgstr "Este pedido é seu: outro gerente ou o proprietário deve cuidar dele."
+
+#: apps/privacy/services.py:291 apps/privacy/services.py:310
+msgid "This request has already been closed."
+msgstr "Este pedido já foi encerrado."
+
+#: apps/privacy/services.py:311
+msgid "This status change is not possible."
+msgstr "Esta mudança de situação não é possível."
+
+#: apps/privacy/services.py:314
+msgid "Write the answer to the member."
+msgstr "Escreva a resposta ao membro."
+
+#: apps/privacy/services.py:316
+msgid "Explain to the member why the request was refused."
+msgstr "Explique ao membro por que o pedido foi recusado."
+
+#: apps/privacy/services.py:341
+#, python-format
+msgid "We received your data request - %(library)s"
+msgstr "Recebemos seu pedido sobre dados - %(library)s"
+
+#: apps/privacy/services.py:342
+#, python-format
+msgid "Your data request is in review - %(library)s"
+msgstr "Seu pedido sobre dados está em análise - %(library)s"
+
+#: apps/privacy/services.py:343
+#, python-format
+msgid "Your data request was answered - %(library)s"
+msgstr "Seu pedido sobre dados foi respondido - %(library)s"
+
+#: apps/privacy/services.py:344
+#, python-format
+msgid "Your data request was refused - %(library)s"
+msgstr "Seu pedido sobre dados foi recusado - %(library)s"
+
+#: apps/privacy/services.py:370
+msgid "See my requests"
+msgstr "Ver meus pedidos"
+
+#: apps/privacy/templates/privacy/emails/answered.txt:1
+#: apps/privacy/templates/privacy/emails/in_review.txt:1
+#: apps/privacy/templates/privacy/emails/received.txt:1
+#: apps/privacy/templates/privacy/emails/refused.txt:1
+#: templates/accounts/emails/deletion_cancelled.txt:1
+#: templates/accounts/emails/deletion_scheduled.txt:1
+#: templates/accounts/emails/email_change.txt:1
+#: templates/accounts/emails/email_changed.txt:1
+#: templates/accounts/emails/password_reset.txt:1
+#: templates/accounts/emails/photo_added_guardian.txt:1
+#: templates/accounts/emails/staff_added.txt:1
+#: templates/accounts/emails/staff_invitation.txt:1
+#: templates/accounts/emails/verify_email.txt:1
+#: templates/libraries/emails/membership_approved.txt:1
+#: templates/libraries/emails/membership_approved_guardian.txt:1
+#: templates/libraries/emails/membership_rejected.txt:1
+#: templates/notifications/emails/deadline_moved.txt:1
+#: templates/notifications/emails/due_soon.txt:1
+#: templates/notifications/emails/due_today.txt:1
+#: templates/notifications/emails/fine_charged.txt:1
+#: templates/notifications/emails/fine_legal.txt:1
+#: templates/notifications/emails/fine_paid.txt:1
+#: templates/notifications/emails/fine_reminder.txt:1
+#: templates/notifications/emails/fine_waived.txt:1
+#: templates/notifications/emails/line_arrived.txt:1
+#: templates/notifications/emails/local_only.txt:1
+#: templates/notifications/emails/member_blocked.txt:1
+#: templates/notifications/emails/member_unblocked.txt:1
+#: templates/notifications/emails/overdue.txt:1
+#: templates/notifications/emails/request_expired.txt:1
+#: templates/notifications/emails/request_ready.txt:1
+#: templates/notifications/emails/returned.txt:1
+#, python-format
+msgid "Hello, %(name)s!"
+msgstr "Olá, %(name)s!"
+
+#: apps/privacy/templates/privacy/emails/answered.txt:3
+#, python-format
+msgid "%(library)s answered your request: %(kind)s."
+msgstr "A %(library)s respondeu ao seu pedido: %(kind)s."
+
+#: apps/privacy/templates/privacy/emails/answered.txt:5
+msgid "The library's answer:"
+msgstr "Resposta da biblioteca:"
+
+#: apps/privacy/templates/privacy/emails/answered.txt:8
+#: apps/privacy/templates/privacy/emails/refused.txt:8
+#, python-format
+msgid ""
+"Questions? Contact the library's data protection officer: %(dpo_name)s "
+"(%(dpo_email)s)."
+msgstr "Dúvidas? Fale com o encarregado de dados da biblioteca: %(dpo_name)s (%(dpo_email)s)."
+
+#: apps/privacy/templates/privacy/emails/answered.txt:8
+#: apps/privacy/templates/privacy/emails/refused.txt:8
+#: templates/notifications/emails/member_blocked.txt:9
+msgid "Questions? Contact the library."
+msgstr "Dúvidas? Fale com a biblioteca."
+
+#: apps/privacy/templates/privacy/emails/in_review.txt:3
+#, python-format
+msgid "%(library)s started reviewing your request: %(kind)s."
+msgstr "A %(library)s começou a analisar seu pedido: %(kind)s."
+
+#: apps/privacy/templates/privacy/emails/in_review.txt:5
+#, python-format
+msgid "The answer is due by %(date)s."
+msgstr "A resposta deve sair até %(date)s."
+
+#: apps/privacy/templates/privacy/emails/received.txt:3
+#, python-format
+msgid "%(library)s received your request: %(kind)s."
+msgstr "A %(library)s recebeu seu pedido: %(kind)s."
+
+#: apps/privacy/templates/privacy/emails/received.txt:5
+#, python-format
+msgid ""
+"The library has until %(date)s to answer. You will get an email at every "
+"change."
+msgstr ""
+"A biblioteca tem até %(date)s para responder. Você receberá um e-mail a cada "
+"mudança."
+
+#: apps/privacy/templates/privacy/emails/refused.txt:3
+#, python-format
+msgid "%(library)s refused your request: %(kind)s."
+msgstr "A %(library)s recusou seu pedido: %(kind)s."
+
+#: apps/privacy/templates/privacy/emails/refused.txt:5
+msgid "The library's reason:"
+msgstr "Motivo da biblioteca:"
+
+#: apps/privacy/templates/privacy/emails/refused.txt:10
+msgid ""
+"If you disagree, you can also contact the ANPD (Autoridade Nacional de "
+"Proteção de Dados)."
+msgstr "Se discordar, você também pode procurar a ANPD (Autoridade Nacional de Proteção de Dados)."
+
+#: apps/privacy/views.py:115
+msgid "The policy changed in the meantime. Read the new version."
+msgstr "A política mudou nesse meio-tempo. Leia a nova versão."
+
 #: apps/reports/exports.py:60
 msgid "Book"
 msgstr "Livro"
@@ -2840,38 +3191,6 @@ msgstr "A data de fim não pode estar no futuro."
 #: apps/reports/periods.py:91
 msgid "Choose a period of at most two years."
 msgstr "Escolha um período de no máximo dois anos."
-
-#: templates/accounts/emails/deletion_cancelled.txt:1
-#: templates/accounts/emails/deletion_scheduled.txt:1
-#: templates/accounts/emails/email_change.txt:1
-#: templates/accounts/emails/email_changed.txt:1
-#: templates/accounts/emails/password_reset.txt:1
-#: templates/accounts/emails/photo_added_guardian.txt:1
-#: templates/accounts/emails/staff_added.txt:1
-#: templates/accounts/emails/staff_invitation.txt:1
-#: templates/accounts/emails/verify_email.txt:1
-#: templates/libraries/emails/membership_approved.txt:1
-#: templates/libraries/emails/membership_approved_guardian.txt:1
-#: templates/libraries/emails/membership_rejected.txt:1
-#: templates/notifications/emails/deadline_moved.txt:1
-#: templates/notifications/emails/due_soon.txt:1
-#: templates/notifications/emails/due_today.txt:1
-#: templates/notifications/emails/fine_charged.txt:1
-#: templates/notifications/emails/fine_legal.txt:1
-#: templates/notifications/emails/fine_paid.txt:1
-#: templates/notifications/emails/fine_reminder.txt:1
-#: templates/notifications/emails/fine_waived.txt:1
-#: templates/notifications/emails/line_arrived.txt:1
-#: templates/notifications/emails/local_only.txt:1
-#: templates/notifications/emails/member_blocked.txt:1
-#: templates/notifications/emails/member_unblocked.txt:1
-#: templates/notifications/emails/overdue.txt:1
-#: templates/notifications/emails/request_expired.txt:1
-#: templates/notifications/emails/request_ready.txt:1
-#: templates/notifications/emails/returned.txt:1
-#, python-format
-msgid "Hello, %(name)s!"
-msgstr "Olá, %(name)s!"
 
 #: templates/accounts/emails/deletion_cancelled.txt:3
 msgid ""
@@ -3313,10 +3632,6 @@ msgstr ""
 "Durante o bloqueio, não é possível pedir nem renovar empréstimos nessa "
 "biblioteca, nem entrar em filas de espera. Os lugares que você já tem nas "
 "filas são mantidos. Os itens emprestados podem ser devolvidos normalmente."
-
-#: templates/notifications/emails/member_blocked.txt:9
-msgid "Questions? Contact the library."
-msgstr "Dúvidas? Fale com a biblioteca."
 
 #: templates/notifications/emails/member_unblocked.txt:3
 #, python-format

@@ -20,6 +20,7 @@ import { useAuth } from '../auth/useAuth'
 import { ContextSwitcher } from '../components/ContextSwitcher'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { Logo } from '../components/Logo'
+import { PolicyPrompt } from '../components/PolicyPrompt'
 import { ThemeSwitch } from '../components/ThemeSwitch'
 import { activeItemFor, navItemsFor } from './navigation'
 
@@ -57,7 +58,12 @@ function Header({ burger, withContext = false }: { burger?: ReactNode; withConte
             <Text size="sm" visibleFrom="md">
               {user.full_name}
             </Text>
-            <Button variant="subtle" size="xs" visibleFrom={wide} onClick={() => void handleLogout()}>
+            <Button
+              variant="subtle"
+              size="xs"
+              visibleFrom={wide}
+              onClick={() => void handleLogout()}
+            >
               {t('auth.logout')}
             </Button>
           </>
@@ -111,7 +117,12 @@ export function AppLayout() {
             active={item.to === activeTo}
             rightSection={
               item.badge ? (
-                <Badge size="sm" color="red" circle aria-label={t('nav.pending', { count: item.badge })}>
+                <Badge
+                  size="sm"
+                  color="red"
+                  circle
+                  aria-label={t('nav.pending', { count: item.badge })}
+                >
                   {item.badge}
                 </Badge>
               ) : undefined
@@ -120,7 +131,14 @@ export function AppLayout() {
           />
         ))}
         {/* On phones these leave the header (see Header). */}
-        <Stack gap="sm" mt="lg" pt="md" px="xs" hiddenFrom="sm" style={{ borderTop: '1px solid var(--hub-input-border)' }}>
+        <Stack
+          gap="sm"
+          mt="lg"
+          pt="md"
+          px="xs"
+          hiddenFrom="sm"
+          style={{ borderTop: '1px solid var(--hub-input-border)' }}
+        >
           <Group gap="sm">
             <LanguageSwitcher />
             <ThemeSwitch />
@@ -135,6 +153,7 @@ export function AppLayout() {
           <div key={location.pathname} className="hub-page">
             <Outlet />
           </div>
+          <PolicyPrompt />
           <LegalLinks />
         </Container>
       </AppShell.Main>

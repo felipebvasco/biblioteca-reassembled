@@ -6,8 +6,8 @@ A multi-tenant library management system for private libraries in Brazil, built 
 **LGPD** and Brazilian data standards.
 
 > 🚧 **Status:** Phases 1 (foundation) and 2 (library operations) are complete. Phase 3
-> (management) is in progress: **dashboard and reports** and the **audit log viewer** done; LGPD
-> panel and per-library branding next.
+> (management) is in progress: **dashboard and reports**, the **audit log viewer** and the **LGPD
+> panel** done; per-library branding next.
 
 ## Features
 
@@ -25,6 +25,9 @@ A multi-tenant library management system for private libraries in Brazil, built 
   per period, with charts and PDF/Excel export; CSV/PDF export of the Empréstimos page
 - **Auditoria**: the library's audit log for owners and managers (filters, readable details, IP;
   viewing it is recorded too) and a platform audit log for the platform admin, without members' data
+- **LGPD panel** (owners and managers): members' data requests (all art. 18 rights, 15-day
+  countdown, email at every change), the library's own versioned privacy policy (accepted when
+  joining and at each new version) and its data protection officer
 - Interface in Português (pt-BR) and English, light and dark themes
 
 See [docs/requirements.md](docs/requirements.md) for the full requirements and roadmap.
@@ -99,7 +102,8 @@ Frontend texts live in `frontend/src/locales/*.json`.
 backend/    Django + Django REST Framework API
   config/   settings and root URLs
   apps/     Django apps: accounts, libraries, legal, audit, catalog, loans, fines,
-            notifications, reports (dashboard and exports), core (shared helpers)
+            notifications, reports (dashboard and exports), privacy (LGPD panel),
+            core (shared helpers)
 frontend/   React + TypeScript (Vite) app with Mantine and i18n (pt-BR / en)
 docs/       requirements and design documents
 ```

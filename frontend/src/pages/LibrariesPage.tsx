@@ -19,10 +19,11 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { ApiError } from '../api/client'
-import { librariesApi, type LibrarySummary } from '../api/libraries'
+import { librariesApi, type JoinResult, type LibrarySummary } from '../api/libraries'
 import { loansApi } from '../api/loans'
 import { useActiveContext } from '../auth/useActiveContext'
 import { useAuth } from '../auth/useAuth'
+import { JoinConfirmModal } from '../components/JoinConfirmModal'
 import { useApiData } from '../hooks/useApiData'
 
 /** Browse active libraries; join immediately or leave. */
@@ -36,6 +37,7 @@ export function LibrariesPage() {
   const [error, setError] = useState<string | null>(null)
   const [leaving, setLeaving] = useState<LibrarySummary | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
+  const [joining, setJoining] = useState<LibrarySummary | null>(null)
   const { data: open } = useApiData(
     () =>
       leaving
@@ -50,35 +52,43 @@ export function LibrariesPage() {
     `leave/${leaving?.id ?? ''}`,
   )
 
-  async function run(library: LibrarySummary, action: 'join' | 'leave') {
+  async function joined(library: LibrarySummary, result: JoinResult | undefined) {
+    setJoining(null)
+    reload()
+    if (result?.status === 'pending') {
+      // Members aged 15-17: the library approves after meeting the guardian.
+      notifications.show({ color: 'blue', message: result.detail, autoClose: 10000 })
+      return
+    }
+    await refresh()
+    setActive(`member:${library.id}`)
+    notifications.show({ color: 'green', message: t('libraries.joined', { name: library.name }) })
+  }
+
+  async function leave(library: LibrarySummary) {
     setBusyId(library.id)
     setError(null)
     try {
-      const result = await librariesApi[action](library.id)
+      await librariesApi.leave(library.id)
       reload()
-      if (result?.status === 'pending') {
-        // Members aged 15-17: the library approves after meeting the guardian.
-        notifications.show({
-          color: 'blue',
-          message: result.detail,
-          autoClose: 10000,
-        })
-        return
-      }
       await refresh()
-      if (action === 'join') setActive(`member:${library.id}`)
-      notifications.show({
-        color: 'green',
-        message: t(action === 'join' ? 'libraries.joined' : 'libraries.left', {
-          name: library.name,
-        }),
-      })
+      notifications.show({ color: 'green', message: t('libraries.left', { name: library.name }) })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('errors.unexpected'))
     } finally {
       setBusyId(null)
       setLeaving(null)
     }
+  }
+
+  function joinLabel(library: LibrarySummary) {
+    return t(
+      !user?.is_minor
+        ? 'libraries.join'
+        : library.request_status === 'rejected'
+          ? 'libraries.requestAgain'
+          : 'libraries.requestJoin',
+    )
   }
 
   return (
@@ -156,21 +166,25 @@ export function LibrariesPage() {
                     {t('libraries.leave')}
                   </Button>
                 ) : library.request_status === 'pending' ? null : (
-                  <Button loading={busyId === library.id} onClick={() => void run(library, 'join')}>
-                    {t(
-                      !user?.is_minor
-                        ? 'libraries.join'
-                        : library.request_status === 'rejected'
-                          ? 'libraries.requestAgain'
-                          : 'libraries.requestJoin',
-                    )}
-                  </Button>
+                  <Button onClick={() => setJoining(library)}>{joinLabel(library)}</Button>
                 )}
               </Stack>
             </Card>
           ))}
         </SimpleGrid>
       )}
+
+      <JoinConfirmModal
+        libraryId={joining?.id ?? null}
+        libraryName={joining?.name ?? ''}
+        label={joining ? joinLabel(joining) : ''}
+        onClose={() => setJoining(null)}
+        onJoined={(result) => (joining ? joined(joining, result) : undefined)}
+        onError={(message) => {
+          setJoining(null)
+          setError(message)
+        }}
+      />
 
       <Modal
         opened={leaving !== null}
@@ -199,7 +213,7 @@ export function LibrariesPage() {
             <Button
               color="red"
               disabled={!open || open.onLoan > 0}
-              onClick={() => leaving && void run(leaving, 'leave')}
+              onClick={() => leaving && void leave(leaving)}
             >
               {t('libraries.leave')}
             </Button>

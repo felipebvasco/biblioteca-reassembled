@@ -85,3 +85,20 @@ export const MARIA = {
   email_reminders: true,
   pending_email: '',
 }
+
+/** GET /api/libraries/<id>/privacy/ for a library (no policy of its own unless given). */
+export function privacyInfo(libraryId: number, overrides: Record<string, unknown> = {}) {
+  return {
+    body: {
+      library: { id: libraryId, name: 'Biblioteca Central', email: 'contato@central.example' },
+      dpo: null,
+      policy: null,
+      accepted_at: null,
+      is_member: false,
+      can_request: false,
+      kinds: [],
+      requests: [],
+      ...overrides,
+    },
+  }
+}

@@ -40,7 +40,9 @@ def test_join_is_immediate_and_shows_in_me() -> None:
 
     assert client.post(reverse("library-join", args=[library.pk])).status_code == 204
     me = client.get(reverse("auth-me")).json()
-    assert me["memberships"] == [{"library_id": library.pk, "library_name": library.name}]
+    assert me["memberships"] == [
+        {"library_id": library.pk, "library_name": library.name, "policy_pending": False}
+    ]
 
 
 def test_join_twice_is_refused() -> None:

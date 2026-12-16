@@ -14,8 +14,15 @@ export type AppContext =
       libraryName: string
       role: StaffRole
       pendingRequests: number
+      openPrivacyRequests: number
     }
-  | { kind: 'member'; id: string; libraryId: number; libraryName: string }
+  | {
+      kind: 'member'
+      id: string
+      libraryId: number
+      libraryName: string
+      policyPending: boolean
+    }
   | { kind: 'visitor'; id: 'visitor' }
 
 export function buildContexts(user: User): AppContext[] {
@@ -29,6 +36,7 @@ export function buildContexts(user: User): AppContext[] {
       libraryName: s.library_name,
       role: s.role,
       pendingRequests: s.pending_requests,
+      openPrivacyRequests: s.open_privacy_requests ?? 0,
     })
   }
   for (const m of user.memberships) {
@@ -37,6 +45,7 @@ export function buildContexts(user: User): AppContext[] {
       id: `member:${m.library_id}`,
       libraryId: m.library_id,
       libraryName: m.library_name,
+      policyPending: m.policy_pending ?? false,
     })
   }
   // Without memberships, the visitor context lets people browse and join libraries.

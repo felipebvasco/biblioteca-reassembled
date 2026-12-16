@@ -9,11 +9,15 @@ export interface StaffRoleEntry {
   role: StaffRole
   /** Membership requests of members aged 15-17 waiting for this library's approval. */
   pending_requests: number
+  /** Open LGPD data requests (owners and managers; 0 for workers). */
+  open_privacy_requests: number
 }
 
 export interface MembershipEntry {
   library_id: number
   library_name: string
+  /** A new version of the library's own privacy policy waits for acceptance. */
+  policy_pending: boolean
 }
 
 export interface User {

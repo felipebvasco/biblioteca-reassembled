@@ -35,9 +35,28 @@ describe('role-based navigation', () => {
 
   it('staff see approvals with the number of pending requests', async () => {
     renderAs({
-      staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 2 }],
+      staff_roles: [
+        {
+          library_id: 1,
+          library_name: 'Central',
+          role: 'worker',
+          pending_requests: 2,
+          open_privacy_requests: 0,
+        },
+      ],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações2', 'Meu perfil', 'Preferências'])
+    expect(await menuLinks()).toEqual([
+      'Início',
+      'Acervo',
+      'Balcão',
+      'Empréstimos',
+      'Filas',
+      'Membros',
+      'Multas',
+      'Aprovações2',
+      'Meu perfil',
+      'Preferências',
+    ])
     const nav = screen.getByRole('navigation', { name: 'Menu' })
     expect(within(nav).getByLabelText('2 pendentes')).toBeInTheDocument()
     // The home page shortcut shows the same count.
@@ -47,36 +66,109 @@ describe('role-based navigation', () => {
   it('an owner sees the staff page; a worker does not', async () => {
     renderAs({
       staff_roles: [
-        { library_id: 1, library_name: 'Central', role: 'owner', pending_requests: 0 },
-        { library_id: 2, library_name: 'Bairro', role: 'worker', pending_requests: 0 },
+        {
+          library_id: 1,
+          library_name: 'Central',
+          role: 'owner',
+          pending_requests: 0,
+          open_privacy_requests: 0,
+        },
+        {
+          library_id: 2,
+          library_name: 'Bairro',
+          role: 'worker',
+          pending_requests: 0,
+          open_privacy_requests: 0,
+        },
       ],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações', 'Equipe', 'Painel', 'Auditoria', 'Configurações', 'Meu perfil', 'Preferências'])
+    expect(await menuLinks()).toEqual([
+      'Início',
+      'Acervo',
+      'Balcão',
+      'Empréstimos',
+      'Filas',
+      'Membros',
+      'Multas',
+      'Aprovações',
+      'Equipe',
+      'Painel',
+      'Auditoria',
+      'LGPD',
+      'Configurações',
+      'Meu perfil',
+      'Preferências',
+    ])
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Acessar como' }))
     await userEvent.click(await screen.findByText('Bairro · Funcionário'))
 
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações', 'Meu perfil', 'Preferências'])
+    expect(await menuLinks()).toEqual([
+      'Início',
+      'Acervo',
+      'Balcão',
+      'Empréstimos',
+      'Filas',
+      'Membros',
+      'Multas',
+      'Aprovações',
+      'Meu perfil',
+      'Preferências',
+    ])
     expect(localStorage.getItem('activeContext')).toBe('staff:2')
   })
 
   it('the platform admin sees library management', async () => {
     renderAs({ is_platform_admin: true })
-    expect(await menuLinks()).toEqual(['Início', 'Gerenciar bibliotecas', 'Termos e privacidade', 'Auditoria', 'Meu perfil', 'Preferências'])
+    expect(await menuLinks()).toEqual([
+      'Início',
+      'Gerenciar bibliotecas',
+      'Termos e privacidade',
+      'Auditoria',
+      'Meu perfil',
+      'Preferências',
+    ])
   })
 
   it('restores the saved context', async () => {
     localStorage.setItem('activeContext', 'member:3')
     renderAs({
-      staff_roles: [{ library_id: 1, library_name: 'Central', role: 'worker', pending_requests: 0 }],
-      memberships: [{ library_id: 3, library_name: 'Leitura' }],
+      staff_roles: [
+        {
+          library_id: 1,
+          library_name: 'Central',
+          role: 'worker',
+          pending_requests: 0,
+          open_privacy_requests: 0,
+        },
+      ],
+      memberships: [{ library_id: 3, library_name: 'Leitura', policy_pending: false }],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Meus empréstimos', 'Carteirinha', 'Minha biblioteca', 'Bibliotecas', 'Meu perfil', 'Preferências'])
+    expect(await menuLinks()).toEqual([
+      'Início',
+      'Acervo',
+      'Meus empréstimos',
+      'Carteirinha',
+      'Minha biblioteca',
+      'Bibliotecas',
+      'Meu perfil',
+      'Preferências',
+    ])
   })
 
   it('blocks the staff page for someone who is not owner there', async () => {
     renderAs(
-      { staff_roles: [{ library_id: 1, library_name: 'Central', role: 'manager', pending_requests: 0 }] },
+      {
+        staff_roles: [
+          {
+            library_id: 1,
+            library_name: 'Central',
+            role: 'manager',
+            pending_requests: 0,
+            open_privacy_requests: 0,
+          },
+        ],
+      },
       '/library/1/staff',
     )
     expect(await screen.findByText('Página não encontrada')).toBeInTheDocument()
@@ -84,7 +176,13 @@ describe('role-based navigation', () => {
 })
 
 describe('activeItemFor', () => {
-  const items = navItemsFor({ kind: 'member', id: 'member:2', libraryId: 2, libraryName: 'Central' })
+  const items = navItemsFor({
+    kind: 'member',
+    id: 'member:2',
+    libraryId: 2,
+    libraryName: 'Central',
+    policyPending: false,
+  })
 
   it('lights up the deepest matching item', () => {
     expect(activeItemFor(items, '/libraries/2/catalog/7')).toBe('/libraries/2/catalog')
@@ -99,8 +197,16 @@ describe('activeItemFor', () => {
 describe('home shortcut cards', () => {
   const contexts = [
     { kind: 'platform', id: 'platform' },
-    { kind: 'staff', id: 'staff:1', libraryId: 1, libraryName: 'C', role: 'owner', pendingRequests: 0 },
-    { kind: 'member', id: 'member:1', libraryId: 1, libraryName: 'C' },
+    {
+      kind: 'staff',
+      id: 'staff:1',
+      libraryId: 1,
+      libraryName: 'C',
+      role: 'owner',
+      pendingRequests: 0,
+      openPrivacyRequests: 0,
+    },
+    { kind: 'member', id: 'member:1', libraryId: 1, libraryName: 'C', policyPending: false },
     { kind: 'visitor', id: 'visitor' },
   ] as const
 

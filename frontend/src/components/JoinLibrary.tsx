@@ -1,12 +1,12 @@
-import { Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ApiError } from '../api/client'
-import { librariesApi } from '../api/libraries'
+import { librariesApi, type JoinResult } from '../api/libraries'
 import { useAuth } from '../auth/useAuth'
 import { useApiData } from '../hooks/useApiData'
+import { JoinConfirmModal } from './JoinConfirmModal'
 
 interface Props {
   libraryId: number
@@ -25,7 +25,6 @@ export function JoinLibrary({ libraryId, variant = 'banner' }: Props) {
   const { t } = useTranslation()
   const { user, refresh } = useAuth()
   const [confirming, setConfirming] = useState(false)
-  const [busy, setBusy] = useState(false)
   const isMember = user?.memberships.some((m) => m.library_id === libraryId) ?? false
   const isStaff = user?.staff_roles.some((s) => s.library_id === libraryId) ?? false
   const skip = !user || isMember || isStaff
@@ -55,29 +54,17 @@ export function JoinLibrary({ libraryId, variant = 'banner' }: Props) {
     )
   }
 
-  async function join() {
-    setBusy(true)
-    try {
-      const result = await librariesApi.join(libraryId)
-      if (result?.status === 'pending') {
-        notifications.show({ color: 'blue', message: result.detail, autoClose: 10000 })
-        reload()
-      } else {
-        notifications.show({
-          color: 'green',
-          message: t('libraries.joined', { name: libraryName }),
-        })
-        await refresh()
-      }
-    } catch (err) {
+  async function joined(result: JoinResult | undefined) {
+    setConfirming(false)
+    if (result?.status === 'pending') {
+      notifications.show({ color: 'blue', message: result.detail, autoClose: 10000 })
+      reload()
+    } else {
       notifications.show({
-        color: 'red',
-        autoClose: 8000,
-        message: err instanceof ApiError ? err.message : t('errors.unexpected'),
+        color: 'green',
+        message: t('libraries.joined', { name: libraryName }),
       })
-    } finally {
-      setBusy(false)
-      setConfirming(false)
+      await refresh()
     }
   }
 
@@ -126,22 +113,14 @@ export function JoinLibrary({ libraryId, variant = 'banner' }: Props) {
           </Group>
         </Alert>
       )}
-      <Modal opened={confirming} onClose={() => setConfirming(false)} title={label}>
-        <Stack>
-          <Text>{t('join.confirm', { name: libraryName })}</Text>
-          <Text size="sm" c="dimmed">
-            {t(user.is_minor ? 'join.confirmMinor' : 'join.confirmAdult')}
-          </Text>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={() => setConfirming(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button loading={busy} onClick={() => void join()}>
-              {label}
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
+      <JoinConfirmModal
+        libraryId={confirming ? libraryId : null}
+        libraryName={libraryName}
+        label={label}
+        onClose={() => setConfirming(false)}
+        onJoined={joined}
+        onError={(message) => notifications.show({ color: 'red', autoClose: 8000, message })}
+      />
     </>
   )
 }

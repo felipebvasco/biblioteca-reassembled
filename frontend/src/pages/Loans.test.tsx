@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import App from '../App'
-import { MARIA, mockApi, renderWithProviders, requestBody } from '../test/render'
+import { MARIA, mockApi, privacyInfo, renderWithProviders, requestBody } from '../test/render'
 import { daysUntil, dueLevel } from '../utils/dates'
 
 function isoIn(days: number): string {
@@ -131,6 +131,7 @@ describe('loans', () => {
           rejection_reason: null,
         },
       },
+      'GET /api/libraries/2/privacy/': privacyInfo(2),
       'POST /api/libraries/2/join/': () => {
         joined = true
         return { status: 204 }

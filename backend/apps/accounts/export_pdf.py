@@ -52,6 +52,8 @@ def export_pdf(data: dict, language: str | None) -> bytes:
     from apps.fines.models import FineReason, FineStatus, PaymentMethod
     from apps.libraries.models import RequestStatus, StaffRole
     from apps.loans.models import LoanStatus, ReservationStatus
+    from apps.privacy.models import RequestKind
+    from apps.privacy.models import RequestStatus as DataRequestStatus
 
     with translation.override(language or "pt-br"):
         styles = getSampleStyleSheet()
@@ -251,6 +253,43 @@ def export_pdf(data: dict, language: str | None) -> bytes:
                     for c in data["terms_accepted"]
                 ],
                 [55, 25, 50, 40],
+            ),
+            Paragraph(_("Library privacy policies accepted"), h2),
+            table(
+                [_("Library"), _("Version"), _("Accepted"), _("IP address")],
+                [
+                    [
+                        c["library"],
+                        str(c["version"]),
+                        _date(c["accepted_at"]),
+                        c["ip_address"] or "—",
+                    ]
+                    for c in data["library_policies_accepted"]
+                ],
+                [55, 25, 50, 40],
+            ),
+            Paragraph(_("Data requests to libraries"), h2),
+            table(
+                [
+                    _("Library"),
+                    _("Request"),
+                    _("Description"),
+                    _("Status"),
+                    _("Requested"),
+                    _("Answer"),
+                ],
+                [
+                    [
+                        r["library"],
+                        _label(RequestKind, r["kind"]),
+                        r["description"] or "—",
+                        _label(DataRequestStatus, r["status"]),
+                        _date(r["requested_at"]),
+                        r["answer"] or "—",
+                    ]
+                    for r in data["data_requests"]
+                ],
+                [25, 30, 35, 22, 23, 35],
             ),
             Paragraph(_("Access records"), h2),
             Paragraph(

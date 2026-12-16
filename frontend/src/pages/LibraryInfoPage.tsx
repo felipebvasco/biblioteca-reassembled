@@ -1,7 +1,19 @@
-import { Alert, Badge, Card, Grid, Group, Loader, Stack, Table, Text, Title } from '@mantine/core'
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Grid,
+  Group,
+  Loader,
+  Stack,
+  Table,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import {
   librariesApi,
@@ -9,6 +21,8 @@ import {
   type LibraryDetail,
   type LibrarySchedule,
 } from '../api/libraries'
+import { privacyApi } from '../api/privacy'
+import { DpoContact } from '../components/DpoContact'
 import { useApiData } from '../hooks/useApiData'
 import { formatCep, formatPhone } from '../utils/br'
 import { shortDate } from '../utils/dates'
@@ -61,8 +75,31 @@ export function LibraryInfoPage() {
         <Grid.Col span={{ base: 12, md: 6 }}>
           {schedule ? <ScheduleCard schedule={schedule} /> : <Loader />}
         </Grid.Col>
+        <Grid.Col span={{ base: 12, md: 6 }}>
+          <PrivacyCard libraryId={Number(libraryId)} />
+        </Grid.Col>
       </Grid>
     </Stack>
+  )
+}
+
+/** "Privacidade nesta biblioteca": its DPO, and the way to the member's requests. */
+function PrivacyCard({ libraryId }: { libraryId: number }) {
+  const { t } = useTranslation()
+  const { data } = useApiData(() => privacyApi.info(libraryId), `privacy-card-${libraryId}`)
+  return (
+    <Card withBorder>
+      <Stack gap="sm" align="flex-start">
+        <Title order={4}>{t('privacy.member.title')}</Title>
+        {data?.dpo && <DpoContact dpo={data.dpo} compact />}
+        <Text size="sm" c="dimmed">
+          {t('privacy.member.cardHint')}
+        </Text>
+        <Button component={Link} to={`/libraries/${libraryId}/privacy`} variant="light">
+          {t('privacy.member.open')}
+        </Button>
+      </Stack>
+    </Card>
   )
 }
 

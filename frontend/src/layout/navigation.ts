@@ -66,6 +66,11 @@ function contextItems(context: AppContext): NavItem[] {
       if (context.role === 'owner' || context.role === 'manager') {
         items.push({ to: `/library/${context.libraryId}/dashboard`, labelKey: 'nav.dashboard' })
         items.push({ to: `/library/${context.libraryId}/audit`, labelKey: 'nav.audit' })
+        items.push({
+          to: `/library/${context.libraryId}/privacy`,
+          labelKey: 'nav.privacy',
+          badge: context.openPrivacyRequests,
+        })
         items.push({ to: `/library/${context.libraryId}/settings`, labelKey: 'nav.settings' })
       }
       return items

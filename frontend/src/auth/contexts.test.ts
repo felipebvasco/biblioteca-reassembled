@@ -15,8 +15,16 @@ describe('contexts', () => {
     const contexts = buildContexts(
       user({
         is_platform_admin: true,
-        staff_roles: [{ library_id: 1, library_name: 'A', role: 'worker', pending_requests: 0 }],
-        memberships: [{ library_id: 2, library_name: 'B' }],
+        staff_roles: [
+          {
+            library_id: 1,
+            library_name: 'A',
+            role: 'worker',
+            pending_requests: 0,
+            open_privacy_requests: 0,
+          },
+        ],
+        memberships: [{ library_id: 2, library_name: 'B', policy_pending: false }],
       }),
     )
     expect(contexts.map((c) => c.id)).toEqual(['platform', 'staff:1', 'member:2'])
@@ -25,8 +33,16 @@ describe('contexts', () => {
   it('keeps the saved choice when it still exists', () => {
     const contexts = buildContexts(
       user({
-        staff_roles: [{ library_id: 1, library_name: 'A', role: 'worker', pending_requests: 0 }],
-        memberships: [{ library_id: 2, library_name: 'B' }],
+        staff_roles: [
+          {
+            library_id: 1,
+            library_name: 'A',
+            role: 'worker',
+            pending_requests: 0,
+            open_privacy_requests: 0,
+          },
+        ],
+        memberships: [{ library_id: 2, library_name: 'B', policy_pending: false }],
       }),
     )
     expect(pickContext(contexts, 'member:2').id).toBe('member:2')
