@@ -85,6 +85,12 @@ function BrandingForm({
     [color, valid],
   )
   const savedColor = initial.primary_color ?? HUB_COLOR
+
+  // A server error about the color no longer applies once the color changes (typed or picked).
+  function changeColor(next: string) {
+    setColor(next)
+    setErrors(({ primary_color: _old, ...rest }) => rest)
+  }
   const dirty = name.trim() !== initial.display_name || color.toUpperCase() !== savedColor
 
   async function afterChange(message: string) {
@@ -112,10 +118,7 @@ function BrandingForm({
   }
 
   function submit() {
-    if (!valid) {
-      setErrors({ primary_color: t('branding.colorInvalid') })
-      return
-    }
+    if (!valid) return // the button is disabled; the field already shows the format
     // The Hub's own color is stored as "no color of its own" (the real Hub look).
     const upper = color.toUpperCase()
     void save(upper === HUB_COLOR ? '' : upper)
@@ -254,7 +257,7 @@ function BrandingForm({
                     key={preset.key}
                     aria-label={t(`branding.preset.${preset.key}`)}
                     aria-pressed={selected}
-                    onClick={() => setColor(preset.color)}
+                    onClick={() => changeColor(preset.color)}
                     w={44}
                     h={44}
                     style={{
@@ -273,7 +276,7 @@ function BrandingForm({
               label={t('branding.hex')}
               format="hex"
               value={color}
-              onChange={setColor}
+              onChange={changeColor}
               swatches={[]}
               maw={220}
               error={errors.primary_color ?? (valid ? undefined : t('branding.colorInvalid'))}
@@ -289,7 +292,7 @@ function BrandingForm({
               >
                 {t('branding.reset')}
               </Button>
-              <Button onClick={submit} loading={saving} disabled={!dirty}>
+              <Button onClick={submit} loading={saving} disabled={!dirty || !valid}>
                 {t('branding.save')}
               </Button>
             </Group>
