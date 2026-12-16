@@ -30,25 +30,27 @@ def brl(value: Decimal) -> str:
     return "R$ " + text.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def replacement_value(copy) -> Decimal:
-    """The item's own replacement value, or the library's default."""
+def replacement_value(copy, general=None) -> Decimal:
+    """The item's own replacement value, or the library's default (from `general`, the
+    library's LoanSettings, when the caller already has them)."""
     from apps.loans.services import settings_for
 
     item = copy.book if copy.book_id else copy.issue.magazine
     if item.replacement_value is not None:
         return money(item.replacement_value)
-    return money(settings_for(copy.library).default_replacement_value)
+    return money((general or settings_for(copy.library)).default_replacement_value)
 
 
-def late_fee(loan, on: date | None = None) -> tuple[int, Decimal]:
-    """(days late, fee) if the item came back, or comes back, on the given day."""
+def late_fee(loan, on: date | None = None, general=None) -> tuple[int, Decimal]:
+    """(days late, fee) if the item came back, or comes back, on the given day.
+    `general`: the library's LoanSettings, to avoid reading them again for each loan."""
     if loan.due_date is None:
         return 0, Decimal("0.00")
     from apps.loans.rules import loan_rules
 
     days = max(0, ((on or timezone.localdate()) - loan.due_date).days)
-    value = replacement_value(loan.copy)
-    return days, money(min(value * days / loan_rules(loan).fine_days, value))
+    value = replacement_value(loan.copy, general)
+    return days, money(min(value * days / loan_rules(loan, general).fine_days, value))
 
 
 def charge_on_return(loan, *, damage_fee: Decimal | None, lost: bool) -> Fine | None:

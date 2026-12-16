@@ -1,6 +1,9 @@
+import { Loader } from '@mantine/core'
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 
 import { GuestOnly, RequireAuth, RequireLibraryRole, RequirePlatformAdmin } from './auth/guards'
+import { PageLoadBoundary } from './components/PageLoadBoundary'
 import { AppLayout, PublicLayout } from './layout/AppLayout'
 import { ApprovalsPage } from './pages/ApprovalsPage'
 import { BookDetailPage } from './pages/BookDetailPage'
@@ -33,6 +36,12 @@ import { ResendVerificationPage } from './pages/ResendVerificationPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { StaffPage } from './pages/StaffPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
+
+// The dashboard's charts (recharts) are heavy and only owners and managers use them:
+// loaded on demand, so they don't slow down everyone else's first visit.
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+)
 
 export default function App() {
   return (
@@ -68,6 +77,16 @@ export default function App() {
             />
           </Route>
           <Route element={<RequireLibraryRole roles={['owner', 'manager']} />}>
+            <Route
+              path="library/:libraryId/dashboard"
+              element={
+                <PageLoadBoundary>
+                  <Suspense fallback={<Loader my="md" />}>
+                    <DashboardPage />
+                  </Suspense>
+                </PageLoadBoundary>
+              }
+            />
             <Route path="library/:libraryId/settings" element={<LibrarySettingsPage />} />
           </Route>
           <Route element={<RequireLibraryRole roles={['owner']} />}>

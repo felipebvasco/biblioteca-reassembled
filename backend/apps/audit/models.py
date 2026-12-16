@@ -81,6 +81,8 @@ class Action(models.TextChoices):
     DELETION_REQUESTED = "privacy.deletion_requested", _("Account deletion requested")
     DELETION_CANCELLED = "privacy.deletion_cancelled", _("Account deletion cancelled")
     ACCOUNT_ANONYMIZED = "privacy.account_anonymized", _("Account anonymized")
+    # Management
+    REPORT_EXPORTED = "reports.exported", _("Report exported")
 
 
 class AuditEvent(models.Model):

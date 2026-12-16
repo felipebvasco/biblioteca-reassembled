@@ -127,7 +127,8 @@
       "card": "Your digital card to show at the desk.",
       "fines": "Open fines, online payments to confirm and waivers.",
       "preferences": "Language, theme and which emails you want.",
-      "profile": "Your data, a copy of it and account deletion."
+      "profile": "Your data, a copy of it and account deletion.",
+      "dashboard": "The library's numbers, charts and PDF and Excel reports."
     },
     "loansTitle": "Your loans",
     "loansActive_one": "{{count}} on loan",
@@ -188,7 +189,8 @@
     "preferences": "Preferences",
     "members": "Members",
     "card": "Library card",
-    "profile": "My profile"
+    "profile": "My profile",
+    "dashboard": "Dashboard"
   },
   "libraries": {
     "title": "Libraries",
@@ -689,7 +691,9 @@
     "renewals": "Renewals",
     "summaryActive_zero": "None on loan",
     "summaryOverdue_zero": "None overdue",
-    "summaryRequested_zero": "None waiting for pickup"
+    "summaryRequested_zero": "None waiting for pickup",
+    "exportCsv": "Export CSV",
+    "exportPdf": "Export PDF"
   },
   "line": {
     "join": "Join the waiting line",
@@ -1131,5 +1135,85 @@
     "upcoming": "Upcoming holidays and special days",
     "noUpcoming": "None in the coming months.",
     "memberNote": "If one of your deadlines falls on a closed day, it moves to the next open day and you get an email."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "exportPdf": "Export PDF",
+    "exportExcel": "Export Excel",
+    "periodLabel": "Period",
+    "period": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "month": "This month",
+      "last_month": "Last month",
+      "year": "This year",
+      "custom": "Custom…"
+    },
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "customHint": "Up to today ({{today}}), at most two years.",
+    "range": "{{start}} – {{end}} · compared with {{pstart}} – {{pend}}",
+    "loading": "Loading the dashboard",
+    "change": "{{value}}%",
+    "activeNow": "Active loans now",
+    "pickupsInPeriod_one": "{{formatted}} pickup in the period",
+    "pickupsInPeriod_other": "{{formatted}} pickups in the period",
+    "overdueNow": "Overdue now",
+    "overdueShare": "{{percent}}% of active loans",
+    "noneActive": "No active loans",
+    "fineRevenue": "Fine revenue",
+    "fineExtra": "{{outstanding}} outstanding · {{waived}} waived",
+    "newMembers": "New members",
+    "previousCount_one": "{{formatted}} in the previous period",
+    "previousCount_other": "{{formatted}} in the previous period",
+    "bucket": {
+      "day": "per day",
+      "week": "per week",
+      "month": "per month"
+    },
+    "pickupsChart": "Pickups {{bucket}}",
+    "pickupsChartHint": "Solid line: this period · dashed: previous period",
+    "thisPeriod": "This period",
+    "previousPeriod": "Previous period",
+    "finesChart": "Fines received {{bucket}}",
+    "finesChartHint": "At the counter (cash, Pix, card) and confirmed online",
+    "counter": "Counter",
+    "online": "Confirmed online",
+    "topTitle": "Most borrowed",
+    "top": {
+      "all": "All",
+      "books": "Books",
+      "magazines": "Magazines"
+    },
+    "nothingInPeriod": "Nothing in this period.",
+    "colTitle": "Title",
+    "colType": "Type",
+    "colPickups": "Pickups",
+    "book": "Book",
+    "magazine": "Magazine",
+    "membersChart": "New members {{bucket}}",
+    "membersChartHint": "Adults and minors (15–17) who joined the library",
+    "adults": "Adults",
+    "minors": "Minors",
+    "overdueTitle": "Overdue now",
+    "seeLoans": "See on the Loans page →",
+    "noOverdue": "No items overdue.",
+    "colMember": "Member",
+    "colCard": "Card",
+    "colItem": "Item",
+    "colDue": "Was due",
+    "colLate": "Late",
+    "colFine": "Fine so far",
+    "registration": "reg. {{number}}",
+    "daysLate_one": "{{count}} day",
+    "daysLate_other": "{{count}} days",
+    "privacyNote": "Name and card number only, never CPF or contact details. Opening this list (when anything is overdue) and exporting reports is recorded in the audit log.",
+    "loadingOverdue": "Loading overdue items"
+  },
+  "pageLoadError": {
+    "title": "This page could not be opened",
+    "text": "Hub dos Livros may have been updated. Reload the page to continue.",
+    "reload": "Reload"
   }
 }

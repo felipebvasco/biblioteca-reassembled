@@ -51,7 +51,7 @@ describe('role-based navigation', () => {
         { library_id: 2, library_name: 'Bairro', role: 'worker', pending_requests: 0 },
       ],
     })
-    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações', 'Equipe', 'Configurações', 'Meu perfil', 'Preferências'])
+    expect(await menuLinks()).toEqual(['Início', 'Acervo', 'Balcão', 'Empréstimos', 'Filas', 'Membros', 'Multas', 'Aprovações', 'Equipe', 'Painel', 'Configurações', 'Meu perfil', 'Preferências'])
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Acessar como' }))
     await userEvent.click(await screen.findByText('Bairro · Funcionário'))

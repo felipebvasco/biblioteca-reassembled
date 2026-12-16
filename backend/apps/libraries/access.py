@@ -8,6 +8,8 @@ from apps.accounts.models import User
 from .models import Library, LibraryMember, LibraryStaff, StaffRole
 
 STAFF_ROLES = {StaffRole.OWNER, StaffRole.MANAGER, StaffRole.WORKER}
+# Dashboard, reports, audit log, LGPD panel and branding: not for workers.
+MANAGEMENT_ROLES = {StaffRole.OWNER, StaffRole.MANAGER}
 
 
 def is_platform_admin(user: User) -> bool:

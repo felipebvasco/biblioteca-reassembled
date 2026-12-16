@@ -5,17 +5,25 @@ _Repository: `biblioteca-reassembled`._
 A multi-tenant library management system for private libraries in Brazil, built to comply with the
 **LGPD** and Brazilian data standards.
 
-> 🚧 **Status:** Phase 1 in progress. Done so far: accounts and login, libraries and staff roles,
-> joining libraries (with guardian and staff approval for ages 15–17), Terms of Use / Privacy
-> Policy consent and the audit log.
+> 🚧 **Status:** Phases 1 (foundation) and 2 (library operations) are complete. Phase 3
+> (management) is in progress: **dashboard and reports** done; audit log viewer, LGPD panel and
+> per-library branding next.
 
-## Features (planned)
+## Features
 
 - Independent libraries sharing one platform, each with its own staff, collection and members
-- Roles: platform admin, library owner, manager, worker, visitor
-- Catalog of books and magazines, with automatic ISBN lookup
-- Loans, renewals, reservations and fines
-- Interface in Português (pt-BR) and English
+- Roles: platform admin, library owner, manager, worker and member; members aged 15–17 join with
+  guardian data and staff approval
+- LGPD: versioned Terms of Use and Privacy Policy with consent records, audit log (1-year
+  retention), soft delete, "Meu perfil" with data download (JSON/PDF) and account deletion
+- Catalog of books and magazines (title → issues → copies), automatic ISBN lookup, covers,
+  genres, registration numbers (tombo)
+- Loans requested in the app and picked up at the counter, renewals, waiting lines, fines
+  (simulated online payment), member blocks, email notices, digital library card with QR code
+- Per-library loan rules and rule profiles, opening hours, national holidays and special days
+- **Painel** (owners and managers): loans, fine revenue, new members and most borrowed items
+  per period, with charts and PDF/Excel export; CSV/PDF export of the Empréstimos page
+- Interface in Português (pt-BR) and English, light and dark themes
 
 See [docs/requirements.md](docs/requirements.md) for the full requirements and roadmap.
 
@@ -64,8 +72,12 @@ docker compose exec frontend npm run lint
 docker compose exec backend python manage.py axes_reset   # clear login lockouts
 docker compose exec backend python manage.py prune_audit_log  # delete audit events older than 1 year (run daily in production)
 docker compose exec backend python manage.py end_guardianships  # delete guardian data of members who turned 18 (run daily in production)
+# (the scheduler service runs the daily jobs automatically)
 docker compose down                                        # stop (add -v to also wipe the database)
 ```
+
+After backend dependencies change (`requirements.txt`), rebuild the image:
+`docker compose up -d --build backend scheduler`.
 
 After frontend dependencies change (`package.json`), rebuild with fresh `node_modules`:
 
@@ -84,7 +96,8 @@ Frontend texts live in `frontend/src/locales/*.json`.
 ```
 backend/    Django + Django REST Framework API
   config/   settings and root URLs
-  apps/     Django apps (core, accounts, ...)
+  apps/     Django apps: accounts, libraries, legal, audit, catalog, loans, fines,
+            notifications, reports (dashboard and exports), core (shared helpers)
 frontend/   React + TypeScript (Vite) app with Mantine and i18n (pt-BR / en)
 docs/       requirements and design documents
 ```
@@ -93,3 +106,5 @@ docs/       requirements and design documents
 
 - `main` is protected: open a pull request from a branch such as `feat/...` or `fix/...`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+- CI must pass before merging: "Backend (lint + tests)" and "Frontend (lint + typecheck + tests +
+  build)".

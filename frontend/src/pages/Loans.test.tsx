@@ -336,9 +336,18 @@ describe('loans', () => {
     expect(screen.getByText('Atrasado há 3 dias')).toBeInTheDocument()
     expect(screen.getByText('Bruno Teste')).toBeInTheDocument()
 
+    expect(screen.getByRole('link', { name: 'Exportar CSV' })).toHaveAttribute(
+      'href',
+      '/api/libraries/2/loans/export/?kind=csv',
+    )
     await user.click(screen.getByRole('radio', { name: 'Atrasados (1)' }))
     await screen.findByText('Atrasado há 3 dias')
     expect(screen.queryByText('Bruno Teste')).not.toBeInTheDocument()
+    // Exports follow the filter on screen.
+    expect(screen.getByRole('link', { name: 'Exportar PDF' })).toHaveAttribute(
+      'href',
+      '/api/libraries/2/loans/export/?kind=pdf&status=overdue',
+    )
 
     await user.click(screen.getByRole('radio', { name: 'Todos (2)' }))
     await user.click(await screen.findByRole('button', { name: 'Registrar devolução' }))
