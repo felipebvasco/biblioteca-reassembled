@@ -70,6 +70,7 @@ function RulesTab({ libraryId }: { libraryId: number }) {
 
 type RuleField = Exclude<keyof LoanSettings, 'default_replacement_value' | 'fine_days'>
 
+// Out-of-range values show "Entre X e Y" instead of being silently clamped (clampBehavior).
 const FIELDS: { name: RuleField; min: number; max: number }[] = [
   { name: 'loan_days', min: 1, max: 90 },
   { name: 'renewals_allowed', min: 0, max: 10 },
@@ -134,6 +135,7 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
                   min={min}
                   max={max}
                   allowDecimal={false}
+                  clampBehavior="none"
                   {...form.getInputProps(name)}
                 />
               ))}
@@ -151,6 +153,7 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
                 {...MONEY_INPUT}
                 min={1}
                 max={10000}
+                clampBehavior="none"
                 {...form.getInputProps('default_replacement_value')}
               />
               <NumberInput
@@ -159,6 +162,7 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
                 min={5}
                 max={120}
                 allowDecimal={false}
+                clampBehavior="none"
                 {...form.getInputProps('fine_days')}
               />
             </SimpleGrid>
