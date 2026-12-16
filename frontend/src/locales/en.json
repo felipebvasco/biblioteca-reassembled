@@ -128,7 +128,8 @@
       "fines": "Open fines, online payments to confirm and waivers.",
       "preferences": "Language, theme and which emails you want.",
       "profile": "Your data, a copy of it and account deletion.",
-      "dashboard": "The library's numbers, charts and PDF and Excel reports."
+      "dashboard": "The library's numbers, charts and PDF and Excel reports.",
+      "audit": "Who did what in the library, and when."
     },
     "loansTitle": "Your loans",
     "loansActive_one": "{{count}} on loan",
@@ -190,7 +191,8 @@
     "members": "Members",
     "card": "Library card",
     "profile": "My profile",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "audit": "Audit log"
   },
   "libraries": {
     "title": "Libraries",
@@ -1215,5 +1217,50 @@
     "title": "This page could not be opened",
     "text": "Hub dos Livros may have been updated. Reload the page to continue.",
     "reload": "Reload"
+  },
+  "audit": {
+    "title": "Audit log",
+    "intro": "Who did what in this library, and when. Records cannot be changed or deleted and are kept for 1 year (LGPD and Marco Civil da Internet). Opening this page is recorded too.",
+    "footnote": "No export: the log can only be viewed here. What members do in their own account (login, My profile, downloading their data) is not shown to the library.",
+    "platformTitle": "Platform audit log",
+    "platformIntro": "Libraries created, changed, suspended or reactivated, first owners invited, terms and policies published, and the platform admins' access. No data about library members appears here.",
+    "from": "From",
+    "to": "To",
+    "category": "Category",
+    "allCategories": "All",
+    "action": "Action",
+    "allActions": "Pick a category first",
+    "allActionsInCategory": "All in this category",
+    "person": "Person (who did it)",
+    "personPlaceholder": "Staff or member name",
+    "clear": "Clear filters",
+    "loading": "Loading the audit log",
+    "count_one": "{{formatted}} record · newest first",
+    "count_other": "{{formatted}} records · newest first",
+    "none": "No records in the last year.",
+    "noneFiltered": "No records match these filters.",
+    "colWhen": "Date and time",
+    "colWho": "Who",
+    "colAction": "Action",
+    "colAbout": "About",
+    "colLibrary": "Library",
+    "colDetails": "Details",
+    "colIp": "IP",
+    "colOpen": "Open",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "browser": "Browser",
+    "recordNumber": "Record no.",
+    "system": "System",
+    "automatic": "Automatic",
+    "role": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "worker": "Worker",
+      "member": "Member",
+      "platform_admin": "Platform"
+    },
+    "personMin": "Type at least {{count}} letters.",
+    "optionsError": "The filter categories could not be loaded. The list below still works."
   }
 }

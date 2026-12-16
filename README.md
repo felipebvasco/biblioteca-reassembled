@@ -6,8 +6,8 @@ A multi-tenant library management system for private libraries in Brazil, built 
 **LGPD** and Brazilian data standards.
 
 > 🚧 **Status:** Phases 1 (foundation) and 2 (library operations) are complete. Phase 3
-> (management) is in progress: **dashboard and reports** done; audit log viewer, LGPD panel and
-> per-library branding next.
+> (management) is in progress: **dashboard and reports** and the **audit log viewer** done; LGPD
+> panel and per-library branding next.
 
 ## Features
 
@@ -23,6 +23,8 @@ A multi-tenant library management system for private libraries in Brazil, built 
 - Per-library loan rules and rule profiles, opening hours, national holidays and special days
 - **Painel** (owners and managers): loans, fine revenue, new members and most borrowed items
   per period, with charts and PDF/Excel export; CSV/PDF export of the Empréstimos page
+- **Auditoria**: the library's audit log for owners and managers (filters, readable details, IP;
+  viewing it is recorded too) and a platform audit log for the platform admin, without members' data
 - Interface in Português (pt-BR) and English, light and dark themes
 
 See [docs/requirements.md](docs/requirements.md) for the full requirements and roadmap.

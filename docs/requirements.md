@@ -116,8 +116,8 @@ CNPJ format (14 digits) is always checked; **check-digit validation can be turne
 Every create, update, deactivate and reactivate action, plus sensitive reads, records who, what, when and in which library.
 
 - Each event stores the actor, action, library, target record, IP address, browser (user agent) and non-sensitive details (e.g. a role change's before/after). Passwords and tokens are never logged.
-- Recorded today: logins, failed logins (with the attempted CPF), lockouts, logouts, registration, email verification, password reset requests and changes, terms accepted, legal documents published, libraries created/updated/suspended/reactivated, staff added/updated/sent a password link, members joining and leaving, report and list exports (`reports.exported`). Reads of members' personal data are recorded on the Approvals, Membros and Balcão screens, the card view, the fines contact lists and the dashboard's overdue list (when it lists anyone).
-- **Append-only:** the application never edits or deletes events. They are visible read-only in the Django admin now; the in-app viewer for managers and owners is Phase 3.
+- Recorded today: logins, failed logins (with the attempted CPF), lockouts, logouts, registration, email verification, password reset requests and changes, terms accepted, legal documents published, libraries created/updated/suspended/reactivated, staff added/updated/sent a password link, members joining and leaving, report and list exports (`reports.exported`), opening the audit log (`audit.viewed`). Reads of members' personal data are recorded on the Approvals, Membros, Empréstimos and Balcão screens, an item's waiting line, every Multas list, the card view and the dashboard's overdue list, each time with the ids of the people listed (and only when the list is not empty). The same list shown again to the same person within a minute (a reload, the tab coming back into focus) is recorded once.
+- **Append-only:** the application never edits or deletes events. They are visible read-only in the Django admin and in the app's **Auditoria** pages (§7.2).
 - **Retention: 1 year**, then deleted by the daily `prune_audit_log` command. The Marco Civil da Internet (Law 12,965/2014, Art. 15) requires keeping access records for at least 6 months.
 - Behind a reverse proxy in production, the proxy must pass the real client IP so access records are accurate.
 
@@ -309,6 +309,15 @@ Workers **cannot** see the dashboard or reports.
 - **Overdue now:** member name, card number, item and registration number, due date, days late and fine so far; never CPF or contact data. It is loaded separately from the numbers and once per visit, and opening it is recorded as a personal-data view when it lists anyone. If it fails to load it shows its own error, apart from the numbers; while a period loads or after it fails, the old numbers are hidden and the exports are disabled.
 - **Exportar PDF** (summary, top 10, revenue by payment method, overdue list; for printing) and **Exportar Excel** (one sheet per topic, with real numbers, dates and R$ formats), in the person's language. Both carry the LGPD notice that they contain personal data (at the end of the PDF and of the Excel summary sheet), and every download is recorded in the audit log (`reports.exported`, with format, period and member ids).
 - Someone who leaves a library and joins again keeps the original join date, so they are not counted again as a new member.
+
+### 7.2 Audit log (Auditoria)
+
+- **Auditoria** in the menu of owners and managers (not workers): the library's events, newest first, 50 per page, kept for 1 year. **No export**: the log can only be viewed in the app.
+- **Filters:** from/to dates (São Paulo days), category (loans and waiting lines, fines, catalog, members and staff, personal data and privacy, settings and opening hours, reports and audit), action within the category, and the person who acted (by name). The action menu offers only actions a library can have.
+- **Each row:** date and time, who (with their current role in the library, or "Sistema" for automatic actions), the action, what it is about (book and registration number, member, fine…), a summary, and the IP. Opening a row shows every detail in words (amounts in R$, condition, days and hours, fields changed with before → after, members listed, browser and record number), in the person's language.
+- What members do in their own account (login, Meu perfil, downloading their data, deleting the account) is not the library's business and does not appear. Actions of the platform admin in the library (creating, suspending, changing it) appear as "Administração da plataforma", without the admin's name, IP or browser.
+- **Opening the log is recorded** (`audit.viewed`, with the filters used): turning pages or repeating the same filters within 10 minutes adds no record; any other filter (another person searched) does.
+- **Platform admin:** **Auditoria** in the platform menu shows libraries created, changed, suspended or reactivated, first owners added when a library is created, terms and policies published, and the platform admins' own logins and audit views. It never shows library members' data (no member names, no CPFs typed in failed logins). Filters: dates and category.
 
 ## 8. Architecture
 
