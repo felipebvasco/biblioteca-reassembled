@@ -377,3 +377,120 @@ def test_library_email_shows_the_logo(library, manager) -> None:
     html = django_mail.outbox[-1].alternatives[0][0]
     assert f"/api/libraries/{library.id}/logo/?v=1" in html
     assert "http" in html.split(f"/api/libraries/{library.id}/logo/")[0][-60:]
+
+
+# --- Review follow-ups -----------------------------------------------------------------------
+
+
+@pytest.mark.django_db(transaction=True)
+def test_saving_works_outside_a_test_transaction() -> None:
+    """Like production: no transaction around the request (the row lock needs one)."""
+    library = make_library()
+    person = make_person(1)
+    give_role(person, library, StaffRole.MANAGER)
+    response = client_for(person).put(
+        reverse("library-branding", args=[library.id]),
+        {"display_name": "Central", "primary_color": "#2F5D8A"},
+        format="json",
+    )
+    assert response.status_code == 200
+
+
+def test_reset_keeps_the_name(library, owner) -> None:
+    library.primary_color = "#2F5D8A"
+    library.display_name = "Central"
+    library.save()
+    response = client_for(owner).put(
+        reverse("library-branding", args=[library.id]), {"primary_color": ""}, format="json"
+    )
+    assert response.status_code == 200
+    library.refresh_from_db()
+    assert (library.primary_color, library.display_name) == ("", "Central")
+
+
+def test_huge_dimensions_are_refused(library, manager) -> None:
+    raw = image((5000, 100), mode="RGB")  # tiny file, too wide
+    assert len(raw) < 1024 * 1024
+    response = upload(client_for(manager), library, raw)
+    assert response.json()["code"] == "logo_too_big"
+
+
+def test_webp_and_exact_minimum_are_accepted(library, manager) -> None:
+    assert upload(client_for(manager), library, image((64, 64), fmt="WEBP")).status_code == 200
+
+
+def test_missing_upload_has_a_code(library, manager) -> None:
+    response = client_for(manager).post(
+        reverse("library-branding-logo", args=[library.id]), {}, format="multipart"
+    )
+    assert response.status_code == 400 and response.json()["code"] == "logo_required"
+
+
+def test_rotation_is_applied_and_color_profile_dropped(library, manager) -> None:
+    exif = Image.Exif()
+    exif[0x0112] = 6  # Orientation: rotate 90 degrees
+    out = BytesIO()
+    Image.new("RGB", (300, 100), "#2F5D8A").save(
+        out, format="JPEG", exif=exif.tobytes(), icc_profile=b"fake-icc-profile"
+    )
+    upload(client_for(manager), library, out.getvalue(), "logo.jpg")
+    library.refresh_from_db()
+    with library.logo.open("rb") as f:
+        data = f.read()
+    stored = Image.open(BytesIO(data))
+    assert stored.size == (100, 300)
+    assert "icc_profile" not in stored.info
+    assert b"iCCP" not in data and b"eXIf" not in data
+
+
+def test_logo_cache_depends_on_the_version(library, manager) -> None:
+    upload(client_for(manager), library, image())
+    current = APIClient().get(f"/api/libraries/{library.id}/logo/?v=1")
+    assert "immutable" in current["Cache-Control"]
+    old = APIClient().get(f"/api/libraries/{library.id}/logo/?v=0")
+    assert "no-cache" in old["Cache-Control"]
+
+
+def test_suspended_library_branding_is_not_editable(library, manager) -> None:
+    Library.objects.filter(pk=library.pk).update(is_active=False)
+    response = client_for(manager).get(reverse("library-branding", args=[library.id]))
+    assert response.status_code in (403, 404)
+
+
+def test_pdfs_survive_a_missing_logo_file_and_long_names(library, manager) -> None:
+    from apps.libraries.card_render import fit
+
+    upload(client_for(manager), library, image())
+    library.refresh_from_db()
+    library.display_name = "Biblioteca Municipal Professora Maria Aparecida de Souza Lim"
+    library.save()
+    assert len(library.display_name) <= 60
+    member = make_person(4)
+    make_member(member, library)
+    ensure_card(member, library)
+    assert client_for(member).get(reverse("my-card-pdf", args=[library.id])).status_code == 200
+
+    library.logo.storage.delete(library.logo.name)
+    assert client_for(member).get(reverse("my-card-pdf", args=[library.id])).status_code == 200
+    report = client_for(manager).get(reverse("dashboard-export", args=[library.id]) + "?kind=pdf")
+    assert report.status_code == 200
+    loans_pdf = client_for(manager).get(
+        reverse("library-loans-export", args=[library.id]) + "?kind=pdf"
+    )
+    assert loans_pdf.status_code == 200 and loans_pdf.content.startswith(b"%PDF")
+
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    cut = fit(library.display_name, 6, 150)
+    assert cut.endswith("…") and stringWidth(cut, "Helvetica-Bold", 6) <= 150
+
+
+def test_branding_events_are_in_the_settings_category() -> None:
+    from apps.audit.viewer import category_of
+
+    for action in (
+        Action.LIBRARY_BRANDING_UPDATED,
+        Action.LIBRARY_LOGO_UPDATED,
+        Action.LIBRARY_LOGO_REMOVED,
+    ):
+        assert category_of(action) == "settings"

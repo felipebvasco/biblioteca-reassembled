@@ -50,7 +50,7 @@ class BrandingLogo(LibraryScopedMixin, APIView):
     def post(self, request: Request, library_id: int) -> Response:
         upload = request.FILES.get("logo")
         if upload is None:
-            return Response({"logo": [_("Choose an image.")]}, status=status.HTTP_400_BAD_REQUEST)
+            return rule_error(RuleViolation("logo_required", _("Choose an image."), "logo"))
         # Read one byte past the limit: enough to tell "too large" without loading more.
         raw = upload.read(branding.LOGO_MAX_BYTES + 1)
         try:
@@ -76,7 +76,11 @@ class LibraryLogo(APIView):
         if not library.logo:
             return HttpResponse(status=status.HTTP_404_NOT_FOUND)
         response = FileResponse(library.logo.open("rb"), content_type="image/png")
-        # The URL carries ?v=<version>, so a new logo is a new URL.
-        response["Cache-Control"] = "public, max-age=86400"
+        # The URL carries ?v=<version>: the current one never changes, so it can be kept long;
+        # any other URL (old version, none) must be checked again.
+        current = request.query_params.get("v") == str(library.logo_version)
+        response["Cache-Control"] = (
+            "public, max-age=31536000, immutable" if current else "public, no-cache"
+        )
         response["X-Content-Type-Options"] = "nosniff"
         return response

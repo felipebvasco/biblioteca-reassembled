@@ -34,8 +34,8 @@ BASE = 6
 LOGO_MAX_BYTES = 1024 * 1024
 LOGO_MIN_SIDE = 64
 LOGO_SIDE = 512
-LOGO_MAX_PIXELS = 25_000_000
-LOGO_FORMATS = {"PNG", "JPEG", "WEBP"}
+# Enough for any real logo; larger pictures would cost too much memory to decode.
+LOGO_MAX_SIDE = 4096
 
 
 def _rgb(color: str) -> tuple[int, int, int]:
@@ -121,6 +121,7 @@ def accent(library: Library | None) -> str | None:
 # --- Saving ----------------------------------------------------------------------------------
 
 
+@transaction.atomic
 def save_branding(library: Library, by, request: HttpRequest | None, data: dict) -> Library:
     """data: validated display_name and primary_color ("" = back to the Hub's)."""
     library = Library.objects.select_for_update().get(pk=library.pk)
@@ -149,28 +150,32 @@ def logo_png(raw: bytes) -> bytes:
     most 512 px a side, keeping transparency and dropping metadata (EXIF, GPS)."""
     if len(raw) > LOGO_MAX_BYTES:
         raise RuleViolation("logo_too_large", str(_("Use an image up to 1 MB.")), "logo")
+    format_error = RuleViolation(
+        "logo_format", str(_("Use a PNG, JPG or WebP image (SVG is not accepted).")), "logo"
+    )
     try:
-        image = Image.open(BytesIO(raw))
-        image_format = image.format
-        # A small file can still unpack to a huge picture: refuse before decoding it.
-        if image.size[0] * image.size[1] > LOGO_MAX_PIXELS:
-            raise RuleViolation("logo_too_large", str(_("Use an image up to 1 MB.")), "logo")
+        # Only these decoders ever see the bytes (no PSD, EPS, ICO...).
+        image = Image.open(BytesIO(raw), formats=["PNG", "JPEG", "WEBP"])
+        if max(image.size) > LOGO_MAX_SIDE:
+            raise RuleViolation(
+                "logo_too_big",
+                str(_("The image is too big (at most 4096 x 4096 px).")),
+                "logo",
+            )
+        if min(image.size) < LOGO_MIN_SIDE:
+            raise RuleViolation(
+                "logo_too_small", str(_("The image is too small (at least 64 x 64 px).")), "logo"
+            )
+        # JPEG can decode straight at a smaller size, saving memory.
+        image.draft("RGB", (LOGO_SIDE, LOGO_SIDE))
         image.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
-        raise RuleViolation(
-            "logo_format", str(_("Use a PNG, JPG or WebP image (SVG is not accepted).")), "logo"
-        ) from exc
-    if image_format not in LOGO_FORMATS:
-        raise RuleViolation(
-            "logo_format", str(_("Use a PNG, JPG or WebP image (SVG is not accepted).")), "logo"
-        )
-    if min(image.size) < LOGO_MIN_SIDE:
-        raise RuleViolation(
-            "logo_too_small", str(_("The image is too small (at least 64 x 64 px).")), "logo"
-        )
+        raise format_error from exc
     image = ImageOps.exif_transpose(image)
     image = image.convert("RGBA")
     image.thumbnail((LOGO_SIDE, LOGO_SIDE))
+    # Drop everything but the pixels (EXIF, XMP, text chunks and the ICC profile).
+    image.info = {}
     out = BytesIO()
     image.save(out, format="PNG", optimize=True)
     return out.getvalue()

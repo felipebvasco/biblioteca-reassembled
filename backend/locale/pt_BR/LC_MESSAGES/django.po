@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biblioteca-reassembled\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 22:34-0300\n"
+"POT-Creation-Date: 2026-12-15 22:42-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1877,15 +1877,19 @@ msgstr "Este membro já está bloqueado."
 msgid "This block has already ended."
 msgstr "Este bloqueio já terminou."
 
-#: apps/libraries/branding.py:151 apps/libraries/branding.py:157
+#: apps/libraries/branding.py:152
 msgid "Use an image up to 1 MB."
 msgstr "Envie uma imagem de até 1 MB."
 
-#: apps/libraries/branding.py:161 apps/libraries/branding.py:165
+#: apps/libraries/branding.py:154
 msgid "Use a PNG, JPG or WebP image (SVG is not accepted)."
 msgstr "Use uma imagem PNG, JPG ou WebP (SVG não é aceito)."
 
-#: apps/libraries/branding.py:169
+#: apps/libraries/branding.py:162
+msgid "The image is too big (at most 4096 x 4096 px)."
+msgstr "A imagem é grande demais (máximo de 4096 × 4096 px)."
+
+#: apps/libraries/branding.py:167
 msgid "The image is too small (at least 64 x 64 px)."
 msgstr "A imagem é pequena demais (mínimo de 64 × 64 px)."
 
@@ -1893,24 +1897,24 @@ msgstr "A imagem é pequena demais (mínimo de 64 × 64 px)."
 msgid "Choose an image."
 msgstr "Escolha uma imagem."
 
-#: apps/libraries/card_render.py:42
+#: apps/libraries/card_render.py:51
 #, python-format
 msgid "Library card - %(library)s"
 msgstr "Carteirinha - %(library)s"
 
-#: apps/libraries/card_render.py:108
+#: apps/libraries/card_render.py:122
 msgid "Member number"
 msgstr "Nº do membro"
 
-#: apps/libraries/card_render.py:114
+#: apps/libraries/card_render.py:128
 msgid "Member since"
 msgstr "Membro desde"
 
-#: apps/libraries/card_render.py:126
+#: apps/libraries/card_render.py:140
 msgid "Print at actual size, cut along the edge and show it at the desk."
 msgstr "Imprima em tamanho real, recorte na borda e mostre no balcão."
 
-#: apps/libraries/card_render.py:128
+#: apps/libraries/card_render.py:142
 msgid "Blocks and other status changes are only shown in the app."
 msgstr "Bloqueios e outras mudanças de situação aparecem só no app."
 
@@ -1947,7 +1951,9 @@ msgstr "nome de exibição"
 
 #: apps/libraries/models.py:33
 msgid "Shown in the app, cards, PDFs and emails. Blank: the registered name."
-msgstr "Aparece no app, nas carteirinhas, nos PDFs e nos e-mails. Vazio: o nome cadastrado."
+msgstr ""
+"Aparece no app, nas carteirinhas, nos PDFs e nos e-mails. Vazio: o nome "
+"cadastrado."
 
 #: apps/libraries/models.py:36
 msgid "primary color"

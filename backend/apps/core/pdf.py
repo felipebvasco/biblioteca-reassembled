@@ -27,8 +27,11 @@ def library_title(library, text: str, style: ParagraphStyle):
     if not library.logo:
         return title
     side = 12 * mm
-    with library.logo.open("rb") as f:
-        logo = Image(BytesIO(f.read()), width=side, height=side, kind="proportional")
+    try:
+        with library.logo.open("rb") as f:
+            logo = Image(BytesIO(f.read()), width=side, height=side, kind="proportional")
+    except OSError:
+        return title  # the file went missing: the PDF still comes out, without it
     table = Table([[logo, title]], colWidths=[side + 3 * mm, None], hAlign="LEFT")
     table.setStyle(
         TableStyle(

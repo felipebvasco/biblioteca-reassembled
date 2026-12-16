@@ -21,6 +21,15 @@ CARD_COLOR = HexColor("#8E5F5B")
 INK = HexColor("#1F2232")
 
 
+def fit(text: str, size: float, width: float, font: str = "Helvetica-Bold") -> str:
+    """The text, cut with an ellipsis if it is still wider than `width` at `size`."""
+    if stringWidth(text, font, size) <= width:
+        return text
+    while text and stringWidth(text + "…", font, size) > width:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
 def _qr_drawing(number: str, size: float) -> Drawing:
     # The QR holds only the card number: barcode readers type it into the desk search.
     widget = QrCodeWidget(number, barLevel="M")
@@ -48,14 +57,19 @@ def card_pdf(card: LibraryCard) -> bytes:
     pdf.setFillColor(HexColor(color) if color else CARD_COLOR)
     pdf.roundRect(x, y, w, h, 3 * mm, stroke=0, fill=1)
     name_width = w - 8 * mm
+    logo = None
     if library.logo:
+        try:
+            with library.logo.open("rb") as f:
+                logo = ImageReader(BytesIO(f.read()))
+        except OSError:
+            logo = None  # the file went missing: print the card without it
+    if logo is not None:
         # The logo on a white tile in the top-right corner (it may be dark or transparent).
         side = 10 * mm
         logo_x, logo_y = x + w - 4 * mm - side, y + h - 4 * mm - side
         pdf.setFillColor(white)
         pdf.roundRect(logo_x, logo_y, side, side, 1.5 * mm, stroke=0, fill=1)
-        with library.logo.open("rb") as f:
-            logo = ImageReader(BytesIO(f.read()))
         pad = 0.8 * mm
         pdf.drawImage(
             logo,
@@ -78,7 +92,7 @@ def card_pdf(card: LibraryCard) -> bytes:
     ):
         library_size -= 0.5
     pdf.setFont("Helvetica-Bold", library_size)
-    pdf.drawString(x + 4 * mm, y + h - 11 * mm, library.brand_name)
+    pdf.drawString(x + 4 * mm, y + h - 11 * mm, fit(library.brand_name, library_size, name_width))
 
     photo_w, photo_h = 18 * mm, 22.5 * mm
     photo_x, photo_y = x + 4 * mm, y + 5 * mm
