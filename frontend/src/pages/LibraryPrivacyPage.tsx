@@ -189,9 +189,16 @@ function RequestsTab({ libraryId }: { libraryId: number }) {
                           <Table.Td>
                             <Text size="sm">{row.kind_label}</Text>
                           </Table.Td>
-                          <Table.Td>
+                          <Table.Td style={{ whiteSpace: 'nowrap' }}>
                             {due ? (
-                              <Badge color={due.color} variant="light">
+                              <Badge
+                                color={due.color}
+                                variant="light"
+                                styles={{
+                                  root: { maxWidth: 'none' },
+                                  label: { overflow: 'visible' },
+                                }}
+                              >
                                 {due.label}
                               </Badge>
                             ) : (
