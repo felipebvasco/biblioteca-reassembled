@@ -18,8 +18,9 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 
@@ -57,7 +58,7 @@ export function LibraryPrivacyPage() {
           {t('privacy.staff.subtitle')}
         </Text>
       </div>
-      <Tabs value={tab} onChange={setTab} keepMounted={false}>
+      <Tabs value={tab} onChange={setTab}>
         <Tabs.List>
           <Tabs.Tab value="requests">{t('privacy.staff.tabRequests')}</Tabs.Tab>
           <Tabs.Tab value="policy">{t('privacy.staff.tabPolicy')}</Tabs.Tab>
@@ -85,12 +86,29 @@ function RequestsTab({ libraryId }: { libraryId: number }) {
   const [filter, setFilter] = useState<RequestFilter>('open')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<number | null>(null)
+  // Unsaved answer text in the open request: confirm before another one replaces it.
+  const [dirty, setDirty] = useState(false)
+  const detailRef = useRef<HTMLDivElement>(null)
+  const phone = useMediaQuery('(max-width: 48em)')
   const key = `${libraryId}/${filter}/${page}`
   const { data, error, reload } = useApiData(
     () => privacyApi.requests(libraryId, filter, page).then((result) => ({ key, result })),
     key,
   )
   const list = data?.key === key ? data.result : null
+  // The counts stay on screen while another filter or page loads.
+  const counts = data?.result.counts
+
+  function open(id: number) {
+    if (id === selected) return
+    if (dirty && !window.confirm(t('privacy.staff.discard'))) return
+    setDirty(false)
+    setSelected(id)
+    // On phones the detail is under the list: bring it into view.
+    requestAnimationFrame(() =>
+      detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    )
+  }
 
   function choose(next: RequestFilter) {
     setFilter(next)
@@ -109,10 +127,15 @@ function RequestsTab({ libraryId }: { libraryId: number }) {
         onChange={(value) => choose(value as RequestFilter)}
         data={FILTERS.map((value) => ({
           value,
-          label: `${t(`privacy.filters.${value}`)}${list ? ` · ${list.counts[value]}` : ''}`,
+          label: `${t(`privacy.filters.${value}`)}${counts ? ` · ${counts[value]}` : ''}`,
         }))}
-        style={{ alignSelf: 'flex-start', maxWidth: '100%' }}
+        orientation={phone ? 'vertical' : 'horizontal'}
+        fullWidth={phone}
+        style={phone ? undefined : { alignSelf: 'flex-start' }}
       />
+      <Text size="xs" c="dimmed">
+        {t('privacy.filters.dueHint')}
+      </Text>
       {error ? (
         <Alert color="red">{t('privacy.loadError')}</Alert>
       ) : !list ? (
@@ -148,7 +171,7 @@ function RequestsTab({ libraryId }: { libraryId: number }) {
                               variant="subtle"
                               px={0}
                               h="auto"
-                              onClick={() => setSelected(row.id)}
+                              onClick={() => open(row.id)}
                               aria-pressed={selected === row.id}
                             >
                               <Stack gap={0} align="flex-start">
@@ -203,7 +226,7 @@ function RequestsTab({ libraryId }: { libraryId: number }) {
               />
             )}
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 6 }}>
+          <Grid.Col span={{ base: 12, md: 6 }} ref={detailRef}>
             {selected === null ? (
               <Text c="dimmed">{t('privacy.staff.pick')}</Text>
             ) : (
@@ -212,6 +235,7 @@ function RequestsTab({ libraryId }: { libraryId: number }) {
                 libraryId={libraryId}
                 requestId={selected}
                 onChanged={changed}
+                onDirtyChange={setDirty}
               />
             )}
           </Grid.Col>
@@ -232,12 +256,15 @@ function RequestDetail({
   libraryId,
   requestId,
   onChanged,
+  onDirtyChange,
 }: {
   libraryId: number
   requestId: number
   onChanged: () => Promise<void>
+  onDirtyChange: (dirty: boolean) => void
 }) {
   const { t, i18n } = useTranslation()
+  const { user } = useAuth()
   const { data, error } = useApiData(() => privacyApi.request(libraryId, requestId), '')
   const [request, setRequest] = useState<StaffDataRequestDetail | null>(null)
   const current = request ?? data
@@ -250,7 +277,8 @@ function RequestDetail({
   if (!current) return <Loader />
 
   const options = NEXT[current.status]
-  const chosen = status ?? options[0] ?? null
+  // Answering is the usual next step; "Em análise" is offered while it is still received.
+  const chosen = status ?? (options.includes('answered') ? 'answered' : null)
   const text = answer ?? current.draft_answer
   const due = current.days_left === null ? null : deadline(current.days_left, t)
   const needsText = chosen === 'answered' || chosen === 'refused'
@@ -266,13 +294,25 @@ function RequestDetail({
     setFieldError(null)
     setBusy(kind)
     try {
-      const updated =
-        kind === 'draft'
-          ? await privacyApi.saveDraft(libraryId, current.id, text)
-          : await privacyApi.changeStatus(libraryId, current.id, chosen!, needsText ? text : '')
+      let updated: StaffDataRequestDetail
+      if (kind === 'draft') {
+        updated = await privacyApi.saveDraft(libraryId, current.id, text)
+      } else {
+        // Moving to review keeps what was typed as the draft.
+        if (!needsText && text !== current.draft_answer) {
+          await privacyApi.saveDraft(libraryId, current.id, text)
+        }
+        updated = await privacyApi.changeStatus(
+          libraryId,
+          current.id,
+          chosen!,
+          needsText ? text : '',
+        )
+      }
       setRequest(updated)
       setStatus(null)
       setAnswer(null)
+      onDirtyChange(false)
       notifications.show({
         color: 'green',
         message: t(kind === 'draft' ? 'privacy.staff.draftSaved' : 'privacy.staff.sent'),
@@ -319,7 +359,7 @@ function RequestDetail({
             {t('privacy.staff.memberWrote')}
           </Text>
           <Text size="sm" style={{ whiteSpace: 'pre-line' }}>
-            {current.description || t('privacy.staff.removed')}
+            {current.description || t('privacy.staff.noDescription')}
           </Text>
         </Card>
         <Stack gap={2} component="ol" m={0} pl="md">
@@ -333,7 +373,9 @@ function RequestDetail({
             </Text>
           ))}
         </Stack>
-        {options.length === 0 ? (
+        {options.length > 0 && current.member.id === user?.id ? (
+          <Alert color="yellow">{t('privacy.staff.ownRequest')}</Alert>
+        ) : options.length === 0 ? (
           <Alert
             color={current.status === 'refused' ? 'red' : 'green'}
             title={t(
@@ -366,7 +408,10 @@ function RequestDetail({
               minRows={5}
               maxLength={5000}
               value={text}
-              onChange={(e) => setAnswer(e.currentTarget.value)}
+              onChange={(e) => {
+                setAnswer(e.currentTarget.value)
+                onDirtyChange(true)
+              }}
               error={fieldError}
             />
             <Text size="xs" c="dimmed">
@@ -453,10 +498,15 @@ function PolicyEditor({
       ? ['content_pt', 'content_en', 'changes_pt', 'changes_en']
       : ['content_pt', 'content_en']
     for (const field of required) if (!values[field].trim()) found[field] = t('validation.required')
+    showErrors(found)
+    return Object.keys(found).length === 0
+  }
+
+  /** Shows the errors and switches to the language of the first one. */
+  function showErrors(found: Record<string, string>) {
     setErrors(found)
     if (found.content_pt || found.changes_pt) setLanguage('pt')
     else if (found.content_en || found.changes_en) setLanguage('en')
-    return Object.keys(found).length === 0
   }
 
   async function publish() {
@@ -471,7 +521,7 @@ function PolicyEditor({
       onPublished()
     } catch (err) {
       setConfirming(false)
-      if (err instanceof ApiError) setErrors(err.fieldErrors)
+      if (err instanceof ApiError) showErrors(err.fieldErrors)
       notifications.show({
         color: 'red',
         message: err instanceof ApiError ? err.message : t('errors.unexpected'),
@@ -618,7 +668,7 @@ function VersionModal({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const { data } = useApiData(
+  const { data, error } = useApiData(
     () => (version === null ? Promise.resolve(null) : privacyApi.version(libraryId, version)),
     `${libraryId}/${version ?? ''}`,
   )
@@ -630,7 +680,9 @@ function VersionModal({
       size="lg"
       title={t('privacy.member.policyLink', { version: version ?? '' })}
     >
-      {shown ? (
+      {error && !shown ? (
+        <Alert color="red">{t('privacy.loadError')}</Alert>
+      ) : shown ? (
         <Stack>
           {shown.changes && (
             <Alert color="lilac" title={t('privacy.prompt.changes', { version: shown.version })}>

@@ -1278,9 +1278,10 @@
     },
     "filters": {
       "open": "Em aberto",
-      "due": "Vencendo (até 3 dias)",
+      "due": "Vencendo",
       "closed": "Concluídos",
-      "all": "Todos"
+      "all": "Todos",
+      "dueHint": "“Vencendo”: prazo em até 3 dias ou já vencido."
     },
     "join": {
       "policyTitle": "Política de privacidade da biblioteca (versão {{version}})",
@@ -1334,7 +1335,8 @@
       "closedOn": "{{status}} em {{date}}",
       "sentOn": "Enviado em {{date}}",
       "answer": "Resposta da biblioteca",
-      "reason": "Motivo da recusa"
+      "reason": "Motivo da recusa",
+      "noDpoNoEmail": "Esta biblioteca ainda não indicou um encarregado de dados. Fale com ela pelos contatos na página da biblioteca."
     },
     "staff": {
       "title": "LGPD",
@@ -1351,7 +1353,6 @@
       "closedOn": "{{status}} em {{date}}",
       "meta": "{{name}} · aberto em {{created}} · responder até {{due}}",
       "memberWrote": "O que o membro escreveu",
-      "removed": "(sem descrição)",
       "update": "{{date}} · {{status}} · {{by}}",
       "newStatus": "Nova situação",
       "answerLabel": "Resposta ao membro (vai por e-mail e fica no app)",
@@ -1367,13 +1368,15 @@
       "draftSaved": "Rascunho salvo. Nada foi enviado ao membro.",
       "sent": "Pedido atualizado. O membro foi avisado por e-mail.",
       "answerSent": "Resposta enviada por {{by}}",
-      "reasonSent": "Recusado por {{by}}"
+      "reasonSent": "Recusado por {{by}}",
+      "discard": "Descartar o texto não salvo deste pedido?",
+      "ownRequest": "Este pedido é seu: outro gerente ou o proprietário deve cuidar dele.",
+      "noDescription": "(sem descrição)"
     },
     "policy": {
       "title": "Política de privacidade da biblioteca",
       "hint": "Complementa a Política de Privacidade do Hub dos Livros com o que é próprio desta biblioteca (câmeras, fotos em eventos, atendimento…). Cada versão publicada não muda mais; os membros aceitam ao entrar e a cada nova versão.",
       "inForce": "Em vigor: versão {{version}} · {{date}}",
-      "acceptedBy": "Aceita por {{count}} de {{total}} membros",
       "none": "Nenhuma política publicada",
       "portuguese": "Português",
       "english": "English",
@@ -1392,7 +1395,10 @@
       "published": "Versão {{version}} publicada.",
       "versions": "Versões publicadas",
       "versionLine": "Versão {{version}} · {{date}}",
-      "read": "Ler"
-    }
+      "read": "Ler",
+      "acceptedBy_one": "Aceita por {{count}} de {{total}} membros",
+      "acceptedBy_other": "Aceita por {{count}} de {{total}} membros"
+    },
+    "retry": "Tentar novamente"
   }
 }

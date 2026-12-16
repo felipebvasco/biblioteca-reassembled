@@ -116,6 +116,72 @@ describe('LGPD panel (staff)', () => {
     ).toEqual({ status: 'answered', answer: 'Corrigimos o telefone.' })
   })
 
+  it('keeps the typed text as a draft when moving to review; refusing needs a reason', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': { body: staff('manager', 1) },
+      'GET /api/libraries/2/privacy/manage/requests/?status=open&page=1': LIST,
+      'GET /api/libraries/2/privacy/manage/requests/?status=due&page=1': LIST,
+      'GET /api/libraries/2/privacy/manage/requests/9/': { body: DETAIL },
+      'PATCH /api/libraries/2/privacy/manage/requests/9/': {
+        body: { ...DETAIL, draft_answer: 'Vou verificar' },
+      },
+      'POST /api/libraries/2/privacy/manage/requests/9/status/': {
+        body: {
+          ...DETAIL,
+          status: 'in_review',
+          status_label: 'Em análise',
+          draft_answer: 'Vou verificar',
+        },
+      },
+    })
+    renderWithProviders(<App />, { route: '/library/2/privacy' })
+
+    await user.click(await screen.findByText(/^Vencendo/))
+    await screen.findByText('Faltam 2 dias')
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('status=due&page=1'))).toBe(
+      true,
+    )
+
+    await user.click(screen.getByRole('button', { name: /Carla Teste/ }))
+    await screen.findByText('Meu telefone está errado')
+    // Refusing without a reason is caught before sending.
+    await user.click(screen.getByRole('combobox', { name: 'Nova situação' }))
+    await user.click(await screen.findByRole('option', { name: 'Recusado', hidden: true }))
+    await user.click(screen.getByRole('button', { name: 'Recusar pedido' }))
+    expect(
+      await screen.findByText('Explique ao membro por que o pedido foi recusado.'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('combobox', { name: 'Nova situação' }))
+    await user.click(await screen.findByRole('option', { name: 'Em análise', hidden: true }))
+    await user.type(screen.getByRole('textbox', { name: /Resposta ao membro/ }), 'Vou verificar')
+    await user.click(screen.getByRole('button', { name: 'Começar análise' }))
+    expect(await screen.findByText(/Pedido atualizado/)).toBeInTheDocument()
+    expect(requestBody(fetchMock, 'PATCH /api/libraries/2/privacy/manage/requests/9/')).toEqual({
+      draft_answer: 'Vou verificar',
+    })
+    expect(
+      requestBody(fetchMock, 'POST /api/libraries/2/privacy/manage/requests/9/status/'),
+    ).toEqual({ status: 'in_review', answer: '' })
+    expect(screen.getByRole('textbox', { name: /Resposta ao membro/ })).toHaveValue('Vou verificar')
+  })
+
+  it("shows no answer form on the manager's own request", async () => {
+    const user = userEvent.setup()
+    mockApi({
+      'GET /api/auth/me/': { body: staff('manager', 1) },
+      'GET /api/libraries/2/privacy/manage/requests/?status=open&page=1': LIST,
+      'GET /api/libraries/2/privacy/manage/requests/9/': {
+        body: { ...DETAIL, member: { id: MARIA.id, name: 'Maria da Silva', card: null } },
+      },
+    })
+    renderWithProviders(<App />, { route: '/library/2/privacy' })
+    await user.click(await screen.findByRole('button', { name: /Carla Teste/ }))
+    expect(await screen.findByText(/Este pedido é seu/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Enviar resposta' })).not.toBeInTheDocument()
+  })
+
   it('publishes a new policy version only with the summary in both languages', async () => {
     const user = userEvent.setup()
     const fetchMock = mockApi({
@@ -254,6 +320,29 @@ describe('privacy (members)', () => {
       kind: 'access',
       description: '',
     })
+  })
+
+  it('loads the newer version when the policy changed while reading', async () => {
+    const user = userEvent.setup()
+    sessionStorage.clear()
+    let version = 3
+    mockApi({
+      'GET /api/auth/me/': { body: MEMBER(true) },
+      'GET /api/libraries/2/privacy/': () =>
+        privacyInfo(2, {
+          is_member: true,
+          policy: { ...POLICY, version, changes: `Mudança da versão ${version}` },
+        }),
+      'POST /api/libraries/2/privacy/accept/': () => {
+        version = 4
+        return { status: 409, body: { code: 'policy_changed', detail: 'Mudou' } }
+      },
+    })
+    renderWithProviders(<App />, { route: '/' })
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Li e aceito' }))
+    expect(await within(dialog).findByText('Mudança da versão 4')).toBeInTheDocument()
+    expect(within(dialog).getByText(/A política mudou enquanto você lia/)).toBeInTheDocument()
   })
 
   it('asks to accept a new library policy; "Agora não" waits until the next session', async () => {

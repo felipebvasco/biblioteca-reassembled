@@ -48,6 +48,8 @@ export function JoinConfirmModal({
   const [agreed, setAgreed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [changed, setChanged] = useState(false)
+  // The version the server refused as outdated: kept disabled until the new one has loaded.
+  const [outdated, setOutdated] = useState<number | null>(null)
   const {
     data: privacy,
     error,
@@ -56,12 +58,16 @@ export function JoinConfirmModal({
     () => (libraryId === null ? Promise.resolve(null) : privacyApi.info(libraryId)),
     `join-privacy/${libraryId ?? ''}`,
   )
-  const ready = privacy !== null && privacy.library.id === libraryId
-  const policy = ready ? privacy.policy : null
+  const loaded = privacy !== null && privacy.library.id === libraryId
+  const policy = loaded ? privacy.policy : null
+  const ready = loaded && (outdated === null || policy?.version !== outdated)
+  // An error left over from another library's modal does not count.
+  const failed = error !== null && !loaded
 
   function close() {
     setAgreed(false)
     setChanged(false)
+    setOutdated(null)
     onClose()
   }
 
@@ -78,6 +84,7 @@ export function JoinConfirmModal({
         // A new version came out while the person was reading: show it.
         setAgreed(false)
         setChanged(true)
+        setOutdated(policy?.version ?? null)
         reload()
       } else {
         onError(err instanceof ApiError ? err.message : t('errors.unexpected'))
@@ -94,8 +101,15 @@ export function JoinConfirmModal({
         <Text size="sm" c="dimmed">
           {t(user?.is_minor ? 'join.confirmMinor' : 'join.confirmAdult')}
         </Text>
-        {error ? (
-          <Alert color="red">{t('privacy.loadError')}</Alert>
+        {failed ? (
+          <Alert color="red">
+            <Stack gap="xs" align="flex-start">
+              {t('privacy.loadError')}
+              <Button size="xs" variant="light" onClick={reload}>
+                {t('privacy.retry')}
+              </Button>
+            </Stack>
+          </Alert>
         ) : !ready ? (
           <Loader size="sm" />
         ) : (

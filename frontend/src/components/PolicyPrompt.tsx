@@ -32,6 +32,8 @@ interface ModalProps {
   opened: boolean
   onClose: () => void
   onAccepted: () => void | Promise<void>
+  /** A newer version came out meanwhile: load it (with its summary) before accepting. */
+  onChanged: () => void
 }
 
 /** Shows what changed in the library's policy and records the member's acceptance. */
@@ -42,6 +44,7 @@ export function PolicyAcceptModal({
   opened,
   onClose,
   onAccepted,
+  onChanged,
 }: ModalProps) {
   const { t } = useTranslation()
   const [reading, setReading] = useState(false)
@@ -56,20 +59,27 @@ export function PolicyAcceptModal({
       notifications.show({ color: 'green', message: t('privacy.prompt.accepted') })
       await onAccepted()
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.code === 'policy_changed'
-          ? t('privacy.join.changed')
-          : err instanceof ApiError
-            ? err.message
-            : t('errors.unexpected'),
-      )
+      if (err instanceof ApiError && err.code === 'policy_changed') {
+        setError(t('privacy.join.changed'))
+        onChanged()
+      } else {
+        setError(err instanceof ApiError ? err.message : t('errors.unexpected'))
+      }
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t('privacy.prompt.title')} size="lg">
+    <Modal
+      opened={opened}
+      onClose={() => {
+        setError(null)
+        onClose()
+      }}
+      title={t('privacy.prompt.title')}
+      size="lg"
+    >
       <Stack>
         <Text size="sm" fw={700} c="dimmed">
           {libraryName}
@@ -99,7 +109,13 @@ export function PolicyAcceptModal({
         </Text>
         {error && <Alert color="red">{error}</Alert>}
         <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
+          <Button
+            variant="default"
+            onClick={() => {
+              setError(null)
+              onClose()
+            }}
+          >
             {t('privacy.prompt.later')}
           </Button>
           <Button loading={busy} onClick={() => void accept()}>
@@ -122,7 +138,7 @@ export function PolicyPrompt() {
   const libraryId = active.kind === 'member' && active.policyPending ? active.libraryId : null
   const libraryName = active.kind === 'member' ? active.libraryName : ''
   const [later, setLater] = useState(readLater)
-  const { data } = useApiData(
+  const { data, reload } = useApiData(
     () => (libraryId === null ? Promise.resolve(null) : privacyApi.info(libraryId)),
     `policy-prompt/${libraryId ?? ''}`,
   )
@@ -146,6 +162,7 @@ export function PolicyPrompt() {
       opened
       onClose={postpone}
       onAccepted={refresh}
+      onChanged={reload}
     />
   )
 }

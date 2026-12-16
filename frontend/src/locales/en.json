@@ -1282,9 +1282,10 @@
     },
     "filters": {
       "open": "Open",
-      "due": "Due soon (3 days)",
+      "due": "Due soon",
       "closed": "Closed",
-      "all": "All"
+      "all": "All",
+      "dueHint": "“Due soon”: due within 3 days or already late."
     },
     "join": {
       "policyTitle": "Library privacy policy (version {{version}})",
@@ -1338,7 +1339,8 @@
       "closedOn": "{{status}} on {{date}}",
       "sentOn": "Sent on {{date}}",
       "answer": "The library's answer",
-      "reason": "Reason for refusal"
+      "reason": "Reason for refusal",
+      "noDpoNoEmail": "This library has not named a data protection officer yet. Use the contacts on the library page."
     },
     "staff": {
       "title": "LGPD",
@@ -1355,7 +1357,6 @@
       "closedOn": "{{status}} on {{date}}",
       "meta": "{{name}} · opened on {{created}} · answer by {{due}}",
       "memberWrote": "What the member wrote",
-      "removed": "(no description)",
       "update": "{{date}} · {{status}} · {{by}}",
       "newStatus": "New status",
       "answerLabel": "Answer to the member (sent by email and kept in the app)",
@@ -1371,13 +1372,15 @@
       "draftSaved": "Draft saved. Nothing was sent to the member.",
       "sent": "Request updated. The member was notified by email.",
       "answerSent": "Answer sent by {{by}}",
-      "reasonSent": "Refused by {{by}}"
+      "reasonSent": "Refused by {{by}}",
+      "discard": "Discard the unsaved text of this request?",
+      "ownRequest": "This is your own request: another manager or the owner must handle it.",
+      "noDescription": "(no description)"
     },
     "policy": {
       "title": "Library privacy policy",
       "hint": "It complements the Hub dos Livros Privacy Policy with what is specific to this library (cameras, photos at events, service…). Published versions never change; members accept when joining and at each new version.",
       "inForce": "In force: version {{version}} · {{date}}",
-      "acceptedBy": "Accepted by {{count}} of {{total}} members",
       "none": "No policy published",
       "portuguese": "Português",
       "english": "English",
@@ -1396,7 +1399,10 @@
       "published": "Version {{version}} published.",
       "versions": "Published versions",
       "versionLine": "Version {{version}} · {{date}}",
-      "read": "Read"
-    }
+      "read": "Read",
+      "acceptedBy_one": "Accepted by {{count}} of {{total}} members",
+      "acceptedBy_other": "Accepted by {{count}} of {{total}} members"
+    },
+    "retry": "Try again"
   }
 }

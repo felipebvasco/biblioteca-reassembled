@@ -35,9 +35,12 @@ const DESCRIPTION_MAX = 2000
 export function MemberPrivacyPage() {
   const { t } = useTranslation()
   const libraryId = Number(useParams().libraryId)
+  const { user } = useAuth()
+  // Reloads when the policy is accepted elsewhere (the prompt shown over every page).
+  const pending = user?.memberships.find((m) => m.library_id === libraryId)?.policy_pending
   const { data, error, reload } = useApiData(
     () => privacyApi.info(libraryId).then((info) => ({ libraryId, info })),
-    `member-privacy/${libraryId}`,
+    `member-privacy/${libraryId}/${pending}`,
   )
   const info = data?.libraryId === libraryId ? data.info : null
 
@@ -68,7 +71,11 @@ export function MemberPrivacyPage() {
               {info.dpo ? (
                 <DpoContact dpo={info.dpo} />
               ) : (
-                <Text size="sm">{t('privacy.member.noDpo', { email: info.library.email })}</Text>
+                <Text size="sm">
+                  {info.library.email
+                    ? t('privacy.member.noDpo', { email: info.library.email })
+                    : t('privacy.member.noDpoNoEmail')}
+                </Text>
               )}
               <PolicyLink info={info} />
             </Stack>
@@ -106,6 +113,7 @@ function PolicyStatus({ info, onAccepted }: { info: LibraryPrivacy; onAccepted: 
           onAccepted()
           await refresh()
         }}
+        onChanged={onAccepted}
       />
     </>
   )
@@ -127,10 +135,13 @@ function PolicyLink({ info }: { info: LibraryPrivacy }) {
         {t('privacy.member.policyLink', { version: info.policy.version })}
       </Anchor>
       <Text size="xs" c="dimmed">
-        {info.accepted_at
-          ? t('privacy.member.acceptedOn', { date: fullDate(info.accepted_at, i18n.language) })
-          : ''}{' '}
-        {t('privacy.member.complements')}
+        {[
+          info.accepted_at &&
+            t('privacy.member.acceptedOn', { date: fullDate(info.accepted_at, i18n.language) }),
+          t('privacy.member.complements'),
+        ]
+          .filter(Boolean)
+          .join(' ')}
       </Text>
       <Modal
         opened={open}
