@@ -19,6 +19,23 @@ pytestmark = pytest.mark.django_db
 
 # The same values are pinned in frontend/src/utils/palette.test.ts: both sides must agree.
 PALETTES = {
+    # Too bright even at the last shade: shade 9 is darkened further (the loop path).
+    "#FFFF00": (
+        [
+            "#FFFFEB",
+            "#FFFFD1",
+            "#FFFF9E",
+            "#FFFF6B",
+            "#FFFF38",
+            "#FFFF1A",
+            "#FFFF00",
+            "#D1D100",
+            "#A8A800",
+            "#666600",
+        ],
+        9,
+        4,
+    ),
     "#2F5D8A": (
         [
             "#EEF2F6",
@@ -113,13 +130,26 @@ def test_palette_matches_the_frontend(color) -> None:
 
 @pytest.mark.parametrize(
     "color",
-    ["#000000", "#FFFFFF", "#FFFF00", "#00FF00", "#E88873", "#8E5F5B", "#123456", "#7F7F7F"],
+    [
+        "#000000",
+        "#FFFFFF",
+        "#FFFF00",
+        "#00FF00",
+        "#E88873",
+        "#8E5F5B",
+        "#123456",
+        "#7F7F7F",
+        "#767676",
+        "#E08A2E",
+    ],
 )
 def test_every_color_gets_readable_shades(color) -> None:
     """No color is refused: the shades used always pass AA, in both modes."""
     p = branding.palette(color)
     light, dark = p["shades"][p["light"]], p["shades"][p["dark"]]
     assert branding.contrast(light, branding.WHITE) >= 4.5
+    assert branding.contrast(light, branding.LIGHT_BACKGROUND) >= 4.5
+    assert branding.contrast(dark, branding.DARK_SURFACE) >= 4.5
     assert branding.contrast(dark, branding.INK) >= 4.5
     # Bright enough that the app puts dark text on it.
     assert branding.luminance(dark) > branding.LUMINANCE_THRESHOLD
@@ -343,6 +373,9 @@ def test_card_pdf_and_reports_use_the_branding(library, manager) -> None:
     assert card.status_code == 200 and card.content.startswith(b"%PDF")
     cards = client_for(member).get(reverse("my-cards")).json()["cards"]
     assert cards[0]["library_name"] == "Central de Campinas"
+    staff_me = client_for(manager).get("/api/auth/me/").json()
+    # Pages show this name: the display name once set.
+    assert staff_me["staff_roles"][0]["library_name"] == "Central de Campinas"
     assert cards[0]["branding"]["logo_url"].startswith(f"/api/libraries/{library.id}/logo/")
 
     report = client_for(manager).get(reverse("dashboard-export", args=[library.id]) + "?kind=pdf")

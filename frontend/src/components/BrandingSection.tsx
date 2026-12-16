@@ -16,15 +16,15 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { type BrandingAdmin, brandingApi, type Palette } from '../api/branding'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import { useApiData } from '../hooks/useApiData'
-import { contrastChecks, HUB_COLOR, isHexColor, palette } from '../utils/palette'
-import { LibraryLogo } from './LibraryBrand'
+import { contrastChecks, HUB_COLOR, HUB_PALETTE, isHexColor, palette } from '../utils/palette'
+import { brandInitials, LibraryLogo } from './LibraryBrand'
 
 const PRESETS = [
   { key: 'hub', color: HUB_COLOR },
@@ -49,7 +49,8 @@ export function BrandingSection({ libraryId }: { libraryId: number }) {
   if (!data) return <Loader />
   return (
     <BrandingForm
-      key={`${libraryId}:${data.display_name}:${data.primary_color}:${data.logo_url}`}
+      // Keyed by library only: a logo change reloads the data without losing unsaved edits.
+      key={libraryId}
       libraryId={libraryId}
       initial={data}
       onSaved={reload}
@@ -75,9 +76,14 @@ function BrandingForm({
   const [logoError, setLogoError] = useState<string | null>(null)
   const [logoBusy, setLogoBusy] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const resetFile = useRef<() => void>(null)
 
   const valid = isHexColor(color)
-  const preview = useMemo(() => palette(valid ? color : HUB_COLOR), [color, valid])
+  // The Hub's own color previews the real Hub look (its theme palette), not one derived from it.
+  const preview = useMemo(
+    () => (valid && color.toUpperCase() !== HUB_COLOR ? palette(color) : HUB_PALETTE),
+    [color, valid],
+  )
   const savedColor = initial.primary_color ?? HUB_COLOR
   const dirty = name.trim() !== initial.display_name || color.toUpperCase() !== savedColor
 
@@ -88,11 +94,11 @@ function BrandingForm({
     onSaved()
   }
 
-  async function save(primary: string) {
+  async function save(primary: string, displayName = name.trim()) {
     setSaving(true)
     setErrors({})
     try {
-      await brandingApi.save(libraryId, { display_name: name.trim(), primary_color: primary })
+      await brandingApi.save(libraryId, { display_name: displayName, primary_color: primary })
       await afterChange(t('branding.saved'))
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length > 0) {
@@ -110,9 +116,9 @@ function BrandingForm({
       setErrors({ primary_color: t('branding.colorInvalid') })
       return
     }
-    // The Hub's own color is stored as "no color of its own".
+    // The Hub's own color is stored as "no color of its own" (the real Hub look).
     const upper = color.toUpperCase()
-    void save(upper === HUB_COLOR && !initial.primary_color ? '' : upper)
+    void save(upper === HUB_COLOR ? '' : upper)
   }
 
   async function upload(file: File | null) {
@@ -151,12 +157,7 @@ function BrandingForm({
   }
 
   const shownName = name.trim() || initial.registered_name
-  const initialsText = shownName
-    .split(/\s+/)
-    .filter((w) => w.length > 2)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('')
+  const initialsText = brandInitials(shownName)
 
   return (
     <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg" style={{ alignItems: 'start' }}>
@@ -203,7 +204,15 @@ function BrandingForm({
               )}
               <Stack gap={6}>
                 <Group gap="xs">
-                  <FileButton onChange={(file) => void upload(file)} accept={LOGO_TYPES.join(',')}>
+                  <FileButton
+                    resetRef={resetFile}
+                    onChange={(file) => {
+                      // Clear the input so the same file can be picked again after an error.
+                      resetFile.current?.()
+                      void upload(file)
+                    }}
+                    accept={LOGO_TYPES.join(',')}
+                  >
                     {(props) => (
                       <Button {...props} loading={logoBusy}>
                         {initial.logo_url ? t('branding.logo.replace') : t('branding.logo.upload')}
@@ -330,7 +339,8 @@ function BrandingForm({
               onClick={() => {
                 setConfirmReset(false)
                 setColor(HUB_COLOR)
-                void save('')
+                // Only the color: the saved name stays, and so does any name being typed.
+                void save('', initial.display_name)
               }}
             >
               {t('branding.reset')}
@@ -445,7 +455,10 @@ function MiniPreview({
         px="md"
         py="sm"
         wrap="nowrap"
-        style={{ background: dark ? '#2A2E42' : p.shades[1] }}
+        style={{
+          background: dark ? '#2A2E42' : '#FFF7F7',
+          borderBottom: dark ? undefined : '1px solid #F5D9DA',
+        }}
       >
         {logo ? (
           <LibraryLogo url={logo} size={32} />
@@ -469,7 +482,7 @@ function MiniPreview({
           </Box>
         )}
         <Text fw={700} size="sm" truncate>
-          {dark ? t('branding.previewDark') : name}
+          {name}
         </Text>
       </Group>
       <Stack gap={10} p="md" align="flex-start">

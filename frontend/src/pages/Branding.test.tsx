@@ -62,7 +62,7 @@ describe('Identidade visual', () => {
     )
     expect(screen.getByText(/clara demais para texto branco/)).toBeInTheDocument()
     expect(screen.getByText('Texto branco no botão (modo claro)').parentElement).toHaveTextContent(
-      'passa',
+      /· passa$/,
     )
 
     await user.type(
@@ -152,7 +152,123 @@ describe('Identidade visual', () => {
     worker.staff_roles[0].role = 'worker'
     mockApi({ 'GET /api/auth/me/': { body: worker }, 'GET /api/health/': HEALTH })
     renderWithProviders(<App />, { route: '/library/2/settings?tab=branding' })
-    expect(await screen.findByText(/Início|Olá/)).toBeInTheDocument()
+    expect(await screen.findByText('Página não encontrada')).toBeInTheDocument()
     expect(screen.queryByText('Nome e logo')).not.toBeInTheDocument()
+  })
+
+  it('resets only the color, keeping the saved name even while another is being typed', async () => {
+    const user = userEvent.setup()
+    const saved = { ...ADMIN, ...BLUE_LOOK, display_name: 'Central de Campinas', logo_url: null }
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': { body: manager({ ...BLUE_LOOK, logo_url: null }) },
+      'GET /api/libraries/2/branding/': { body: saved },
+      'PUT /api/libraries/2/branding/': { body: { ...saved, primary_color: null, palette: null } },
+    })
+    renderWithProviders(<App />, { route: '/library/2/settings?tab=branding' })
+    const nameBox = await screen.findByRole('textbox', { name: 'Nome de exibição' })
+    await user.clear(nameBox)
+    await user.type(nameBox, 'Outro nome')
+    await user.click(screen.getByRole('button', { name: 'Voltar ao padrão do Hub' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Voltar à identidade do Hub?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Voltar ao padrão do Hub' }))
+    await screen.findByText('Identidade visual salva.')
+    expect(requestBody(fetchMock, 'PUT /api/libraries/2/branding/')).toEqual({
+      display_name: 'Central de Campinas',
+      primary_color: '',
+    })
+  })
+
+  it('keeps unsaved edits when a logo is uploaded', async () => {
+    const user = userEvent.setup()
+    let logo: string | null = null
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': { body: manager() },
+      'GET /api/libraries/2/branding/': () => ({ body: { ...ADMIN, logo_url: logo } }),
+      'POST /api/libraries/2/branding/logo/': () => {
+        logo = '/api/libraries/2/logo/?v=1'
+        return { body: { ...ADMIN, logo_url: logo } }
+      },
+      'PUT /api/libraries/2/branding/': { body: ADMIN },
+    })
+    const { container } = renderWithProviders(<App />, {
+      route: '/library/2/settings?tab=branding',
+    })
+    await user.type(await screen.findByRole('textbox', { name: 'Nome de exibição' }), 'Nova')
+    await user.click(screen.getByRole('button', { name: 'Verde' }))
+    const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement
+    await user.upload(input, new File(['x'], 'logo.png', { type: 'image/png' }))
+    await screen.findByText('Logo atualizado.')
+    await screen.findByRole('button', { name: 'Trocar logo' })
+    expect(screen.getByRole('textbox', { name: 'Nome de exibição' })).toHaveValue('Nova')
+    await user.click(screen.getByRole('button', { name: 'Salvar identidade' }))
+    await screen.findByText('Identidade visual salva.')
+    expect(requestBody(fetchMock, 'PUT /api/libraries/2/branding/')).toEqual({
+      display_name: 'Nova',
+      primary_color: '#3B7A57',
+    })
+  })
+
+  it('choosing the Hub rose goes back to no color of its own', async () => {
+    const user = userEvent.setup()
+    const saved = { ...ADMIN, ...BLUE_LOOK, display_name: '', logo_url: null }
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': { body: manager(BLUE_LOOK) },
+      'GET /api/libraries/2/branding/': { body: saved },
+      'PUT /api/libraries/2/branding/': { body: ADMIN },
+    })
+    renderWithProviders(<App />, { route: '/library/2/settings?tab=branding' })
+    await user.click(await screen.findByRole('button', { name: 'Rosa do Hub' }))
+    await user.click(screen.getByRole('button', { name: 'Salvar identidade' }))
+    await screen.findByText('Identidade visual salva.')
+    expect(requestBody(fetchMock, 'PUT /api/libraries/2/branding/')).toEqual({
+      display_name: '',
+      primary_color: '',
+    })
+  })
+
+  it('refuses an invalid hex and shows server field errors', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      'GET /api/auth/me/': { body: manager() },
+      'GET /api/libraries/2/branding/': { body: ADMIN },
+      'PUT /api/libraries/2/branding/': {
+        status: 400,
+        body: { display_name: ['Nome inválido.'] },
+      },
+    })
+    renderWithProviders(<App />, { route: '/library/2/settings?tab=branding' })
+    const hex = await screen.findByRole('textbox', { name: 'Cor (hex)' })
+    await user.clear(hex)
+    await user.type(hex, '#12')
+    expect(await screen.findByText('Use uma cor no formato #2F5D8A.')).toBeInTheDocument()
+    await user.clear(hex)
+    await user.type(hex, '#123456')
+    await user.type(screen.getByRole('textbox', { name: 'Nome de exibição' }), 'X')
+    await user.click(screen.getByRole('button', { name: 'Salvar identidade' }))
+    expect(await screen.findByText('Nome inválido.')).toBeInTheDocument()
+  })
+
+  it('a member sees the library mark with initials when there is a color but no logo', async () => {
+    const look = { ...BLUE_LOOK, logo_url: null }
+    mockApi({
+      'GET /api/auth/me/': {
+        body: {
+          ...MARIA,
+          memberships: [
+            {
+              library_id: 2,
+              library_name: 'Central de Campinas',
+              branding: look,
+              policy_pending: false,
+            },
+          ],
+        },
+      },
+      'GET /api/health/': HEALTH,
+    })
+    const { container } = renderWithProviders(<App />, { route: '/' })
+    const mark = await screen.findByRole('link', { name: 'Central de Campinas' })
+    expect(within(mark).getByText('CC')).toBeInTheDocument()
+    expect(container.ownerDocument.querySelector('style[data-library-brand]')).not.toBeNull()
   })
 })

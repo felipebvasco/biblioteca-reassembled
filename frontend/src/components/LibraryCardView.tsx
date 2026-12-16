@@ -56,14 +56,14 @@ export function LibraryCardView({
             </div>
           </Group>
           {card.blocked ? (
-            <Badge size="lg" style={{ background: CARD_TEXT, color: '#A8382B' }}>
+            <Badge size="lg" style={{ background: text, color: '#A8382B' }}>
               {t('card.blocked')}
             </Badge>
           ) : (
             <Badge
               size="lg"
               variant="outline"
-              style={{ color: CARD_TEXT, borderColor: CARD_TEXT, background: 'transparent' }}
+              style={{ color: text, borderColor: text, background: 'transparent' }}
             >
               {t('card.active')}
             </Badge>

@@ -43,18 +43,20 @@ export function LibrarySettingsPage() {
       </div>
       <Tabs
         value={tab}
+        keepMounted={false}
         onChange={(value) => setParams(value === 'branding' ? { tab: 'branding' } : {})}
       >
         <Tabs.List>
           <Tabs.Tab value="rules">{t('settings.tabs.rules')}</Tabs.Tab>
           <Tabs.Tab value="branding">{t('settings.tabs.branding')}</Tabs.Tab>
         </Tabs.List>
+        <Tabs.Panel value="rules" pt="md">
+          <RulesTab libraryId={libraryId} />
+        </Tabs.Panel>
+        <Tabs.Panel value="branding" pt="md">
+          <BrandingSection libraryId={libraryId} />
+        </Tabs.Panel>
       </Tabs>
-      {tab === 'branding' ? (
-        <BrandingSection libraryId={libraryId} />
-      ) : (
-        <RulesTab libraryId={libraryId} />
-      )}
     </Stack>
   )
 }

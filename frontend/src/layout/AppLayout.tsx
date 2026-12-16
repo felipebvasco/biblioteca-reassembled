@@ -26,6 +26,11 @@ import { PolicyPrompt } from '../components/PolicyPrompt'
 import { ThemeSwitch } from '../components/ThemeSwitch'
 import { activeItemFor, navItemsFor } from './navigation'
 
+/** A library with its own logo or color leads the header; the Hub is named at the bottom. */
+function hasOwnLook(branding: Branding | null): boolean {
+  return Boolean(branding && (branding.logo_url || branding.palette))
+}
+
 function useLogout() {
   const { logout } = useAuth()
   const navigate = useNavigate()
@@ -52,6 +57,7 @@ function Header({
   const { user } = useAuth()
   const handleLogout = useLogout()
   const wide = withContext ? 'sm' : undefined
+  const ownLook = hasOwnLook(branding)
 
   return (
     <Group h="100%" px="md" justify="space-between" wrap="nowrap">
@@ -61,14 +67,10 @@ function Header({
           component={Link}
           to="/"
           underline="never"
-          aria-label={branding?.logo_url ? branding.name : t('app.title')}
+          aria-label={ownLook ? branding!.name : t('app.title')}
           style={{ minWidth: 0 }}
         >
-          {branding?.logo_url ? (
-            <LibraryMark branding={{ ...branding, logo_url: branding.logo_url }} />
-          ) : (
-            <Logo />
-          )}
+          {ownLook ? <LibraryMark branding={branding!} /> : <Logo />}
         </Anchor>
       </Group>
       <Group gap="sm" wrap="nowrap">
@@ -177,7 +179,7 @@ export function AppLayout() {
             <Outlet />
           </div>
           <PolicyPrompt />
-          <LegalLinks withHubName={Boolean(branding?.logo_url)} />
+          <LegalLinks withHubName={hasOwnLook(branding)} />
         </Container>
       </AppShell.Main>
     </AppShell>

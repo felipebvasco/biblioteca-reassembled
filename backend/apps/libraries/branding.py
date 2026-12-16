@@ -24,8 +24,12 @@ from .services import RuleViolation
 
 WHITE = "#FFFFFF"
 INK = "#1F2232"  # dark-mode background and the text on light fills
+# The app's real backgrounds (theme.ts): links in the library color sit on these too.
+LIGHT_BACKGROUND = "#FDE8E9"  # light body, the darkest light surface
+DARK_SURFACE = "#2A2E42"  # dark cards, the lightest dark surface
 AA = 4.5
-# Mantine picks dark text on fills brighter than this (theme.ts luminanceThreshold).
+# The theme's autoContrast puts dark text on dark-mode primary fills (it decides from the Hub
+# palette, whose dark shade is bright); a shade brighter than this reads well with it.
 LUMINANCE_THRESHOLD = 0.3
 TINTS = (0.92, 0.82, 0.62, 0.42, 0.22, 0.1)  # toward white: shades 0-5
 SHADES = (0.18, 0.34, 0.5)  # toward black: shades 7-9
@@ -67,14 +71,18 @@ def contrast(a: str, b: str) -> float:
 
 
 def _light_ok(color: str) -> bool:
-    # White text on the button, and the color as link text on white.
-    return contrast(color, WHITE) >= AA
+    # White text on the button, and the color as link text on the light backgrounds.
+    return contrast(color, WHITE) >= AA and contrast(color, LIGHT_BACKGROUND) >= AA
 
 
 def _dark_ok(color: str) -> bool:
     # Dark text on the button (so it must be bright enough for Mantine to pick dark text),
     # and the color as link text on the dark background.
-    return contrast(color, INK) >= AA and luminance(color) > LUMINANCE_THRESHOLD
+    return (
+        contrast(color, INK) >= AA
+        and contrast(color, DARK_SURFACE) >= AA
+        and luminance(color) > LUMINANCE_THRESHOLD
+    )
 
 
 def palette(color: str) -> dict:

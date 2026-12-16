@@ -32,11 +32,42 @@ export function LibraryLogo({ url, size = 34 }: { url: string; size?: number }) 
   )
 }
 
-/** Header mark for a library with a logo: the logo and the name it chose. */
-export function LibraryMark({ branding }: { branding: Branding & { logo_url: string } }) {
+/** First letters of the name's main words, for a library without a logo. */
+export function brandInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter((word) => word.length > 2)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join('')
+}
+
+/** Header mark for a library with a look of its own: its logo (or initials) and its name. */
+export function LibraryMark({ branding }: { branding: Branding }) {
   return (
     <Group gap={10} wrap="nowrap" style={{ minWidth: 0 }}>
-      <LibraryLogo url={branding.logo_url} />
+      {branding.logo_url ? (
+        <LibraryLogo url={branding.logo_url} />
+      ) : (
+        <span
+          aria-hidden="true"
+          style={{
+            width: 34,
+            height: 34,
+            flex: 'none',
+            borderRadius: 8,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 800,
+            fontSize: 13,
+            background: 'var(--mantine-color-hub-filled)',
+            color: 'var(--mantine-primary-color-contrast)',
+          }}
+        >
+          {brandInitials(branding.name)}
+        </span>
+      )}
       <Text
         component="span"
         ff="heading"

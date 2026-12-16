@@ -95,7 +95,7 @@ class UserSerializer(serializers.ModelSerializer):
         return [
             {
                 "library_id": s.library_id,
-                "library_name": s.library.name,
+                "library_name": s.library.brand_name,
                 "branding": branding_data(s.library),
                 "role": s.role,
                 # Shown as a badge on the staff "Approvals" menu.
@@ -116,7 +116,7 @@ class UserSerializer(serializers.ModelSerializer):
         return [
             {
                 "library_id": m.library_id,
-                "library_name": m.library.name,
+                "library_name": m.library.brand_name,
                 "branding": branding_data(m.library),
                 # A new version of the library's own privacy policy waits for acceptance.
                 "policy_pending": m.library_id in pending,
