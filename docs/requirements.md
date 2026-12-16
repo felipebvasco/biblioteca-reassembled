@@ -26,7 +26,7 @@ Brazilian data standards throughout.
 - **Soft delete only:** records are deactivated (hidden), never physically deleted, so accidental deletions can be undone. The exceptions are the audit log retention cleanup (§3.3), guardian data at 18 (§4.3) and the anonymization of deleted accounts (above).
 - **Tenant isolation:** a library's staff only access that library's members and data.
 - **Platform admin** cannot access library members' personal data.
-- **Privacy policy** and **data protection officer (encarregado) contact** are published platform-wide now (§2.1.1); per-library versions come with the LGPD panel (Phase 3).
+- **Privacy policy** and **data protection officer (encarregado) contact** are published platform-wide now (§2.1.1); each library may add its own policy and DPO in its LGPD panel (§7.3).
 - **Security:** passwords hashed with a strong algorithm, HTTPS in production, secure session cookies, CSRF protection, no secrets in the repository.
 
 ### 2.1.1 Terms of Use, Privacy Policy and consent
@@ -317,7 +317,24 @@ Workers **cannot** see the dashboard or reports.
 - **Each row:** date and time, who (with their current role in the library, or "Sistema" for automatic actions), the action, what it is about (book and registration number, member, fine…), a summary, and the IP. Opening a row shows every detail in words (amounts in R$, condition, days and hours, fields changed with before → after, members listed, browser and record number), in the person's language.
 - What members do in their own account (login, Meu perfil, downloading their data, deleting the account) is not the library's business and does not appear. Actions of the platform admin in the library (creating, suspending, changing it) appear as "Administração da plataforma", without the admin's name, IP or browser.
 - **Opening the log is recorded** (`audit.viewed`, with the filters used): turning pages or repeating the same filters within 10 minutes adds no record; any other filter (another person searched) does.
+- Recorded library events now also include data requests made and updated, library policies published and accepted, and DPO changes. Opening the LGPD request list or a request is a personal-data read.
 - **Platform admin:** **Auditoria** in the platform menu shows libraries created, changed, suspended or reactivated, first owners added when a library is created, terms and policies published, and the platform admins' own logins and audit views. It never shows library members' data (no member names, no CPFs typed in failed logins). Filters: dates and category.
+
+### 7.3 LGPD panel
+
+**LGPD** in the menu of owners and managers (badge: open requests). Three tabs:
+
+- **Requests (Pedidos):** members' requests about their data in this library. Types: every LGPD art. 18 right (confirmation, access, correction, anonymization/blocking/deletion, portability, deletion of consent-based data, sharing, consequences of not consenting, revocation of consent) plus objection. Current **and former** members may ask (the library still keeps their loans and fines); one open request of each type at a time. The description is optional for confirmation, access, portability, sharing and consent information (art. 18 § 3) and required for the others.
+  - Status: received → in review → answered or refused. Answering or refusing needs a text; drafts can be saved without sending. The member gets an **email at every change** (in their language; answer emails name the DPO).
+  - **15 days** to answer, shown as a countdown (art. 19 II sets it for confirmation and access; the platform uses it for every type). Filters: open, due within 3 days (or late), closed, all.
+  - A manager or owner who is also a member cannot handle their own request.
+  - Name, CPF, email, phone and address are corrected by the member in Meu perfil; the answer can point there.
+- **Privacy policy:** optional, complementary to the platform's, in Portuguese and English, versioned (published versions never change; after version 1 a summary of changes in both languages is required). The panel shows how many current members accepted the version in force.
+  - Joining a library with a policy shows it (with the DPO) and asks "Li e aceito"; the acceptance is recorded with date, IP and browser.
+  - After a new version (or a first one), each member is asked to accept it when that library is their active context ("Agora não" postpones it to the next session). Until they accept, **only that library** refuses new loan requests, renewals and joining waiting lines; places already in line, current loans, other libraries and Meu perfil are not affected, and **data requests are never blocked**.
+- **Data protection officer (DPO):** name and email required, phone optional. Shown on the library page, in the join dialog and on the member's privacy page; without one, members see the library's contact email.
+
+Members reach **Privacidade nesta biblioteca** from the library page: request form, their requests with answers, the DPO and the policy. Data download and account anonymization include library policy acceptances and data requests (anonymization blanks their texts and closes open ones).
 
 ## 8. Architecture
 
