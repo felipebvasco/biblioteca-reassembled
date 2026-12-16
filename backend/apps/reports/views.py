@@ -82,7 +82,7 @@ class DashboardExport(ManagementMixin, APIView):
         report = build_report(library, period, with_overdue=True)
         language = request.user.language or None
         render = exports.report_pdf if kind == "pdf" else exports.report_xlsx
-        content = render(report, library.name, language)
+        content = render(report, library, language)
         record(
             Action.REPORT_EXPORTED,
             request=request._request,

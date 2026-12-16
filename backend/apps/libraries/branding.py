@@ -1,0 +1,205 @@
+"""A library's own look: display name, one primary color and a logo.
+
+The palette is derived from the single color chosen, like the frontend preview does
+(frontend/src/utils/palette.ts mirrors this file; tests pin both to the same values):
+ten shades from light to dark, with the chosen color as shade 6, and the shade each
+mode uses picked so its text passes WCAG AA (4.5:1). A color is never refused: a
+shade of it that passes is used instead.
+"""
+
+from io import BytesIO
+
+from django.core.files.base import ContentFile
+from django.db import transaction
+from django.http import HttpRequest
+from django.utils.translation import gettext_lazy as _
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+from apps.audit.log import record
+from apps.audit.models import Action
+from apps.core.mail import app_link
+
+from .models import Library
+from .services import RuleViolation
+
+WHITE = "#FFFFFF"
+INK = "#1F2232"  # dark-mode background and the text on light fills
+AA = 4.5
+# Mantine picks dark text on fills brighter than this (theme.ts luminanceThreshold).
+LUMINANCE_THRESHOLD = 0.3
+TINTS = (0.92, 0.82, 0.62, 0.42, 0.22, 0.1)  # toward white: shades 0-5
+SHADES = (0.18, 0.34, 0.5)  # toward black: shades 7-9
+BASE = 6
+
+LOGO_MAX_BYTES = 1024 * 1024
+LOGO_MIN_SIDE = 64
+LOGO_SIDE = 512
+LOGO_MAX_PIXELS = 25_000_000
+LOGO_FORMATS = {"PNG", "JPEG", "WEBP"}
+
+
+def _rgb(color: str) -> tuple[int, int, int]:
+    n = int(color[1:], 16)
+    return (n >> 16) & 255, (n >> 8) & 255, n & 255
+
+
+def _hex(rgb) -> str:
+    return "#" + "".join(f"{max(0, min(255, round(v))):02X}" for v in rgb)
+
+
+def mix(color: str, other: str, amount: float) -> str:
+    a, b = _rgb(color), _rgb(other)
+    return _hex(x + (y - x) * amount for x, y in zip(a, b, strict=True))
+
+
+def luminance(color: str) -> float:
+    def channel(v: int) -> float:
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (channel(v) for v in _rgb(color))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = luminance(a), luminance(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def _light_ok(color: str) -> bool:
+    # White text on the button, and the color as link text on white.
+    return contrast(color, WHITE) >= AA
+
+
+def _dark_ok(color: str) -> bool:
+    # Dark text on the button (so it must be bright enough for Mantine to pick dark text),
+    # and the color as link text on the dark background.
+    return contrast(color, INK) >= AA and luminance(color) > LUMINANCE_THRESHOLD
+
+
+def palette(color: str) -> dict:
+    """{"shades": [10 hex], "light": index, "dark": index, "adjusted": bool}."""
+    shades = [mix(color, WHITE, t) for t in TINTS] + [color]
+    shades += [mix(color, "#000000", t) for t in SHADES]
+    light = next((i for i in range(BASE, 10) if _light_ok(shades[i])), None)
+    if light is None:
+        # Very bright colors: darken the last shade until white text passes.
+        step = SHADES[-1]
+        while not _light_ok(shades[9]) and step < 0.95:
+            step += 0.05
+            shades[9] = mix(color, "#000000", step)
+        light = 9
+    dark = next((i for i in range(4, -1, -1) if _dark_ok(shades[i])), 0)
+    return {"shades": shades, "light": light, "dark": dark, "adjusted": light != BASE}
+
+
+def logo_url(library: Library, *, absolute: bool = False) -> str | None:
+    if not library.logo:
+        return None
+    path = f"/api/libraries/{library.pk}/logo/?v={library.logo_version}"
+    return app_link(path) if absolute else path
+
+
+def branding_data(library: Library) -> dict:
+    """What the app needs to show the library's look (null palette: the Hub's own)."""
+    return {
+        "name": library.brand_name,
+        "primary_color": library.primary_color or None,
+        "palette": palette(library.primary_color) if library.primary_color else None,
+        "logo_url": logo_url(library),
+    }
+
+
+def accent(library: Library | None) -> str | None:
+    """The library's color for white text on it (PDFs, emails), or None for the Hub's."""
+    if library is None or not library.primary_color:
+        return None
+    p = palette(library.primary_color)
+    return p["shades"][p["light"]]
+
+
+# --- Saving ----------------------------------------------------------------------------------
+
+
+def save_branding(library: Library, by, request: HttpRequest | None, data: dict) -> Library:
+    """data: validated display_name and primary_color ("" = back to the Hub's)."""
+    library = Library.objects.select_for_update().get(pk=library.pk)
+    changes = {
+        field: [getattr(library, field) or None, data[field] or None]
+        for field in ("display_name", "primary_color")
+        if field in data and getattr(library, field) != data[field]
+    }
+    if changes:
+        for field, (_before, after) in changes.items():
+            setattr(library, field, after or "")
+        library.save(update_fields=[*changes, "updated_at"])
+        record(
+            Action.LIBRARY_BRANDING_UPDATED,
+            request=request,
+            actor=by,
+            library=library,
+            target=library,
+            changes=changes,
+        )
+    return library
+
+
+def logo_png(raw: bytes) -> bytes:
+    """Check an upload is a real PNG, JPEG or WebP image and re-encode it as a PNG of at
+    most 512 px a side, keeping transparency and dropping metadata (EXIF, GPS)."""
+    if len(raw) > LOGO_MAX_BYTES:
+        raise RuleViolation("logo_too_large", str(_("Use an image up to 1 MB.")), "logo")
+    try:
+        image = Image.open(BytesIO(raw))
+        image_format = image.format
+        # A small file can still unpack to a huge picture: refuse before decoding it.
+        if image.size[0] * image.size[1] > LOGO_MAX_PIXELS:
+            raise RuleViolation("logo_too_large", str(_("Use an image up to 1 MB.")), "logo")
+        image.load()
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+        raise RuleViolation(
+            "logo_format", str(_("Use a PNG, JPG or WebP image (SVG is not accepted).")), "logo"
+        ) from exc
+    if image_format not in LOGO_FORMATS:
+        raise RuleViolation(
+            "logo_format", str(_("Use a PNG, JPG or WebP image (SVG is not accepted).")), "logo"
+        )
+    if min(image.size) < LOGO_MIN_SIDE:
+        raise RuleViolation(
+            "logo_too_small", str(_("The image is too small (at least 64 x 64 px).")), "logo"
+        )
+    image = ImageOps.exif_transpose(image)
+    image = image.convert("RGBA")
+    image.thumbnail((LOGO_SIDE, LOGO_SIDE))
+    out = BytesIO()
+    image.save(out, format="PNG", optimize=True)
+    return out.getvalue()
+
+
+@transaction.atomic
+def set_logo(library: Library, by, request: HttpRequest | None, raw: bytes) -> Library:
+    png = logo_png(raw)
+    library = Library.objects.select_for_update().get(pk=library.pk)
+    old = library.logo.name
+    library.logo_version += 1
+    library.logo.save(f"library-{library.pk}-{library.logo_version}.png", ContentFile(png), False)
+    library.save(update_fields=["logo", "logo_version", "updated_at"])
+    if old and old != library.logo.name:
+        storage = library.logo.storage
+        transaction.on_commit(lambda: storage.delete(old))
+    record(Action.LIBRARY_LOGO_UPDATED, request=request, actor=by, library=library, target=library)
+    return library
+
+
+@transaction.atomic
+def remove_logo(library: Library, by, request: HttpRequest | None) -> bool:
+    library = Library.objects.select_for_update().get(pk=library.pk)
+    if not library.logo:
+        return False
+    old, storage = library.logo.name, library.logo.storage
+    library.logo = ""
+    library.logo_version += 1
+    library.save(update_fields=["logo", "logo_version", "updated_at"])
+    transaction.on_commit(lambda: storage.delete(old))
+    record(Action.LIBRARY_LOGO_REMOVED, request=request, actor=by, library=library, target=library)
+    return True

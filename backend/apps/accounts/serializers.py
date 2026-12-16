@@ -76,6 +76,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_staff_roles(self, user: User) -> list[dict]:
         from apps.libraries.access import MANAGEMENT_ROLES, active_staff_roles
+        from apps.libraries.branding import branding_data
         from apps.libraries.models import MembershipRequest, RequestStatus
         from apps.privacy.models import OPEN_STATUSES, DataRequest
 
@@ -95,6 +96,7 @@ class UserSerializer(serializers.ModelSerializer):
             {
                 "library_id": s.library_id,
                 "library_name": s.library.name,
+                "branding": branding_data(s.library),
                 "role": s.role,
                 # Shown as a badge on the staff "Approvals" menu.
                 "pending_requests": pending.get(s.library_id, 0),
@@ -106,6 +108,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_memberships(self, user: User) -> list[dict]:
         from apps.libraries.access import active_memberships
+        from apps.libraries.branding import branding_data
         from apps.privacy.services import libraries_with_pending_policy
 
         memberships = active_memberships(user).select_related("library").order_by("library__name")
@@ -114,6 +117,7 @@ class UserSerializer(serializers.ModelSerializer):
             {
                 "library_id": m.library_id,
                 "library_name": m.library.name,
+                "branding": branding_data(m.library),
                 # A new version of the library's own privacy policy waits for acceptance.
                 "policy_pending": m.library_id in pending,
             }

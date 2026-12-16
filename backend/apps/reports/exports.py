@@ -7,7 +7,6 @@ records each download in the audit log.
 from datetime import date, datetime
 from decimal import Decimal
 from io import BytesIO
-from xml.sax.saxutils import escape
 
 from django.utils import formats, timezone, translation
 from django.utils.translation import gettext as _
@@ -20,7 +19,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
-from apps.core.pdf import ACCENT, INK, data_table
+from apps.core.pdf import INK, data_table, library_accent, library_title
 from apps.core.spreadsheet import store_as_text
 from apps.fines.models import PaymentMethod
 from apps.fines.services import brl
@@ -94,11 +93,14 @@ def _summary_rows(report: dict) -> list[tuple[str, object, object, float | None]
 # --- PDF --------------------------------------------------------------------------------------
 
 
-def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
+def report_pdf(report: dict, library, language: str | None) -> bytes:
+    accent = library_accent(library)
     with translation.override(language or "pt-br"):
         styles = getSampleStyleSheet()
-        title = ParagraphStyle("t", parent=styles["Title"], textColor=ACCENT, fontSize=18)
-        h2 = ParagraphStyle("h", parent=styles["Heading2"], textColor=ACCENT, spaceBefore=8)
+        title = ParagraphStyle(
+            "t", parent=styles["Title"], textColor=accent, fontSize=18, alignment=0
+        )
+        h2 = ParagraphStyle("h", parent=styles["Heading2"], textColor=accent, spaceBefore=8)
         body = ParagraphStyle("b", parent=styles["BodyText"], textColor=INK, fontSize=9, leading=12)
         small = ParagraphStyle("s", parent=body, fontSize=8, leading=10)
         nothing = _("Nothing in this period.")
@@ -114,7 +116,7 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
             return brl(value) if isinstance(value, Decimal) else str(value)
 
         story = [
-            Paragraph(escape(library_name), title),
+            library_title(library, library.brand_name, title),
             Paragraph(
                 _("Management report · %(start)s to %(end)s (compared with %(pstart)s to %(pend)s)")
                 % {
@@ -137,6 +139,7 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
                 [70, 35, 35, 30],
                 small,
                 nothing,
+                accent=accent,
             ),
             Paragraph(_("Most borrowed (top 10)"), h2),
             data_table(
@@ -148,6 +151,7 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
                 [10, 110, 25, 25],
                 small,
                 nothing,
+                accent=accent,
             ),
             Paragraph(_("Fine revenue by payment method"), h2),
             data_table(
@@ -159,6 +163,7 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
                 [100, 40],
                 small,
                 nothing,
+                accent=accent,
             ),
             Paragraph(_("Overdue now"), h2),
             data_table(
@@ -184,6 +189,7 @@ def report_pdf(report: dict, library_name: str, language: str | None) -> bytes:
                 [38, 20, 54, 20, 15, 23],
                 small,
                 _("No items overdue."),
+                accent=accent,
             ),
             Spacer(1, 6 * mm),
             Paragraph(PERSONAL_DATA_NOTE(), small),
@@ -239,7 +245,8 @@ def _sheet(wb: Workbook, title: str, header: list[str], rows: list[list], format
     return ws
 
 
-def report_xlsx(report: dict, library_name: str, language: str | None) -> bytes:
+def report_xlsx(report: dict, library, language: str | None) -> bytes:
+    library_name = library.brand_name
     with translation.override(language or "pt-br"):
         wb = Workbook()
         wb.remove(wb.active)

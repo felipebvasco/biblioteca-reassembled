@@ -358,7 +358,7 @@ def send_status_email(request_id: int) -> None:
         f"privacy/emails/{data_request.status}.txt",
         {
             "name": member.get_short_name(),
-            "library": library.name,
+            "library": library.brand_name,
             "kind": RequestKind(data_request.kind).label,  # lazy: in the member's language
             "due_on": data_request.due_on,
             "answer": data_request.answer,
@@ -366,7 +366,7 @@ def send_status_email(request_id: int) -> None:
             "link": mail.app_link(f"/libraries/{library.pk}/privacy"),
         },
         language=member.language or None,
-        subject_args={"library": library.name},
+        subject_args={"library": library.brand_name},
         button=gettext_lazy("See my requests"),
         library=library,
     )

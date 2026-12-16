@@ -66,6 +66,7 @@ def test_me_lists_roles_for_the_switcher() -> None:
         {
             "library_id": library.pk,
             "library_name": "Biblioteca Central",
+            "branding": HUB_LOOK,
             "role": "manager",
             "pending_requests": 0,
             "open_privacy_requests": 0,
@@ -73,6 +74,9 @@ def test_me_lists_roles_for_the_switcher() -> None:
     ]
     assert me["is_platform_admin"] is False
     assert me["profile_complete"] is True
+
+
+HUB_LOOK = {"name": "Biblioteca Central", "primary_color": None, "palette": None, "logo_url": None}
 
 
 def test_deactivated_staff_role_disappears() -> None:
