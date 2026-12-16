@@ -24,7 +24,13 @@ export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [error, setError] = useState<{ code?: string; message: string } | null>(null)
+  // The server's message comes in the language of the attempt: hidden after switching language.
+  const [failure, setFailure] = useState<{
+    code?: string
+    message: string
+    language?: string
+  } | null>(null)
+  const error = failure?.language === i18n.resolvedLanguage ? failure : null
   // Just deleted the account: say until when logging in again cancels it.
   const [deletionDate] = useState(() => sessionStorage.getItem(DELETION_DATE_KEY))
   useEffect(() => sessionStorage.removeItem(DELETION_DATE_KEY), [])
@@ -38,7 +44,7 @@ export function LoginPage() {
   })
 
   async function handleSubmit(values: LoginValues) {
-    setError(null)
+    setFailure(null)
     try {
       const user = await login(onlyDigits(values.cpf), values.password, values.rememberMe)
       if (user.deletion_cancelled) {
@@ -48,9 +54,9 @@ export function LoginPage() {
       await navigate(from ?? '/', { replace: true })
     } catch (err) {
       if (err instanceof ApiError) {
-        setError({ code: err.code, message: err.message })
+        setFailure({ code: err.code, message: err.message, language: i18n.resolvedLanguage })
       } else {
-        setError({ message: t('errors.unexpected') })
+        setFailure({ message: t('errors.unexpected'), language: i18n.resolvedLanguage })
       }
     }
   }

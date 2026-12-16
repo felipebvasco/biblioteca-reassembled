@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import App from '../App'
+import i18n from '../i18n'
 import { MARIA, NOT_LOGGED_IN, mockApi, renderWithProviders, requestBody } from '../test/render'
 
 async function fillAndSubmit(cpf: string, password: string) {
@@ -68,6 +69,11 @@ describe('LoginPage', () => {
     await fillAndSubmit('52998224725', 'wrong-password')
 
     expect(await screen.findByText('CPF ou senha inválidos.')).toBeInTheDocument()
+
+    // After switching language the Portuguese message is no longer shown.
+    await act(() => i18n.changeLanguage('en'))
+    expect(screen.queryByText('CPF ou senha inválidos.')).not.toBeInTheDocument()
+    await act(() => i18n.changeLanguage('pt-BR'))
   })
 
   it('offers to resend the confirmation email when the email is not verified', async () => {

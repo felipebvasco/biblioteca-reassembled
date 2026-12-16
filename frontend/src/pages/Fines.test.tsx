@@ -199,7 +199,7 @@ describe('fines', () => {
 
     await user.click(screen.getByRole('radio', { name: '+8 semanas (1)' }))
     expect(await screen.findByText('Responsável: Rosa Responsável')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '11999990000' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '(11) 99999-0000' })).toHaveAttribute(
       'href',
       'tel:11999990000',
     )
