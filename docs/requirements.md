@@ -91,7 +91,7 @@ Staff (worker and above) can browse other libraries' catalogs **as customers**, 
 
 When the platform admin creates a library it records: name, address (with CEP), **CNPJ**, phone and contact email.
 CNPJ format (14 digits) is always checked; **check-digit validation can be turned off** by a setting
-(off by default during development, so test CNPJs can be used). The logo belongs to branding (Phase 3).
+(off by default during development, so test CNPJs can be used). Display name, color and logo are set later by the library itself (§7.4).
 
 ### 3.2.2 Authentication and sessions
 
@@ -103,7 +103,7 @@ CNPJ format (14 digits) is always checked; **check-digit validation can be turne
   staff role (or is platform admin), even while acting as a member, and "Remember me" is ignored for them.
 - **Visitors** can tick **"Remember me"** to stay logged in for 2 weeks; otherwise the session ends when the browser closes.
 - During development, emails are caught by **Mailpit** (a local inbox); nothing is really sent.
-- **Every email** is sent as plain text plus a branded HTML version (Hub dos Livros header, a button to the app, the library's name, phone and email in the footer), in the recipient's language: the one saved in **Preferências** (set from the sign-up language and whenever the person switches language while logged in), pt-BR otherwise. Guardians, who have no account, get pt-BR.
+- **Every email** is sent as plain text plus a branded HTML version (Hub dos Livros header, or the library's own color, logo and display name when it set them (§7.4), a button to the app, the library's name, phone and email in the footer), in the recipient's language: the one saved in **Preferências** (set from the sign-up language and whenever the person switches language while logged in), pt-BR otherwise. Guardians, who have no account, get pt-BR.
 - **Scheduler:** a `scheduler` service runs the daily jobs: request expiry (00:10), turning-18 cleanup (03:00), audit log pruning (04:00) and the daily emails (08:00). Jobs whose time already passed run when it starts; all of them are safe to run again.
 
 ### 3.2.3 Navigation
@@ -138,7 +138,7 @@ Every create, update, deactivate and reactivate action, plus sensitive reads, re
 
 - **Due-date countdown colors:** sage (3+ days), honey (1–2 days), brick red / coral (due today or overdue, with a pulsing icon). Each level also has its own icon and label, never color alone.
 - **Motion:** pages fade in, actionable cards lift on hover, buttons react to hover and clicks. All motion is turned off when the device asks for reduced motion.
-- **Per-library branding** (own colors and logo) arrives in Phase 3; the theme is built so the primary palette and logo can be swapped.
+- **Per-library branding:** a library's own color, logo and display name replace the Hub's primary color and logo while it is the active context (§7.4).
 
 ### 3.4 Soft delete
 
@@ -335,6 +335,16 @@ Workers **cannot** see the dashboard or reports.
 - **Data protection officer (DPO):** name and email required, phone optional. Shown on the library page, in the join dialog and on the member's privacy page; without one, members see the library's contact email.
 
 Members reach **Privacidade nesta biblioteca** from the library page: request form, their requests with answers, the DPO and the policy. Data download and account anonymization include library policy acceptances and data requests (anonymization blanks their texts and closes open ones).
+
+### 7.4 Branding (Identidade visual)
+
+**Configurações › Identidade visual**, for owners and managers (other staff and members see the result, not the tab):
+
+- **Display name:** up to 60 characters; blank = the registered name. Shown in the menu and header, the context switcher, the card, PDFs and library emails. Legal records (data download, policy, platform admin) keep the registered name.
+- **Logo:** PNG, JPG or WebP up to 1 MB, from 64 to 4096 px a side; no SVG. The server checks the real content (only those decoders run), applies the photo rotation and re-encodes it as a PNG of at most 512 px, without metadata (EXIF, XMP, color profile). Served by a public, versioned URL (emails load it with no login).
+- **Primary color:** one color; ten shades are generated (the chosen color is shade 6). For each mode the shade used is picked so text passes WCAG AA 4.5:1 (white text in light mode, dark text in dark mode); a color is never refused, a too-light one shows a warning and uses a darker shade of itself. The screen lists the contrast checks and previews light and dark. **Voltar ao padrão do Hub** resets only the color.
+- **Where it applies:** the whole app while the library is the active context (buttons, links, menu highlight, badges), the header (logo and name, with "Hub dos Livros" kept at the bottom of the page), the digital card and its PDF, the dashboard and loans PDFs and emails sent on the library's behalf (header color, logo, name, button). The app background, status colors (late, due soon, paid), the login screen, platform emails (account, password, terms) and staff invitations keep the Hub look.
+- Every change is recorded in the audit log (name/color with before → after; logo changed or removed).
 
 ## 8. Architecture
 

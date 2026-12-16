@@ -6,8 +6,8 @@ A multi-tenant library management system for private libraries in Brazil, built 
 **LGPD** and Brazilian data standards.
 
 > 🚧 **Status:** Phases 1 (foundation) and 2 (library operations) are complete. Phase 3
-> (management) is in progress: **dashboard and reports**, the **audit log viewer** and the **LGPD
-> panel** done; per-library branding next.
+> (management) is in review: **dashboard and reports**, the **audit log viewer**, the **LGPD
+> panel** and **per-library branding** are done, each in its own pull request.
 
 ## Features
 
@@ -28,6 +28,9 @@ A multi-tenant library management system for private libraries in Brazil, built 
 - **LGPD panel** (owners and managers): members' data requests (all art. 18 rights, 15-day
   countdown, email at every change), the library's own versioned privacy policy (accepted when
   joining and at each new version) and its data protection officer
+- **Identidade visual** (owners and managers): each library's display name, logo and primary
+  color (shades generated, always readable in light and dark mode), applied to the app while it is
+  the active context, the digital card, PDFs and emails
 - Interface in Português (pt-BR) and English, light and dark themes
 
 See [docs/requirements.md](docs/requirements.md) for the full requirements and roadmap.
