@@ -25,6 +25,19 @@ def app_link(path: str = "/") -> str:
     return settings.FRONTEND_URL.rstrip("/") + path
 
 
+def _brand(library) -> dict | None:
+    """The library's own header (color, logo) for emails sent on its behalf, if it set one."""
+    if library is None:
+        return None
+    from apps.libraries.branding import accent, logo_url
+
+    color = accent(library)
+    logo = logo_url(library, absolute=True)
+    if not color and not logo:
+        return None
+    return {"name": library.brand_name, "color": color or "#2b2d42", "logo": logo}
+
+
 def send(
     to: str,
     subject: str,
@@ -52,7 +65,7 @@ def send(
             for block in blocks
         ]
         footer = {
-            "library": library.name if library else "",
+            "library": library.brand_name if library else "",
             "phone": format_phone(library.phone) if library and library.phone else "",
             "email": library.email if library else "",
             "note": str(note),
@@ -64,6 +77,7 @@ def send(
                 "parts": parts,
                 "button": str(button) or _("Open Hub dos Livros"),
                 "footer": footer,
+                "brand": _brand(library),
             },
         )
         footer_text = render_to_string("emails/footer.txt", {"footer": footer}).strip()

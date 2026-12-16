@@ -19,6 +19,9 @@ class Action(models.TextChoices):
     # Libraries
     LIBRARY_CREATED = "library.created", _("Library created")
     LIBRARY_UPDATED = "library.updated", _("Library updated")
+    LIBRARY_BRANDING_UPDATED = "library.branding_updated", _("Library name or color changed")
+    LIBRARY_LOGO_UPDATED = "library.logo_updated", _("Library logo changed")
+    LIBRARY_LOGO_REMOVED = "library.logo_removed", _("Library logo removed")
     LIBRARY_SUSPENDED = "library.suspended", _("Library suspended")
     LIBRARY_REACTIVATED = "library.reactivated", _("Library reactivated")
     STAFF_ADDED = "library.staff_added", _("Staff member added")

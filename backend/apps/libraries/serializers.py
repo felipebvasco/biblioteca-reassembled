@@ -1,3 +1,5 @@
+import re
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
@@ -219,3 +221,22 @@ class MyBlockSerializer(serializers.ModelSerializer):
     class Meta:
         model = MemberBlock
         fields = ["id", "library_id", "library_name", "reason", "ends_on", "created_at"]
+
+
+class BrandingSerializer(serializers.ModelSerializer):
+    """The editable part of a library's look (the logo has its own upload endpoint)."""
+
+    primary_color = serializers.CharField(max_length=7, allow_blank=True)
+
+    class Meta:
+        model = Library
+        fields = ["display_name", "primary_color"]
+
+    def validate_display_name(self, value: str) -> str:
+        return " ".join(value.split())
+
+    def validate_primary_color(self, value: str) -> str:
+        value = value.strip().upper()
+        if value and not re.fullmatch(r"#[0-9A-F]{6}", value):
+            raise serializers.ValidationError(_("Use a color like #2F5D8A."))
+        return value

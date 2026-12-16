@@ -649,7 +649,11 @@
     "fine_days": "Fine speed (days)",
     "fine_daysHint": "Days late until the fine reaches the replacement value.",
     "finesHint_one": "Late: the replacement value over {{count}} day, per calendar day, up to the replacement value. Damage or loss: the fee set at the return. Each loan gets one charge, the highest.",
-    "finesHint_other": "Late: 1/{{count}} of the replacement value per calendar day, up to the replacement value ({{count}} days). Damage or loss: the fee set at the return. Each loan gets one charge, the highest."
+    "finesHint_other": "Late: 1/{{count}} of the replacement value per calendar day, up to the replacement value ({{count}} days). Damage or loss: the fee set at the return. Each loan gets one charge, the highest.",
+    "tabs": {
+      "rules": "Loans and opening hours",
+      "branding": "Look and logo"
+    }
   },
   "copyHistory": {
     "button": "History",
@@ -1404,5 +1408,56 @@
       "acceptedBy_other": "Accepted by {{count}} of {{total}} members"
     },
     "retry": "Try again"
+  },
+  "branding": {
+    "nameAndLogo": "Name and logo",
+    "displayName": "Display name",
+    "displayNameHint": "Shown in the menu, on the card, in PDFs and emails. Up to {{max}} characters. Blank = registered name.",
+    "logo": {
+      "upload": "Upload logo",
+      "replace": "Change logo",
+      "remove": "Remove",
+      "hint": "PNG, JPG or WebP, up to 1 MB. Resized to 512 px; logos with a transparent background look best. SVG is not accepted.",
+      "format": "Format not accepted. Use PNG, JPG or WebP (SVG is not accepted).",
+      "tooLarge": "Use an image up to 1 MB.",
+      "saved": "Logo updated.",
+      "removed": "Logo removed."
+    },
+    "color": "Primary color",
+    "colorHint": "Pick one color; we generate the light and dark shades and the dark-mode version.",
+    "presets": "Suggested colors",
+    "preset": {
+      "hub": "Hub rose",
+      "blue": "Blue",
+      "green": "Green",
+      "purple": "Purple",
+      "orange": "Orange",
+      "yellow": "Light yellow"
+    },
+    "hex": "Color (hex)",
+    "colorInvalid": "Use a color like #2F5D8A.",
+    "shades": "Generated shades",
+    "contrast": "Contrast (at least 4.5:1)",
+    "check": {
+      "lightButton": "White text on the button (light mode)",
+      "lightLink": "Link on the light background",
+      "darkButton": "Button in dark mode"
+    },
+    "passes": "passes",
+    "fails": "fails",
+    "adjusted": "This color is too light for white text. We use a darker shade of it on buttons and links so they stay readable. You can save it as is.",
+    "reset": "Back to the Hub default",
+    "resetTitle": "Back to the Hub look?",
+    "resetBody": "The color goes back to the Hub rose. The logo and display name stay; remove them separately if you want.",
+    "save": "Save look",
+    "saved": "Look saved.",
+    "audited": "Every change is recorded in the Audit log.",
+    "preview": "Preview",
+    "previewLight": "Light mode preview",
+    "previewDark": "Dark mode preview",
+    "sampleBefore": "A",
+    "sampleLink": "link",
+    "sampleAfter": "in the text.",
+    "scope": "The color applies to the whole app while this library is the active context. Status colors (late, due soon, paid) and the login screen keep the Hub look."
   }
 }

@@ -15,7 +15,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
-from apps.core.pdf import ACCENT, INK, data_table
+from apps.core.pdf import INK, data_table, library_accent, library_title
 from apps.core.spreadsheet import csv_safe
 from apps.libraries.models import LibraryCard
 
@@ -107,12 +107,15 @@ def loans_pdf(loans, library, filter_key: str, searched: bool, language: str | N
         if searched:
             shown_filter = f"{shown_filter} + {_('search')}"
         styles = getSampleStyleSheet()
-        title = ParagraphStyle("t", parent=styles["Title"], textColor=ACCENT, fontSize=16)
+        accent = library_accent(library)
+        title = ParagraphStyle(
+            "t", parent=styles["Title"], textColor=accent, fontSize=16, alignment=0
+        )
         body = ParagraphStyle("b", parent=styles["BodyText"], textColor=INK, fontSize=9, leading=12)
         small = ParagraphStyle("s", parent=body, fontSize=8, leading=10)
         now = formats.date_format(timezone.localtime(), "SHORT_DATETIME_FORMAT")
         story = [
-            Paragraph(escape(f"{library.name} · {_('Loans')}"), title),
+            library_title(library, f"{library.brand_name} · {_('Loans')}", title),
             Paragraph(
                 escape(
                     _("Filter: %(filter)s · generated on %(date)s")
@@ -127,6 +130,7 @@ def loans_pdf(loans, library, filter_key: str, searched: bool, language: str | N
                 [50, 22, 80, 18, 28, 22, 26, 15],
                 small,
                 _("No loans match this filter."),
+                accent=accent,
             ),
             Spacer(1, 4 * mm),
             Paragraph(

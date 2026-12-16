@@ -2,6 +2,7 @@ import { Badge, Box, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { initials, type MyCard } from '../api/cards'
+import { LibraryLogo } from './LibraryBrand'
 import { fullDate } from '../utils/dates'
 
 /** Card colors stay the same in light and dark mode, like a real card. */
@@ -23,6 +24,11 @@ export function LibraryCardView({
   qrUrl: string
 }) {
   const { t, i18n } = useTranslation()
+  const palette = card.branding?.palette
+  // A library's color is picked so white text on it passes 4.5:1; the Hub's card keeps its tint.
+  const background = palette ? palette.shades[palette.light] : CARD_BG
+  const text = palette ? '#FFFFFF' : CARD_TEXT
+  const logo = card.branding?.logo_url
   return (
     <Box
       component="section"
@@ -30,31 +36,34 @@ export function LibraryCardView({
       maw={520}
       p="lg"
       style={{
-        background: CARD_BG,
-        color: CARD_TEXT,
+        background,
+        color: text,
         borderRadius: 28,
         boxShadow: '0 18px 40px rgba(0, 0, 0, 0.25)',
       }}
     >
       <Stack gap="md">
         <Group justify="space-between" align="center" wrap="nowrap">
-          <div>
-            <Text size="xs" fw={800} tt="uppercase" style={{ letterSpacing: '0.12em' }}>
-              Hub dos Livros
-            </Text>
-            <Text ff="heading" fz={22} fw={700} lh={1.2}>
-              {card.library_name}
-            </Text>
-          </div>
+          <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+            {logo && <LibraryLogo url={logo} size={44} />}
+            <div style={{ minWidth: 0 }}>
+              <Text size="xs" fw={800} tt="uppercase" style={{ letterSpacing: '0.12em' }}>
+                Hub dos Livros
+              </Text>
+              <Text ff="heading" fz={22} fw={700} lh={1.2}>
+                {card.library_name}
+              </Text>
+            </div>
+          </Group>
           {card.blocked ? (
-            <Badge size="lg" style={{ background: CARD_TEXT, color: '#A8382B' }}>
+            <Badge size="lg" style={{ background: text, color: '#A8382B' }}>
               {t('card.blocked')}
             </Badge>
           ) : (
             <Badge
               size="lg"
               variant="outline"
-              style={{ color: CARD_TEXT, borderColor: CARD_TEXT, background: 'transparent' }}
+              style={{ color: text, borderColor: text, background: 'transparent' }}
             >
               {t('card.active')}
             </Badge>

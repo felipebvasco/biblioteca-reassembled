@@ -14,7 +14,7 @@ from apps.accounts import photos
 from apps.audit.log import record
 from apps.audit.models import Action
 
-from . import blocks, card_render, cards, services
+from . import blocks, branding, card_render, cards, services
 from .models import LibraryMember
 from .views import StaffOnlyMixin, rule_error
 
@@ -44,7 +44,8 @@ def card_data(membership: LibraryMember, card) -> dict:
     block = blocks.active_block(membership.user, library)
     return {
         "library_id": library.id,
-        "library_name": library.name,
+        "library_name": library.brand_name,
+        "branding": branding.branding_data(library),
         "number": card.display_number,
         "member_since": membership.joined_at.date(),
         "blocked": block is not None,

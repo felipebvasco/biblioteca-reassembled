@@ -47,6 +47,8 @@ CATEGORIES: dict[str, tuple[str, ...]] = {
         "libraries.",
         "library.created",
         "library.updated",
+        "library.branding_updated",
+        "library.logo_",
         "library.suspended",
         "library.reactivated",
     ),

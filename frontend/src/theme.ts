@@ -20,7 +20,7 @@ import {
  * Primary: Deep Rose (#8E5F5B, shade 7) in light mode, Salmon (#E88873, shade 4) in dark.
  * Terracotta (#A94E3C, shade 6) is the light-mode link/highlight color.
  */
-const hub: MantineColorsTuple = [
+export const hub: MantineColorsTuple = [
   '#FFF4F2',
   '#FDE8E9',
   '#F5CFC8',

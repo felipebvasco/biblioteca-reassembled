@@ -14,10 +14,20 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 
+from .branding import accent
 from .models import LibraryCard
 
 CARD_COLOR = HexColor("#8E5F5B")
 INK = HexColor("#1F2232")
+
+
+def fit(text: str, size: float, width: float, font: str = "Helvetica-Bold") -> str:
+    """The text, cut with an ellipsis if it is still wider than `width` at `size`."""
+    if stringWidth(text, font, size) <= width:
+        return text
+    while text and stringWidth(text + "…", font, size) > width:
+        text = text[:-1]
+    return text.rstrip() + "…"
 
 
 def _qr_drawing(number: str, size: float) -> Drawing:
@@ -38,18 +48,51 @@ def card_pdf(card: LibraryCard) -> bytes:
     user, library = card.user, card.library
     buffer = BytesIO()
     pdf = canvas.Canvas(buffer, pagesize=A4)
-    pdf.setTitle(_("Library card - %(library)s") % {"library": library.name})
+    pdf.setTitle(_("Library card - %(library)s") % {"library": library.brand_name})
     page_w, page_h = A4
     w, h = 85.6 * mm, 54 * mm
     x, y = 20 * mm, page_h - 20 * mm - h
 
-    pdf.setFillColor(CARD_COLOR)
+    color = accent(library)
+    pdf.setFillColor(HexColor(color) if color else CARD_COLOR)
     pdf.roundRect(x, y, w, h, 3 * mm, stroke=0, fill=1)
+    name_width = w - 8 * mm
+    logo = None
+    if library.logo:
+        try:
+            with library.logo.open("rb") as f:
+                logo = ImageReader(BytesIO(f.read()))
+        except OSError:
+            logo = None  # the file went missing: print the card without it
+    if logo is not None:
+        # The logo on a white tile in the top-right corner (it may be dark or transparent).
+        side = 10 * mm
+        logo_x, logo_y = x + w - 4 * mm - side, y + h - 4 * mm - side
+        pdf.setFillColor(white)
+        pdf.roundRect(logo_x, logo_y, side, side, 1.5 * mm, stroke=0, fill=1)
+        pad = 0.8 * mm
+        pdf.drawImage(
+            logo,
+            logo_x + pad,
+            logo_y + pad,
+            side - 2 * pad,
+            side - 2 * pad,
+            mask="auto",
+            preserveAspectRatio=True,
+            anchor="c",
+        )
+        name_width -= side + 3 * mm
     pdf.setFillColor(white)
     pdf.setFont("Helvetica-Bold", 6)
     pdf.drawString(x + 4 * mm, y + h - 6 * mm, "HUB DOS LIVROS")
-    pdf.setFont("Helvetica-Bold", 10)
-    pdf.drawString(x + 4 * mm, y + h - 11 * mm, library.name[:45])
+    library_size = 10.0
+    while (
+        library_size > 6
+        and stringWidth(library.brand_name, "Helvetica-Bold", library_size) > name_width
+    ):
+        library_size -= 0.5
+    pdf.setFont("Helvetica-Bold", library_size)
+    pdf.drawString(x + 4 * mm, y + h - 11 * mm, fit(library.brand_name, library_size, name_width))
 
     photo_w, photo_h = 18 * mm, 22.5 * mm
     photo_x, photo_y = x + 4 * mm, y + 5 * mm

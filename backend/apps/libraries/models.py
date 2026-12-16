@@ -1,8 +1,12 @@
 from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.br import UF_CHOICES, validate_cep, validate_cnpj, validate_phone
+from apps.core.storage import private_storage
+
+validate_hex_color = RegexValidator(r"^#[0-9A-F]{6}$", _("Use a color like #2F5D8A."))
 
 
 class Library(models.Model):
@@ -21,6 +25,21 @@ class Library(models.Model):
     city = models.CharField(_("city"), max_length=100)
     state = models.CharField(_("state"), max_length=2, choices=UF_CHOICES)
 
+    # Branding (Phase 3), edited by owners and managers. Blank = the Hub's own look.
+    display_name = models.CharField(
+        _("display name"),
+        max_length=60,
+        blank=True,
+        help_text=_("Shown in the app, cards, PDFs and emails. Blank: the registered name."),
+    )
+    primary_color = models.CharField(
+        _("primary color"), max_length=7, blank=True, validators=[validate_hex_color]
+    )
+    # A re-encoded PNG (no metadata), served by a public view; not personal data.
+    logo = models.ImageField(_("logo"), upload_to="logos/", storage=private_storage, blank=True)
+    # Bumped at each logo change, so browsers and email clients fetch the new one.
+    logo_version = models.PositiveIntegerField(default=0, editable=False)
+
     # Soft delete: an inactive (suspended) library is hidden and its staff lose access.
     is_active = models.BooleanField(_("active"), default=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
@@ -33,6 +52,11 @@ class Library(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+    @property
+    def brand_name(self) -> str:
+        """The name members see: the display name when set, else the registered name."""
+        return self.display_name or self.name
 
 
 class StaffRole(models.TextChoices):
