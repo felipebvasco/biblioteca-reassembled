@@ -649,7 +649,11 @@
     "fine_days": "Velocidade da multa (dias)",
     "fine_daysHint": "Dias de atraso até a multa chegar ao valor de reposição.",
     "finesHint_one": "Atraso: o valor de reposição dividido por {{count}} dia, por dia corrido, até o valor de reposição. Dano ou perda: a taxa definida na devolução. Cada empréstimo gera uma só cobrança, com o maior valor.",
-    "finesHint_other": "Atraso: 1/{{count}} do valor de reposição por dia corrido, até o valor de reposição ({{count}} dias). Dano ou perda: a taxa definida na devolução. Cada empréstimo gera uma só cobrança, com o maior valor."
+    "finesHint_other": "Atraso: 1/{{count}} do valor de reposição por dia corrido, até o valor de reposição ({{count}} dias). Dano ou perda: a taxa definida na devolução. Cada empréstimo gera uma só cobrança, com o maior valor.",
+    "tabs": {
+      "rules": "Empréstimos e horários",
+      "branding": "Identidade visual"
+    }
   },
   "copyHistory": {
     "button": "Histórico",
@@ -1400,5 +1404,56 @@
       "acceptedBy_other": "Aceita por {{count}} de {{total}} membros"
     },
     "retry": "Tentar novamente"
+  },
+  "branding": {
+    "nameAndLogo": "Nome e logo",
+    "displayName": "Nome de exibição",
+    "displayNameHint": "Aparece no menu, na carteirinha, nos PDFs e nos e-mails. Até {{max}} caracteres. Vazio = nome cadastrado.",
+    "logo": {
+      "upload": "Enviar logo",
+      "replace": "Trocar logo",
+      "remove": "Remover",
+      "hint": "PNG, JPG ou WebP, até 1 MB. Reduzimos para 512 px; logos com fundo transparente ficam melhores. SVG não é aceito.",
+      "format": "Formato não aceito. Use PNG, JPG ou WebP (SVG não é aceito).",
+      "tooLarge": "Envie uma imagem de até 1 MB.",
+      "saved": "Logo atualizado.",
+      "removed": "Logo removido."
+    },
+    "color": "Cor principal",
+    "colorHint": "Escolha uma cor; geramos os tons claros e escuros e a versão do modo escuro.",
+    "presets": "Cores sugeridas",
+    "preset": {
+      "hub": "Rosa do Hub",
+      "blue": "Azul",
+      "green": "Verde",
+      "purple": "Roxo",
+      "orange": "Laranja",
+      "yellow": "Amarelo claro"
+    },
+    "hex": "Cor (hex)",
+    "colorInvalid": "Use uma cor no formato #2F5D8A.",
+    "shades": "Tons gerados",
+    "contrast": "Contraste (mínimo 4,5:1)",
+    "check": {
+      "lightButton": "Texto branco no botão (modo claro)",
+      "lightLink": "Link sobre o fundo claro",
+      "darkButton": "Botão no modo escuro"
+    },
+    "passes": "passa",
+    "fails": "não passa",
+    "adjusted": "Essa cor é clara demais para texto branco. Usamos um tom mais escuro dela nos botões e links, para continuar legível. Pode salvar assim.",
+    "reset": "Voltar ao padrão do Hub",
+    "resetTitle": "Voltar à identidade do Hub?",
+    "resetBody": "A cor volta ao rosa do Hub. O logo e o nome de exibição continuam; remova-os à parte se quiser.",
+    "save": "Salvar identidade",
+    "saved": "Identidade visual salva.",
+    "audited": "Cada mudança fica registrada na Auditoria.",
+    "preview": "Prévia",
+    "previewLight": "Prévia no modo claro",
+    "previewDark": "Modo escuro",
+    "sampleBefore": "Um",
+    "sampleLink": "link",
+    "sampleAfter": "no texto.",
+    "scope": "A cor vale para todo o app enquanto esta biblioteca é o contexto ativo. Cores de situação (atrasado, vencendo, pago) e a tela de login continuam com o padrão do Hub."
   }
 }

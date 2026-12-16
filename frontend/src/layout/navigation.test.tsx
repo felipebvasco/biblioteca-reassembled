@@ -182,6 +182,7 @@ describe('activeItemFor', () => {
     libraryId: 2,
     libraryName: 'Central',
     policyPending: false,
+    branding: null,
   })
 
   it('lights up the deepest matching item', () => {
@@ -205,8 +206,16 @@ describe('home shortcut cards', () => {
       role: 'owner',
       pendingRequests: 0,
       openPrivacyRequests: 0,
+      branding: null,
     },
-    { kind: 'member', id: 'member:1', libraryId: 1, libraryName: 'C', policyPending: false },
+    {
+      kind: 'member',
+      id: 'member:1',
+      libraryId: 1,
+      libraryName: 'C',
+      policyPending: false,
+      branding: null,
+    },
     { kind: 'visitor', id: 'visitor' },
   ] as const
 

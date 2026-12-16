@@ -1,21 +1,65 @@
-import { Alert, Button, Card, Group, Loader, NumberInput, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  Card,
+  Group,
+  Loader,
+  NumberInput,
+  SimpleGrid,
+  Stack,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 
 import { ApiError } from '../api/client'
 import { loansApi, type LoanSettings } from '../api/loans'
 import { useAuth } from '../auth/useAuth'
+import { BrandingSection } from '../components/BrandingSection'
 import { LoanProfilesSection } from '../components/LoanProfilesSection'
 import { OpeningHoursSection } from '../components/OpeningHoursSection'
 import { useApiData } from '../hooks/useApiData'
 import { MONEY_INPUT } from '../utils/money'
 
-/** Each library's own loan rules. Owners and managers. */
+/** Each library's own loan rules, opening hours and look. Owners and managers. */
 export function LibrarySettingsPage() {
+  const { t } = useTranslation()
+  const { user } = useAuth()
   const libraryId = Number(useParams().libraryId)
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'branding' ? 'branding' : 'rules'
+  const role = user?.staff_roles.find((s) => s.library_id === libraryId)
+  const libraryName = role?.branding?.name ?? role?.library_name
+  return (
+    <Stack py="md">
+      <div>
+        <Title order={2}>{t('settings.title')}</Title>
+        <Text c="dimmed">{libraryName}</Text>
+      </div>
+      <Tabs
+        value={tab}
+        onChange={(value) => setParams(value === 'branding' ? { tab: 'branding' } : {})}
+      >
+        <Tabs.List>
+          <Tabs.Tab value="rules">{t('settings.tabs.rules')}</Tabs.Tab>
+          <Tabs.Tab value="branding">{t('settings.tabs.branding')}</Tabs.Tab>
+        </Tabs.List>
+      </Tabs>
+      {tab === 'branding' ? (
+        <BrandingSection libraryId={libraryId} />
+      ) : (
+        <RulesTab libraryId={libraryId} />
+      )}
+    </Stack>
+  )
+}
+
+function RulesTab({ libraryId }: { libraryId: number }) {
   const { data } = useApiData(() => loansApi.settings(libraryId), String(libraryId))
   if (!data) return <Loader />
   const initial = { ...data, default_replacement_value: Number(data.default_replacement_value) }
@@ -34,8 +78,6 @@ const FIELDS: { name: RuleField; min: number; max: number }[] = [
 
 function SettingsForm({ libraryId, initial }: { libraryId: number; initial: LoanSettings }) {
   const { t } = useTranslation()
-  const { user } = useAuth()
-  const libraryName = user?.staff_roles.find((s) => s.library_id === libraryId)?.library_name
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const form = useForm<LoanSettings>({
@@ -45,15 +87,13 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
         ...FIELDS,
         { name: 'default_replacement_value', min: 1, max: 10000 },
         { name: 'fine_days', min: 5, max: 120 },
-      ].map(
-        ({ name, min, max }) => [
-          name,
-          (value: number | string) =>
-            value === '' || Number(value) < min || Number(value) > max
-              ? t('settings.range', { min, max })
-              : null,
-        ],
-      ),
+      ].map(({ name, min, max }) => [
+        name,
+        (value: number | string) =>
+          value === '' || Number(value) < min || Number(value) > max
+            ? t('settings.range', { min, max })
+            : null,
+      ]),
     ),
   })
 
@@ -78,11 +118,7 @@ function SettingsForm({ libraryId, initial }: { libraryId: number; initial: Loan
   }
 
   return (
-    <Stack py="md">
-      <div>
-        <Title order={2}>{t('settings.title')}</Title>
-        <Text c="dimmed">{libraryName}</Text>
-      </div>
+    <Stack>
       <form onSubmit={form.onSubmit((values) => void submit(values))} noValidate>
         <Card>
           <Stack>

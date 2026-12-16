@@ -17,8 +17,10 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 
 import { useActiveContext } from '../auth/useActiveContext'
 import { useAuth } from '../auth/useAuth'
+import type { Branding } from '../api/branding'
 import { ContextSwitcher } from '../components/ContextSwitcher'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { BrandStyle, LibraryMark } from '../components/LibraryBrand'
 import { Logo } from '../components/Logo'
 import { PolicyPrompt } from '../components/PolicyPrompt'
 import { ThemeSwitch } from '../components/ThemeSwitch'
@@ -37,7 +39,15 @@ function useLogout() {
  * Logged in (`withContext`), the language, theme and logout controls move into the side
  * menu on phones, so the header fits narrow screens.
  */
-function Header({ burger, withContext = false }: { burger?: ReactNode; withContext?: boolean }) {
+function Header({
+  burger,
+  withContext = false,
+  branding = null,
+}: {
+  burger?: ReactNode
+  withContext?: boolean
+  branding?: Branding | null
+}) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const handleLogout = useLogout()
@@ -47,8 +57,18 @@ function Header({ burger, withContext = false }: { burger?: ReactNode; withConte
     <Group h="100%" px="md" justify="space-between" wrap="nowrap">
       <Group gap="sm" wrap="nowrap">
         {burger}
-        <Anchor component={Link} to="/" underline="never" aria-label={t('app.title')}>
-          <Logo />
+        <Anchor
+          component={Link}
+          to="/"
+          underline="never"
+          aria-label={branding?.logo_url ? branding.name : t('app.title')}
+          style={{ minWidth: 0 }}
+        >
+          {branding?.logo_url ? (
+            <LibraryMark branding={{ ...branding, logo_url: branding.logo_url }} />
+          ) : (
+            <Logo />
+          )}
         </Anchor>
       </Group>
       <Group gap="sm" wrap="nowrap">
@@ -86,6 +106,7 @@ export function AppLayout() {
   const items = navItemsFor(active)
   const activeTo = activeItemFor(items, location.pathname)
   const handleLogout = useLogout()
+  const branding = active.kind === 'staff' || active.kind === 'member' ? active.branding : null
 
   return (
     <AppShell
@@ -94,8 +115,10 @@ export function AppLayout() {
       padding="md"
     >
       <AppShell.Header>
+        <BrandStyle branding={branding} />
         <Header
           withContext
+          branding={branding}
           burger={
             <Burger
               opened={opened}
@@ -154,7 +177,7 @@ export function AppLayout() {
             <Outlet />
           </div>
           <PolicyPrompt />
-          <LegalLinks />
+          <LegalLinks withHubName={Boolean(branding?.logo_url)} />
         </Container>
       </AppShell.Main>
     </AppShell>
@@ -162,10 +185,16 @@ export function AppLayout() {
 }
 
 /** Links to the legal documents, shown at the bottom of every page. */
-function LegalLinks() {
+function LegalLinks({ withHubName = false }: { withHubName?: boolean }) {
   const { t } = useTranslation()
   return (
     <Group gap="md" justify="center" py="md">
+      {/* A library's logo replaces the Hub's in the header: the platform is still named here. */}
+      {withHubName && (
+        <Text size="xs" c="dimmed">
+          {t('app.title')}
+        </Text>
+      )}
       <Anchor component={Link} to="/terms" size="xs" c="dimmed">
         {t('legal.terms')}
       </Anchor>

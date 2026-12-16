@@ -1,4 +1,5 @@
 import type { StaffRole, User } from '../api/auth'
+import type { Branding } from '../api/branding'
 
 /**
  * A "context" is one way of using the system: as platform admin, as staff of a library,
@@ -12,6 +13,7 @@ export type AppContext =
       id: string
       libraryId: number
       libraryName: string
+      branding: Branding | null
       role: StaffRole
       pendingRequests: number
       openPrivacyRequests: number
@@ -21,6 +23,7 @@ export type AppContext =
       id: string
       libraryId: number
       libraryName: string
+      branding: Branding | null
       policyPending: boolean
     }
   | { kind: 'visitor'; id: 'visitor' }
@@ -33,7 +36,9 @@ export function buildContexts(user: User): AppContext[] {
       kind: 'staff',
       id: `staff:${s.library_id}`,
       libraryId: s.library_id,
-      libraryName: s.library_name,
+      // The display name the library chose, else its registered name.
+      libraryName: s.branding?.name ?? s.library_name,
+      branding: s.branding ?? null,
       role: s.role,
       pendingRequests: s.pending_requests,
       openPrivacyRequests: s.open_privacy_requests ?? 0,
@@ -44,7 +49,8 @@ export function buildContexts(user: User): AppContext[] {
       kind: 'member',
       id: `member:${m.library_id}`,
       libraryId: m.library_id,
-      libraryName: m.library_name,
+      libraryName: m.branding?.name ?? m.library_name,
+      branding: m.branding ?? null,
       policyPending: m.policy_pending ?? false,
     })
   }

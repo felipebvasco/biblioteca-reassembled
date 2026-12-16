@@ -1,3 +1,4 @@
+import type { Branding } from './branding'
 import { api } from './client'
 import type { PendingDocument } from './legal'
 
@@ -6,6 +7,8 @@ export type StaffRole = 'owner' | 'manager' | 'worker'
 export interface StaffRoleEntry {
   library_id: number
   library_name: string
+  /** The library's look (name to show, colors, logo). */
+  branding?: Branding
   role: StaffRole
   /** Membership requests of members aged 15-17 waiting for this library's approval. */
   pending_requests: number
@@ -16,6 +19,7 @@ export interface StaffRoleEntry {
 export interface MembershipEntry {
   library_id: number
   library_name: string
+  branding?: Branding
   /** A new version of the library's own privacy policy waits for acceptance. */
   policy_pending: boolean
 }

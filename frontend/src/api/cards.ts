@@ -1,9 +1,12 @@
+import type { Branding } from './branding'
 import { api, apiUpload } from './client'
 
 /** The member's digital card at one library. */
 export interface MyCard {
   library_id: number
   library_name: string
+  /** The library's color and logo (palette null: the Hub's colors). */
+  branding?: Branding
   /** 8 digits shown as "1234 5678"; also what the QR code holds. */
   number: string
   member_since: string
