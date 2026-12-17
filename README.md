@@ -5,9 +5,14 @@ _Repository: `biblioteca-reassembled`._
 A multi-tenant library management system for private libraries in Brazil, built to comply with the
 **LGPD** and Brazilian data standards.
 
-> 🚧 **Status:** Phases 1 (foundation) and 2 (library operations) are complete. Phase 3
-> (management) is in review: **dashboard and reports**, the **audit log viewer**, the **LGPD
-> panel** and **per-library branding** are done, each in its own pull request.
+> ✅ **Status: complete.** All three planned phases are done and merged into `main`: 1 (foundation),
+> 2 (library operations) and 3 (management: dashboard and reports, audit log viewer, LGPD panel and
+> per-library branding).
+>
+> 📚 **This is a study project.** It runs locally with Docker Compose in development mode and is
+> not meant for production use: the Terms of Use and Privacy Policy are unreviewed drafts with
+> placeholders, emails go to Mailpit and online payments are simulated. Ideas that were left out of
+> scope are listed in the [roadmap](docs/requirements.md#10-roadmap).
 
 ## Features
 

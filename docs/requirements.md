@@ -1,7 +1,9 @@
 # Hub dos Livros — Requirements
 
-> Living document. Last updated: 2026-12-08.
-> Every requirement change must be committed as `docs: ...` so the history of decisions is preserved.
+> Last updated: 2026-12-17. **Status: complete.** Phases 1, 2 and 3 are implemented and merged into `main`.
+> Hub dos Livros is a **study project**: it is not meant to run in production. The items under
+> "Out of scope" in §10 are recorded ideas, not pending work.
+> Every requirement change was committed as `docs: ...` so the history of decisions is preserved.
 
 ## 1. Overview
 
@@ -353,10 +355,10 @@ Members reach **Privacidade nesta biblioteca** from the library page: request fo
 | Backend | Python, **Django** + **Django REST Framework** (API) |
 | Frontend | Separate SPA: **React + TypeScript** (Vite), **Mantine** component library |
 | Database | **PostgreSQL**; tenant isolation by `library_id` (row-level security considered) |
-| Authentication | CPF + password; secure session cookies with CSRF protection; **2FA planned for later** |
+| Authentication | CPF + password; secure session cookies with CSRF protection; 2FA left out of scope (§10) |
 | i18n | Django translations (backend, emails) + frontend i18n (pt-BR / en) |
 | Email | Free SMTP for development and testing |
-| Runtime | **Docker Compose**, running locally; hosting target to be decided |
+| Runtime | **Docker Compose**, running locally (development setup only; a study project, not deployed) |
 | Tests | pytest (backend) and frontend tests, run by **GitHub Actions** on every pull request |
 | Repository | Public on GitHub, protected `main` |
 
@@ -372,14 +374,16 @@ Members reach **Privacidade nesta biblioteca** from the library page: request fo
 
 ## 10. Roadmap
 
-Phase 1 authentication work is split into pull requests: `feat/auth-core` (CPF login, registration, email
+Phase 1 authentication work was split into pull requests: `feat/auth-core` (CPF login, registration, email
 confirmation, password reset, lockout), `feat/libraries-roles` (libraries, roles, staff, membership, per-role
 menus, staff session timeout), `feat/lgpd-consent` (consent records, audit log start) and
 `feat/minor-registration` (ages 15–17 with guardian data and worker approval).
 
-| Phase | Scope |
-|---|---|
-| **1 — Foundation (MVP)** | Logins and the 5 roles; pt-BR/English; LGPD basics (consent, privacy policy, audit log, soft delete); platform admin creates libraries; visitor registration and joining libraries; minors 15–17 with approval and guardian data; catalog and copies with ISBN lookup; loans, returns, renewals and countdown |
-| **2 — Library operations** | Reservations and waiting list (1-day pickup); fines for late returns and damage (simulated online payment and counter payment); blocking members; email notifications; digital library card; per-library and per-book loan rules |
-| **3 — Management** | Dashboard and reports with PDF/Excel export; LGPD panel; branding; audit log viewer |
-| **Later** | Real online payments per library; browsing without an account; SMS/WhatsApp; 2FA; production hosting |
+| Phase | Scope | Status |
+|---|---|---|
+| **1 — Foundation (MVP)** | Logins and the 5 roles; pt-BR/English; LGPD basics (consent, privacy policy, audit log, soft delete); platform admin creates libraries; visitor registration and joining libraries; minors 15–17 with approval and guardian data; catalog and copies with ISBN lookup; loans, returns, renewals and countdown | ✅ Done |
+| **2 — Library operations** | Reservations and waiting list (1-day pickup); fines for late returns and damage (simulated online payment and counter payment); blocking members; email notifications; digital library card; per-library and per-book loan rules; opening hours, holidays and special days | ✅ Done |
+| **3 — Management** | Dashboard and reports with PDF/Excel export; LGPD panel; branding; audit log viewer | ✅ Done |
+| **Out of scope** | Real online payments per library; browsing without an account; SMS/WhatsApp; 2FA; production hosting and hardening (production server, HTTPS, real SMTP, backups); lawyer review of the Terms and Privacy Policy drafts | Not planned |
+
+The project was declared finished on **2026-12-17**, after the full end-to-end test round and its fixes (pull requests #28 and #29). It is a study project and will not be used in production, so the "Out of scope" row is a list of ideas for anyone who continues it, not a backlog.
