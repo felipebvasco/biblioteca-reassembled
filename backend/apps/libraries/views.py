@@ -25,6 +25,7 @@ from .models import (
     StaffRole,
 )
 from .serializers import (
+    LIBRARY_FIELDS,
     ApproveRequestSerializer,
     BlockCreateSerializer,
     LibraryDetailSerializer,
@@ -97,16 +98,28 @@ class PlatformLibraryDetail(generics.RetrieveUpdateAPIView):
     http_method_names = ["get", "patch", "options"]
 
     def perform_update(self, serializer) -> None:
-        was_active = serializer.instance.is_active
-        changed = sorted(serializer.validated_data)
+        library = serializer.instance
+        was_active = library.is_active
+        # The form sends every field: record only those that really changed, before and after.
+        before = {
+            field: getattr(library, field)
+            for field in serializer.validated_data
+            if field in LIBRARY_FIELDS
+        }
         library = serializer.save()
+        changes = {
+            field: [old, getattr(library, field)]
+            for field, old in sorted(before.items())
+            if old != getattr(library, field)
+        }
         if was_active != library.is_active:
             action = Action.LIBRARY_REACTIVATED if library.is_active else Action.LIBRARY_SUSPENDED
-        else:
+        elif changes:
             action = Action.LIBRARY_UPDATED
-        record(
-            action, request=self.request._request, library=library, target=library, fields=changed
-        )
+        else:
+            return  # saved without changes: nothing to record
+        extra = {"changes": changes} if changes else {}
+        record(action, request=self.request._request, library=library, target=library, **extra)
 
 
 # --- Visitors ------------------------------------------------------------------------

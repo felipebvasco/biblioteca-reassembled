@@ -114,6 +114,24 @@ describe('loans', () => {
     expect(screen.getByText('Retire até amanhã')).toBeInTheDocument()
   })
 
+  it('the book page says which loan rule applies', async () => {
+    let rule: unknown = { local_only: false, loan_days: 3, renewals_allowed: 0 }
+    mockApi({
+      'GET /api/auth/me/': { body: MEMBER },
+      'GET /api/libraries/2/books/7/': () => ({ body: { ...BOOK, loan_rule: rule } }),
+    })
+    const { unmount } = renderWithProviders(<App />, { route: '/libraries/2/catalog/7' })
+    const row = (await screen.findByText('Regra de empréstimo')).closest('tr')!
+    expect(row).toHaveTextContent('Empréstimo de 3 dias · sem renovação')
+    unmount()
+
+    rule = null // same as the library's general rule
+    renderWithProviders(<App />, { route: '/libraries/2/catalog/7' })
+    expect((await screen.findByText('Regra de empréstimo')).closest('tr')).toHaveTextContent(
+      'Regra geral',
+    )
+  })
+
   it('non-members can become members from the book page', async () => {
     const user = userEvent.setup()
     let joined = false

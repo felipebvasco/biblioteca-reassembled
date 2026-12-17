@@ -21,7 +21,8 @@ export function PreferencesPage() {
     try {
       await authApi.updatePreferences(data)
       await refresh()
-      notifications.show({ color: 'green', message: t('preferences.saved') })
+      // i18n.t, not t: t is bound to the language of the last render, before a switch.
+      notifications.show({ color: 'green', message: i18n.t('preferences.saved') })
     } catch (err) {
       notifications.show({
         color: 'red',

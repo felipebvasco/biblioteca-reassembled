@@ -28,6 +28,15 @@ void i18n
     interpolation: { escapeValue: false },
   })
 
+// The browser's Portuguese plural rule treats 0 as singular ("0 item"); the app writes
+// "0 itens", "0 dias", so 0 takes the plural form in pt-BR.
+const pluralResolver = i18n.services.pluralResolver
+const getSuffix = pluralResolver.getSuffix.bind(pluralResolver)
+pluralResolver.getSuffix = (code: string, count: number, options: { ordinal?: boolean } = {}) =>
+  count === 0 && !options.ordinal && code.toLowerCase().startsWith('pt')
+    ? getSuffix(code, 2, options)
+    : getSuffix(code, count, options)
+
 i18n.on('languageChanged', (lng) => {
   document.documentElement.lang = lng
 })

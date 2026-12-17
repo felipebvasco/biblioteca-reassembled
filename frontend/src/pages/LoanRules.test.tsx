@@ -106,6 +106,25 @@ describe('loan rule profiles', () => {
     })
   })
 
+  it('refuses an out-of-range loan length instead of changing it silently', async () => {
+    const user = userEvent.setup()
+    const fetchMock = mockApi({
+      'GET /api/auth/me/': { body: MANAGER },
+      'GET /api/libraries/2/loan-settings/': { body: RULES },
+      'GET /api/libraries/2/loan-profiles/': { body: [] },
+      'GET /api/libraries/2/schedule/': { body: { weekly: [], status: {}, upcoming: [], can_edit: true } },
+    })
+    renderWithProviders(<App />, { route: '/library/2/settings' })
+    const days = await screen.findByRole('textbox', { name: /Prazo do empréstimo/ })
+    await user.clear(days)
+    await user.type(days, '0')
+    await user.tab()
+    expect(days).toHaveValue('0')
+    await user.click(screen.getAllByRole('button', { name: 'Salvar alterações' })[0])
+    expect(await screen.findByText('Entre 1 e 90')).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false)
+  })
+
   it('members see reading-only items and rules that differ in the catalog', async () => {
     mockApi({
       'GET /api/auth/me/': { body: MEMBER },

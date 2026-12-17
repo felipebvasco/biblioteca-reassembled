@@ -77,6 +77,25 @@ describe('Identidade visual', () => {
     })
   })
 
+  it('blocks saving an invalid color and drops the error once a valid one is picked', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      'GET /api/auth/me/': { body: manager() },
+      'GET /api/libraries/2/branding/': { body: ADMIN },
+    })
+    renderWithProviders(<App />, { route: '/library/2/settings?tab=branding' })
+    const hex = await screen.findByRole('textbox', { name: 'Cor (hex)' })
+    await user.clear(hex)
+    await user.type(hex, '#123')
+    await user.tab()
+    expect(screen.getByText('Use uma cor no formato #2F5D8A.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Salvar identidade' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Azul' }))
+    expect(screen.queryByText('Use uma cor no formato #2F5D8A.')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Salvar identidade' })).toBeEnabled()
+  })
+
   it('refuses SVG and large logos before sending them', async () => {
     const user = userEvent.setup({ applyAccept: false })
     const fetchMock = mockApi({

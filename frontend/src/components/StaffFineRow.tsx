@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { formatRegistration } from '../api/catalog'
 import { ApiError } from '../api/client'
 import { finesApi, type CounterMethod, type StaffFine } from '../api/fines'
-import { formatCpf } from '../utils/br'
+import { formatCpf, formatPhone } from '../utils/br'
 import { itemTitle } from '../utils/loans'
 import { FINE_COLORS, fineReason, weeksSince } from '../utils/fines'
 import { brl } from '../utils/money'
@@ -104,7 +104,7 @@ export function StaffFineRow({
               })}{' '}
               {fine.contact.phone && (
                 <Anchor href={`tel:${fine.contact.phone}`} fw={700}>
-                  {fine.contact.phone}
+                  {formatPhone(fine.contact.phone)}
                 </Anchor>
               )}
               {fine.contact.email && ` · ${fine.contact.email}`}

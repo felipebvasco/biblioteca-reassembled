@@ -583,7 +583,10 @@ def details(event: AuditEvent, names: dict[int, str]) -> list[dict]:
         elif key == "changes" and isinstance(value, dict):
             for field, pair in value.items():
                 before, after = pair if isinstance(pair, list) and len(pair) == 2 else (None, pair)
-                add(_field_name(model, field), f"{_value(before)} → {_value(after)}")
+                add(
+                    _field_name(model, field),
+                    f"{_field_value(field, before)} → {_field_value(field, after)}",
+                )
         elif key == "loan":
             add(_("Loan"), f"#{value}")
         elif key == "report":
@@ -662,8 +665,23 @@ def _filters(chosen: dict) -> str:
     return ", ".join(parts) or _("none")
 
 
+def _field_value(field: str, value) -> str:
+    """A recorded field value as the forms show it (phone, CEP and CNPJ with their masks)."""
+    from apps.core.mail import format_phone
+
+    text = str(value or "")
+    if field == "phone" and text:
+        return format_phone(text)
+    if field == "cep" and len(text) == 8:
+        return f"{text[:5]}-{text[5:]}"
+    if field == "cnpj" and len(text) == 14:
+        return f"{text[:2]}.{text[2:5]}.{text[5:8]}/{text[8:12]}-{text[12:]}"
+    return _value(value)
+
+
 def _platform_details(event: AuditEvent) -> list[dict]:
-    """Platform events carry only kind, version, role or field names: safe to show."""
+    """Platform events carry only kind, version, role, or a library's own data (field names,
+    and for edits the values before and after): no member data."""
     from apps.legal.models import DocumentKind
     from apps.libraries.models import Library, StaffRole
 
@@ -675,8 +693,16 @@ def _platform_details(event: AuditEvent) -> list[dict]:
         lines.append((_("Document"), _choice(DocumentKind, meta["kind"])))
     if "version" in meta:
         lines.append((_("Version"), str(meta["version"])))
-    if "fields" in meta:
+    if "fields" in meta:  # older records: names only
         lines.append((_("Fields"), ", ".join(_field_name(Library, f) for f in meta["fields"])))
+    for field, pair in (meta.get("changes") or {}).items():
+        before, after = pair if isinstance(pair, list) and len(pair) == 2 else (None, pair)
+        lines.append(
+            (
+                _field_name(Library, field),
+                f"{_field_value(field, before)} → {_field_value(field, after)}",
+            )
+        )
     return [
         {"label": str(label), "value": value, "short": f"{label}: {value}"}
         for label, value in lines

@@ -33,6 +33,8 @@ describe('preferences', () => {
 
     await user.click(screen.getByText('English'))
     expect(await screen.findByRole('heading', { name: 'Preferences' })).toBeInTheDocument()
+    // The confirmation comes in the language just chosen.
+    expect(await screen.findByText('Preferences saved.')).toBeInTheDocument()
     expect(me.language).toBe('en')
     await i18n.changeLanguage('pt-BR')
   })

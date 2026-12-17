@@ -103,6 +103,9 @@ describe('my profile', () => {
     renderWithProviders(<App />, { route: '/profile' })
     await user.click(await screen.findByRole('button', { name: 'Excluir minha conta' }))
     const dialog = await screen.findByRole('dialog')
+    // The window itself says what happens, how to cancel and what is kept.
+    expect(within(dialog).getByText(/a exclusão é cancelada/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/O histórico de empréstimos fica/)).toBeInTheDocument()
     const confirm = within(dialog).getByRole('button', { name: 'Excluir minha conta' })
     await user.type(within(dialog).getByLabelText('Digite sua senha para confirmar'), 'errada')
     expect(confirm).toBeDisabled() // the checkbox first

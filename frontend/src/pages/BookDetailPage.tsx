@@ -33,6 +33,7 @@ import { CoverActions } from '../components/CoverActions'
 import { QueueButton } from '../components/QueueButton'
 import { ArrowLeftIcon, LockIcon } from '../components/icons'
 import { useApiData } from '../hooks/useApiData'
+import { memberRule } from '../utils/loanRules'
 import { brl } from '../utils/money'
 
 export function BookDetailPage() {
@@ -64,6 +65,13 @@ export function BookDetailPage() {
       book.replacement_value === null
         ? t('catalog.libraryDefault', { value: brl(book.default_replacement_value) })
         : brl(book.replacement_value),
+    ],
+    // Which rule applies: what differs from the library's general rule, or the general rule.
+    [
+      'rules.bookRule',
+      book.loan_rule?.local_only
+        ? t('rules.readHere')
+        : memberRule(book.loan_rule, t) || t('rules.general'),
     ],
   ]
 

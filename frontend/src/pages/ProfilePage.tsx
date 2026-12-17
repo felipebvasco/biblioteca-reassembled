@@ -435,6 +435,12 @@ function DeletionSection() {
           }}
         >
           <Stack>
+            <Text size="sm">
+              <Trans i18nKey="profile.deleteText" values={{ count: days }} components={{ b: <b /> }} />
+            </Text>
+            <Text size="sm" c="dimmed">
+              {t('profile.deleteKept')}
+            </Text>
             <PasswordInput
               label={t('profile.deletePassword')}
               autoComplete="current-password"

@@ -128,3 +128,40 @@ def test_duplicate_cnpj_refused(admin_client: APIClient) -> None:
     response = admin_client.post(reverse("platform-libraries"), payload, format="json")
     assert response.status_code == 400
     assert "cnpj" in response.json()
+
+
+# make_library() stored with the same data LIBRARY_PAYLOAD sends (masked) from the form.
+SAME_AS_PAYLOAD = {
+    "name": "Biblioteca do Bairro",
+    "email": "contato@bairro.example",
+    "number": "200",
+}
+
+
+def test_edit_records_only_the_fields_that_changed(admin_client: APIClient) -> None:
+    from apps.audit.models import Action, AuditEvent
+
+    library = make_library(**SAME_AS_PAYLOAD)
+    url = reverse("platform-library-detail", args=[library.pk])
+    # The form sends every field, masked; only the phone is different.
+    payload = {**LIBRARY_PAYLOAD, "phone": "(11) 98888-7777"}
+    response = admin_client.patch(url, payload, format="json")
+    assert response.status_code == 200, response.json()
+
+    event = AuditEvent.objects.get(action=Action.LIBRARY_UPDATED)
+    assert event.metadata["changes"] == {"phone": ["1133334444", "11988887777"]}
+
+    rows = admin_client.get(reverse("platform-audit")).json()["results"]
+    details = next(r for r in rows if r["action"] == Action.LIBRARY_UPDATED)["details"]
+    assert [(d["label"], d["value"]) for d in details] == [
+        ("telefone", "(11) 3333-4444 → (11) 98888-7777")
+    ]
+
+
+def test_saving_without_changes_records_nothing(admin_client: APIClient) -> None:
+    from apps.audit.models import Action, AuditEvent
+
+    library = make_library(**SAME_AS_PAYLOAD)
+    url = reverse("platform-library-detail", args=[library.pk])
+    assert admin_client.patch(url, LIBRARY_PAYLOAD, format="json").status_code == 200
+    assert not AuditEvent.objects.filter(action=Action.LIBRARY_UPDATED).exists()
